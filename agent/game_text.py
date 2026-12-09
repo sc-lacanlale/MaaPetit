@@ -72,12 +72,35 @@ def _load_table() -> Mapping[str, tuple[str, ...]]:
 def reload() -> None:
     """Drop the cached table (tests, or after regenerating game_text.json)."""
     _load_table.cache_clear()
+    _reverse_index.cache_clear()
     _latin_regex.cache_clear()
 
 
 def translations(keyword: str) -> tuple[str, ...]:
     """Official non-Chinese renderings of a Chinese keyword (may be empty)."""
     return _load_table().get(keyword, ())
+
+
+@lru_cache(maxsize=1)
+def _reverse_index() -> Mapping[str, tuple[str, ...]]:
+    """Folded Latin wording -> Chinese keywords that officially render as it."""
+    index: dict[str, list[str]] = {}
+    for zh, variants in _load_table().items():
+        for variant in variants:
+            if not _LATIN_RE.search(variant) or _CJK_OR_KANA_RE.search(variant):
+                continue
+            key = " ".join(_fold(variant).split())
+            bucket = index.setdefault(key, [])
+            if zh not in bucket:
+                bucket.append(zh)
+    return {key: tuple(values) for key, values in index.items()}
+
+
+def keywords_for_text(text: str) -> tuple[str, ...]:
+    """Chinese keywords whose official English wording is ``text``."""
+    if not text or _CJK_OR_KANA_RE.search(text) or not _LATIN_RE.search(text):
+        return ()
+    return _reverse_index().get(" ".join(_fold(text).split()), ())
 
 
 def variants(keyword: str) -> tuple[str, ...]:

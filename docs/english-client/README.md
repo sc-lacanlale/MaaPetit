@@ -66,12 +66,18 @@ are in `template-checklist.md`.
 ## Logs
 
 When MXU sets `PI_CLIENT_LANGUAGE` to `en_us` (also `ja_jp` / `ko_kr`, which use the English
-interface file), known agent log lines are shown in English. `zh_cn` / `zh_tw` and an unset
-variable keep the Chinese line. Task names already come from `resource/i18n/en_us.json`.
+interface file), agent log lines are shown in English. Templates live in
+`resource/i18n/agent_log_en.json`. `zh_cn` / `zh_tw` and an unset variable keep the Chinese
+line. Task names come from `resource/i18n/en_us.json`.
+
+Language preference `system` uses the Windows display language when the desktop shell can
+read it, otherwise the browser's primary language. A locale that is not Chinese, Japanese,
+or Korean becomes English. English interface text does not fall back to `zh_cn.json`.
 
 ## Not done yet
 
 - The image crops in `template-checklist.md` (nobody has captured the English client here).
 - Launcher and account-login text that is not in TextMap (`登录`, `发现新版本`, `密码登录`).
 - Gift-code result messages come partly from the server and should be confirmed on the client.
-- Most runtime log lines are still Chinese until a translation is added in `agent/log_i18n.py`.
+- Some desktop screens are still hardcoded Chinese (route editor, wardrobe, fishing report,
+  blessing pages, and a few settings dialogs). They do not go through `resource/i18n`.

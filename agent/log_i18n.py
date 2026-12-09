@@ -1,37 +1,25 @@
 """Show agent log lines in English when the MXU UI language is English.
 
 ``PI_CLIENT_LANGUAGE`` is set by MXU from the interface language
-(``en_us``, and also ``ja_jp`` / ``ko_kr``, which currently share the English
-interface file). Chinese UI languages and an unset variable keep the Chinese
-string, so existing behavior does not change.
+(``en_us``, and also ``ja_jp`` / ``ko_kr``, which share the English
+interface file). Chinese UI languages and an unset variable keep the
+Chinese string.
+
+Templates live in ``resource/i18n/agent_log_en.json``. A template may
+contain ``{0}``, ``{1}``, … in the same order the f-string interpolates
+them. The English line may mention those numbers in any order.
 """
 from __future__ import annotations
 
+import json
 import os
 import re
-
+from functools import lru_cache
+from pathlib import Path
 
 _EN_LANGS = {"en_us", "en", "ja_jp", "ko_kr"}
-
-# Exact Chinese log lines that tasks emit without interpolation.
-_EXACT: dict[str, str] = {
-    "已进入《星布谷地》游戏主页。": "Entered the Petit Planet home screen.",
-    "检测到标题界面「开始游戏」，正在点击……": "Title screen Start Game found, clicking…",
-    "检测到「进入游戏」，正在进入游戏主页……": "Enter Game found, entering the home screen…",
-    "检测到资源更新完成重启提示，已点击确认。": "Update-finished restart prompt found, clicked confirm.",
-    "检测到游戏内资源更新提示，已点击确认更新。": "In-game resource update prompt found, clicked confirm.",
-    "检测到账号登录弹窗，请手动完成登录后程序将继续自动进入游戏。":
-        "Account login is on screen. Finish it manually and the task will continue.",
-    "等待《星布谷地》进入游戏主页超时，请检查登录或更新提示。":
-        "Timed out waiting for the home screen. Check login or update prompts.",
-}
-
-_RULES: tuple[tuple[re.Pattern[str], str], ...] = (
-    (
-        re.compile(r"正在检测《星布谷地》启动与主页状态（超时上限 (\d+) 秒）……"),
-        r"Checking Petit Planet startup and the home screen (timeout \1s)…",
-    ),
-)
+_CATALOG = Path(__file__).resolve().parents[1] / "resource" / "i18n" / "agent_log_en.json"
+_PLACEHOLDER = re.compile(r"\{(\d+)\}")
 
 
 def english_logs() -> bool:
@@ -39,20 +27,72 @@ def english_logs() -> bool:
     return lang in _EN_LANGS or lang.startswith("en_")
 
 
+@lru_cache(maxsize=1)
+def _entries() -> tuple[tuple[str, str, re.Pattern[str], tuple[str, ...]], ...]:
+    try:
+        raw = json.loads(_CATALOG.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ()
+    compiled = []
+    for zh, en in raw.items():
+        if not isinstance(zh, str) or not isinstance(en, str):
+            continue
+        numbers = _PLACEHOLDER.findall(zh)
+        if not numbers:
+            compiled.append((zh, en, re.compile("^" + re.escape(zh) + "$"), ()))
+            continue
+        parts = _PLACEHOLDER.split(zh)
+        pattern = []
+        for index, part in enumerate(parts):
+            if index % 2 == 0:
+                pattern.append(re.escape(part))
+            else:
+                # Empty interpolations (a missing suffix) must still match.
+                pattern.append("(.*?)")
+        compiled.append((zh, en, re.compile("^" + "".join(pattern) + "$", re.DOTALL), tuple(numbers)))
+    compiled.sort(key=lambda item: len(item[0]), reverse=True)
+    return tuple(compiled)
+
+
+def _translate(text: str, depth: int = 0) -> str:
+    """Replace one catalog template. Captured pieces are translated again."""
+    if not text or depth > 8:
+        return text
+    for _zh, en, pattern, numbers in _entries():
+        match = pattern.fullmatch(text)
+        if match is None:
+            continue
+        if not numbers:
+            return en
+        values = {
+            numbers[i]: _translate(match.group(i + 1), depth + 1)
+            for i in range(len(numbers))
+        }
+        return _PLACEHOLDER.sub(lambda found: values.get(found.group(1), found.group(0)), en)
+    if depth >= 6:
+        return text
+    # A joined list of whole sentences will not match one template. Splice
+    # longer fixed phrases; short words stay exact-match only.
+    updated = text
+    for zh, en, _pattern, numbers in _entries():
+        if numbers or len(zh) < 8 or zh not in updated:
+            continue
+        updated = updated.replace(zh, en)
+    return updated
+
+
 def localize_log(text: str) -> str:
-    """Return ``text`` unchanged for Chinese UI, or an English line when one is known."""
+    """Return ``text`` unchanged for Chinese UI, or the English line when one exists."""
     if not text or not english_logs():
         return text
-    exact = _EXACT.get(text)
-    if exact is not None:
-        return exact
-    for pattern, replacement in _RULES:
-        updated, count = pattern.subn(replacement, text, count=1)
-        if count:
-            return updated
-    return text
+    return _translate(text)
 
 
 def say(runtime, zh: str, en: str) -> None:
     """Log ``zh`` or ``en`` depending on the UI language."""
     runtime.log(en if english_logs() else zh)
+
+
+def reload() -> None:
+    """Drop the cached catalog (tests)."""
+    _entries.cache_clear()

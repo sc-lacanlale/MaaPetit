@@ -9,6 +9,7 @@ from collections.abc import Iterable
 import re
 
 from daily.runtime import RESOURCE
+from log_i18n import english_logs
 from template_variants import missing_text_variants
 
 # Traditional characters that do not appear in the simplified HUD keywords we match.
@@ -53,9 +54,16 @@ def template_warning(text: str, *, image_root=None) -> str | None:
     missing = missing_text_variants(root, lang)
     if not missing:
         return None
+    listed = ", ".join(missing)
+    if english_logs():
+        label = {"en": "English", "zh_tw": "Traditional Chinese", "ja": "Japanese"}.get(lang, lang)
+        return (
+            f"{label} client detected. These text templates have no matching image yet, "
+            f"so those features cannot recognize the screen until the files are added: {listed}"
+        )
     label = _LANG_LABELS.get(lang, lang)
-    listed = "、".join(missing)
-    return f"检测到{label}客户端，这些带文字的模板还没有对应图片，相关功能在放上文件前无法识别：{listed}"
+    listed_zh = "、".join(missing)
+    return f"检测到{label}客户端，这些带文字的模板还没有对应图片，相关功能在放上文件前无法识别：{listed_zh}"
 
 
 def warn_missing_templates(runtime, texts: Iterable[str]) -> None:

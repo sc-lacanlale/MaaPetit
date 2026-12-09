@@ -27,28 +27,43 @@ export const getSupportedLanguages = (): SupportedLanguage[] => {
   return Object.keys(SUPPORTED_LANGUAGES) as SupportedLanguage[];
 };
 
+/**
+ * Map one BCP 47 tag to a supported UI language.
+ * Anything that is not Chinese, Japanese, or Korean becomes English,
+ * so a non-Chinese Windows locale never falls through to zh-CN.
+ */
+export const languageFromLocaleTag = (tag: string | undefined | null): SupportedLanguage => {
+  if (!tag) return 'en-US';
+  const norm = tag.trim().replace(/_/g, '-');
+  if (norm in SUPPORTED_LANGUAGES) return norm as SupportedLanguage;
+  const lower = norm.toLowerCase();
+  if (lower === 'zh-tw' || lower === 'zh-hk' || lower === 'zh-mo' || lower.startsWith('zh-hant')) {
+    return 'zh-TW';
+  }
+  if (lower.startsWith('zh')) return 'zh-CN';
+  if (lower.startsWith('ja')) return 'ja-JP';
+  if (lower.startsWith('ko')) return 'ko-KR';
+  if (lower.startsWith('en')) return 'en-US';
+  return 'en-US';
+};
+
+/** Windows UI language, when the desktop shell has reported one. */
+let windowsUiLanguage: SupportedLanguage | null = null;
+
+export const setWindowsUiLanguage = (tag: string | undefined | null) => {
+  windowsUiLanguage = tag ? languageFromLocaleTag(tag) : null;
+};
+
 /** 尝试从浏览器/系统语言推断一个支持的语言 */
 export const detectSystemLanguage = (): SupportedLanguage => {
-  const candidates: string[] = [];
+  if (windowsUiLanguage) return windowsUiLanguage;
 
-  if (typeof navigator !== 'undefined') {
-    if (Array.isArray(navigator.languages)) candidates.push(...navigator.languages);
-    if (navigator.language) candidates.push(navigator.language);
-  }
-
-  // 精确匹配
-  for (const c of candidates) {
-    if (c in SUPPORTED_LANGUAGES) return c as SupportedLanguage;
-  }
-
-  // 前缀匹配（如 zh -> zh-CN）
-  for (const c of candidates) {
-    const prefix = c.split('-')[0];
-    const matched = getSupportedLanguages().find((lang) => lang.startsWith(prefix));
-    if (matched) return matched;
-  }
-
-  return 'en-US';
+  const primary =
+    typeof navigator !== 'undefined'
+      ? (Array.isArray(navigator.languages) && navigator.languages[0]) || navigator.language
+      : '';
+  // Only the primary locale counts. A later zh entry must not override an English UI.
+  return languageFromLocaleTag(primary);
 };
 
 /** 将语言偏好解析为实际使用的语言（i18n/label 等需要具体语言） */

@@ -11,13 +11,15 @@ from weakref import WeakSet
 from client_config import node_action_params
 from navigation.models import GameWindowClosed, NavigationError
 from game_view import GameFrameSizeError, display_profile, require_game_frame
+from log_i18n import localize_log
 from message_log import write_message
 from diagnostics import FailureEvidence
 from performance import count
 
 
 class TaskStopped(NavigationError):
-    pass
+    def __init__(self, message: str = "任务已停止。") -> None:
+        super().__init__(localize_log(message))
 
 
 class ForegroundChanged(RuntimeError):
@@ -71,8 +73,9 @@ class ForegroundSession:
         return self._controller
 
     def notify(self, message):
+        shown = localize_log(message)
         self.context.run_task("MaaPetit_Daily_Message", {
-            "MaaPetit_Daily_Message": {"focus": {"Node.Action.Starting": message}}})
+            "MaaPetit_Daily_Message": {"focus": {"Node.Action.Starting": shown}}})
 
     def validate_frame(self, frame):
         """Reject incompatible coordinates once, before any recovery can click."""
@@ -82,7 +85,7 @@ class ForegroundSession:
             viewport = require_game_frame(frame, self.display_profile)
         except GameFrameSizeError as error:
             self.evidence.save("frame_size", str(error), image=frame, generation=self.generation)
-            message = f"任务已停止：{error}"
+            message = localize_log(f"任务已停止：{error}")
             self._frame_failure = message
             write_message(message, message)
             for inputs in list(self.inputs):
