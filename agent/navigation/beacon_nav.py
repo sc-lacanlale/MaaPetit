@@ -18,6 +18,7 @@ import cv2
 import numpy as np
 
 from daily.runtime import RESOURCE, Runtime
+import game_text
 from game_keys import Binding
 from jump_vision import JUMP_PROMPT_ROI, has_jump_prompt as _has_jump_prompt
 from navigation.controller import ForegroundInput, relative_camera
@@ -64,6 +65,18 @@ VK_LSHIFT = 160
 _NPC_TEMPLATES: dict[str, str] = {
     "艾莎莎尼": "nav/npc_aisashani.png",
 }
+
+
+def _portrait_template(target_name: str) -> str | None:
+    """Portrait crop for a neighbor. English names resolve to the Chinese template key."""
+    direct = _NPC_TEMPLATES.get(target_name)
+    if direct:
+        return direct
+    for zh in game_text.keywords_for_text(target_name):
+        found = _NPC_TEMPLATES.get(zh)
+        if found:
+            return found
+    return None
 
 
 def _load_bgr(rel_path: str) -> np.ndarray | None:
@@ -224,7 +237,7 @@ def _select_map_target(runtime: Runtime, target_name: str, *, category: str = "�
         runtime.click_text(category, roi=MAP_TABS_ROI, post_delay=0.45, frame=frame)
         frame = runtime.capture()
 
-    tpl_rel = _NPC_TEMPLATES.get(target_name)
+    tpl_rel = _portrait_template(target_name)
     if tpl_rel:
         tpl = _load_bgr(tpl_rel)
         hit = _match_template(frame, tpl, MAP_PORTRAITS_ROI, threshold=0.80)
@@ -952,6 +965,30 @@ class BeaconNavigator:
         finally:
             adapter.release()
         return False
+
+
+def navigate_to_named_neighbor(
+    runtime: Runtime,
+    target_name: str,
+    *,
+    timeout_s: float = 70.0,
+    category: str = "友邻",
+) -> str:
+    """Open the map, track ``target_name``, and walk the cyan bullseye.
+
+    This is the Nav_CustomNpc path. The bullseye is a cyan map beacon, not the
+    yellow quest ring, so the two detectors stay separate.
+
+    Returns ``reached``, ``map_track_failed``, or ``timeout``.
+    """
+    runtime.log(f"开始自动寻路寻找友邻「{target_name}」……")
+    if not start_map_tracking(runtime, target_name, category=category):
+        return "map_track_failed"
+    if BeaconNavigator(runtime).navigate_to(target_name, timeout_s=timeout_s):
+        runtime.log(f"【自动寻路】已到达「{target_name}」身边。")
+        return "reached"
+    runtime.log(f"【自动寻路】未能在限时内到达「{target_name}」，请检查周边地形。")
+    return "timeout"
 
 
 def travel_to_bazaar(runtime: Runtime, *, timeout_s: float = 70.0) -> bool:

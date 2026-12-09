@@ -12,6 +12,55 @@ from quest.marker_vision import QuestMarker, parse_distance_meters
 from quest.track_steer import camera_nudge_px, hold_forward, marker_is_aimed, pitch_nudge_px
 
 
+# 8 px of mouse yaw is about 1° on this game (90° ≈ 720 px). One search step is 45°.
+SEARCH_YAW_PX = 360
+SEARCH_STEPS = 8
+_EDGE_FRACTION = 0.10
+# Image-space "ahead" is up. 0° points right and positive angles point down.
+_AHEAD_DEG = -90.0
+_AHEAD_TOLERANCE_DEG = 35.0
+
+
+def _wrap_deg(degrees: float) -> float:
+    return (degrees + 180.0) % 360.0 - 180.0
+
+
+def arrow_yaw_px(angle_deg: float | None) -> int | None:
+    """Yaw one search step toward the arrow when it is not pointing ahead.
+
+    ``None`` means the arrow is missing or already points up the screen, so the
+    ring's position should steer instead.
+    """
+    if angle_deg is None:
+        return None
+    delta = _wrap_deg(angle_deg - _AHEAD_DEG)
+    if abs(delta) <= _AHEAD_TOLERANCE_DEG:
+        return None
+    return SEARCH_YAW_PX if delta > 0 else -SEARCH_YAW_PX
+
+
+def edge_yaw_px(marker: QuestMarker, frame_width: int) -> int | None:
+    """Yaw toward a marker the game has clamped to the left or right edge."""
+    margin = frame_width * _EDGE_FRACTION
+    if marker.x <= margin:
+        return -SEARCH_YAW_PX
+    if marker.x >= frame_width - margin:
+        return SEARCH_YAW_PX
+    return None
+
+
+def follow_camera_dx(marker: QuestMarker, frame_width: int, frame_height: int) -> int:
+    """Steer by a clamped edge, else by the arrow, else by the ring's screen position."""
+    del frame_height
+    edge = edge_yaw_px(marker, frame_width)
+    if edge is not None:
+        return edge
+    arrow = arrow_yaw_px(marker.arrow_angle_deg)
+    if arrow is not None:
+        return arrow
+    return camera_nudge_px(marker.x, frame_width)
+
+
 @dataclass(frozen=True)
 class FollowDecision:
     camera_dx: int = 0
@@ -72,9 +121,15 @@ def decide_follow(
     if marker is None:
         if search_steps >= max_search_steps:
             return FollowDecision(stop="no_marker", note="marker never entered view")
-        return FollowDecision(camera_dx=160, note="searching")
-    nudge = camera_nudge_px(marker.x, frame_width)
-    pitch = pitch_nudge_px(marker.y, frame_height)
+        return FollowDecision(camera_dx=SEARCH_YAW_PX, note="searching")
+    nudge = follow_camera_dx(marker, frame_width, frame_height)
+    margin_y = frame_height * _EDGE_FRACTION
+    if marker.y <= margin_y:
+        pitch = -28
+    elif marker.y >= frame_height - margin_y:
+        pitch = 36
+    else:
+        pitch = pitch_nudge_px(marker.y, frame_height)
     if stuck:
         if stuck_attempts >= max_stuck_attempts:
             return FollowDecision(stop="stuck", note="distance stopped falling")

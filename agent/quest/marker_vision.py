@@ -1,13 +1,24 @@
-"""Find Petit Planet's on-screen quest marker: a yellow ring around a black dot.
+"""Find Petit Planet's quest marker: a yellow ring, a dark inner band, and a light center.
 
-The ring is detected by color, not by a cropped template. A real
-``quest_marker_en.png`` from the English client can replace this later;
-until then the hue and the dark center are the whole detector.
+Measured on the English client (native-scale crop):
+
+- Ring: about 40 px across and 6 px thick. RGB (255, 233, 114), OpenCV HSV
+  about (25, 141, 255). Hue 20–32, saturation 100–200, value above 220.
+- Inside that, a darker band RGB (158, 146, 88), then a nearly white center
+  RGB (234, 231, 214), HSV (26, 22, 234). The center is light, not a black dot.
+- A pale-yellow arrow just outside the ring (RGB 255, 241, 161) points at the
+  quest. Its angle is 0° to the right and positive downward.
+
+Beige stone and yellow-green grass sit outside this saturation and hue, and a
+candidate still has to be round, the right size, and light in the middle.
+Distance text under the ring is optional; a missing ``Nm`` label is not a miss.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 import math
+from pathlib import Path
 import re
 
 import cv2
@@ -15,8 +26,16 @@ import numpy as np
 
 
 _DISTANCE_RE = re.compile(r"(\d+(?:\.\d+)?)\s*m\b", re.IGNORECASE)
-# World view, leaving a margin for the top-left quest tracker and the bottom HUD.
-MARKER_ROI = (40, 70, 1200, 520)
+# 720p-short-side capture. A 40 px ring is radius ~20; thickness pushes the
+# outer edge a little past that, so 15–30 px covers the measured marker.
+_RADIUS_MIN_720 = 15.0
+_RADIUS_MAX_720 = 30.0
+_RING_HSV_LOW = (20, 100, 220)
+_RING_HSV_HIGH = (32, 200, 255)
+# Arrow saturation sits just under the ring (measured S 94).
+_ARROW_HSV_LOW = (20, 50, 220)
+_ARROW_HSV_HIGH = (32, 120, 255)
+_DEBUG_DIR = Path(__file__).resolve().parents[2] / "debug" / "quest"
 
 
 @dataclass(frozen=True)
@@ -25,10 +44,11 @@ class QuestMarker:
     y: int
     radius: int
     score: float
+    arrow_angle_deg: float | None = None
 
     @property
     def distance_roi(self) -> tuple[int, int, int, int]:
-        """Tight box under the ring where the ``5m`` label is drawn."""
+        """Box under the ring where a distance label is drawn, when the game shows one."""
         width = max(72, self.radius * 6)
         height = max(28, self.radius * 2)
         left = max(0, self.x - width // 2)
@@ -49,47 +69,153 @@ def parse_distance_meters(text: str) -> float | None:
     return value
 
 
-def find_quest_marker(frame: np.ndarray) -> QuestMarker | None:
-    """Return the yellow-ring marker closest to the horizontal center, if any."""
-    if frame is None or frame.ndim != 3 or frame.shape[0] < 200 or frame.shape[1] < 200:
+def _scale(frame_height: int) -> float:
+    return max(0.5, float(frame_height) / 720.0)
+
+
+def _radius_limits(frame_height: int) -> tuple[int, int]:
+    scale = _scale(frame_height)
+    return (
+        max(8, int(round(_RADIUS_MIN_720 * scale))),
+        max(12, int(round(_RADIUS_MAX_720 * scale))),
+    )
+
+
+def _light_center(hsv: np.ndarray, cx: float, cy: float, radius: float) -> bool:
+    """True when the middle is the pale core, not yellow paint or a dark hole."""
+    inner = max(2, int(round(radius * 0.18)))
+    x = int(round(cx))
+    y = int(round(cy))
+    patch = hsv[max(0, y - inner) : y + inner + 1, max(0, x - inner) : x + inner + 1]
+    if patch.size == 0:
+        return False
+    saturation = float(patch[:, :, 1].mean())
+    value = float(patch[:, :, 2].mean())
+    return saturation <= 70.0 and value >= 190.0
+
+
+def _arrow_angle(hsv: np.ndarray, cx: float, cy: float, radius: float) -> float | None:
+    """Degrees from the ring center to the pale arrow. 0 is right, positive is down."""
+    pale = cv2.inRange(hsv, _ARROW_HSV_LOW, _ARROW_HSV_HIGH)
+    height, width = pale.shape[:2]
+    yy, xx = np.ogrid[:height, :width]
+    dist = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2)
+    band = (dist >= radius + 3.0) & (dist <= radius + max(18.0, radius * 1.3))
+    pale[~band] = 0
+    ys, xs = np.nonzero(pale)
+    if xs.size < 8:
         return None
-    x0, y0, width, height = MARKER_ROI
-    y1 = min(frame.shape[0], y0 + height)
-    x1 = min(frame.shape[1], x0 + width)
-    crop = frame[y0:y1, x0:x1]
-    hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV)
-    yellow = cv2.inRange(hsv, (16, 130, 150), (40, 255, 255))
+    angle = math.degrees(math.atan2(float(ys.mean()) - cy, float(xs.mean()) - cx))
+    return angle
+
+
+def _consider(
+    hsv: np.ndarray,
+    *,
+    cx: float,
+    cy: float,
+    radius: float,
+    circularity: float,
+    r_min: int,
+    r_max: int,
+) -> QuestMarker | None:
+    if radius < r_min or radius > r_max or circularity < 0.55:
+        return None
+    if not _light_center(hsv, cx, cy, radius):
+        return None
+    arrow = _arrow_angle(hsv, cx, cy, radius)
+    # A confirmed arrow is a better match than a bare ring of the same roundness.
+    score = circularity + (0.05 if arrow is not None else 0.0)
+    return QuestMarker(int(round(cx)), int(round(cy)), int(round(radius)), score, arrow)
+
+
+def analyze_quest_marker(frame: np.ndarray) -> tuple[QuestMarker | None, np.ndarray]:
+    """Return the best marker and the yellow-ring mask (empty when the frame is unusable)."""
+    if frame is None or getattr(frame, "ndim", 0) != 3 or frame.shape[0] < 200 or frame.shape[1] < 200:
+        empty = np.zeros((1, 1), dtype=np.uint8)
+        return None, empty
+    hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
+    yellow = cv2.inRange(hsv, _RING_HSV_LOW, _RING_HSV_HIGH)
     yellow = cv2.morphologyEx(yellow, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+    r_min, r_max = _radius_limits(frame.shape[0])
+    found: list[QuestMarker] = []
     contours, _ = cv2.findContours(yellow, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-    gray = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
-    best: QuestMarker | None = None
-    center_x = crop.shape[1] / 2.0
     for contour in contours:
         area = float(cv2.contourArea(contour))
-        if area < 80 or area > 4500:
+        if area < 200:
             continue
         perimeter = float(cv2.arcLength(contour, True))
         if perimeter <= 0:
             continue
         circularity = 4.0 * math.pi * area / (perimeter * perimeter)
-        if circularity < 0.45:
-            continue
-        bx, by, bw, bh = cv2.boundingRect(contour)
-        if bw < 10 or bh < 10 or bw > 90 or bh > 90:
-            continue
-        ratio = bw / float(bh)
-        if ratio < 0.65 or ratio > 1.5:
-            continue
-        cx = bx + bw // 2
-        cy = by + bh // 2
-        inner = max(2, min(bw, bh) // 6)
-        patch = gray[max(0, cy - inner) : cy + inner, max(0, cx - inner) : cx + inner]
-        if patch.size == 0 or float(patch.mean()) > 85:
-            continue
-        # Prefer a marker already near the middle of the view.
-        offset = abs(cx - center_x) / max(1.0, center_x)
-        score = circularity - 0.15 * offset
-        marker = QuestMarker(x0 + cx, y0 + cy, max(bw, bh) // 2, score)
-        if best is None or marker.score > best.score:
-            best = marker
-    return best
+        (cx, cy), radius = cv2.minEnclosingCircle(contour)
+        marker = _consider(
+            hsv, cx=cx, cy=cy, radius=radius, circularity=circularity, r_min=r_min, r_max=r_max,
+        )
+        if marker is not None:
+            found.append(marker)
+    if not found:
+        circles = cv2.HoughCircles(
+            yellow,
+            cv2.HOUGH_GRADIENT,
+            dp=1.2,
+            minDist=max(20, r_min * 2),
+            param1=120,
+            param2=12,
+            minRadius=r_min,
+            maxRadius=r_max,
+        )
+        if circles is not None:
+            for cx, cy, radius in circles[0]:
+                marker = _consider(
+                    hsv, cx=float(cx), cy=float(cy), radius=float(radius),
+                    circularity=0.7, r_min=r_min, r_max=r_max,
+                )
+                if marker is not None:
+                    found.append(marker)
+    if not found:
+        return None, yellow
+    center_x = frame.shape[1] / 2.0
+    def rank(item: QuestMarker) -> float:
+        offset = abs(item.x - center_x) / max(1.0, center_x)
+        return item.score - 0.15 * offset
+    best = max(found, key=rank)
+    return best, yellow
+
+
+def find_quest_marker(frame: np.ndarray) -> QuestMarker | None:
+    """Return the yellow-ring marker closest to the horizontal center, if any."""
+    marker, _mask = analyze_quest_marker(frame)
+    return marker
+
+
+def format_marker_log(marker: QuestMarker | None, *, sweep: int, sweeps: int) -> tuple[str, str]:
+    """Chinese and English lines for one detection tick."""
+    if marker is None:
+        return (
+            f"任务标记：未找到，中心无，半径无，得分 0，箭头无（环视 {sweep}/{sweeps}）。",
+            f"Quest marker: not found, center n/a, radius n/a, score 0, arrow n/a (sweep {sweep}/{sweeps}).",
+        )
+    arrow_zh = "无" if marker.arrow_angle_deg is None else f"{marker.arrow_angle_deg:.0f}°"
+    arrow_en = "none" if marker.arrow_angle_deg is None else f"{marker.arrow_angle_deg:.0f}°"
+    return (
+        f"任务标记：找到了，中心 ({marker.x}, {marker.y})，半径 {marker.radius}，得分 {marker.score:.2f}，箭头 {arrow_zh}。",
+        f"Quest marker: found at ({marker.x}, {marker.y}), radius {marker.radius} px, score {marker.score:.2f}, arrow {arrow_en}.",
+    )
+
+
+def save_quest_debug(frame: np.ndarray, mask: np.ndarray, reason: str) -> str | None:
+    """Write the frame and yellow mask under ``debug/quest/``. Returns a short path note."""
+    try:
+        _DEBUG_DIR.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+        safe = re.sub(r"[^a-z0-9_-]+", "-", reason.lower()).strip("-") or "miss"
+        stem = f"{stamp}-{safe}"
+        frame_path = _DEBUG_DIR / f"{stem}.png"
+        mask_path = _DEBUG_DIR / f"{stem}-mask.png"
+        if frame is None or not cv2.imwrite(str(frame_path), frame):
+            return None
+        cv2.imwrite(str(mask_path), mask if mask is not None else np.zeros((1, 1), np.uint8))
+        return f"debug/quest/{stem}.png and debug/quest/{stem}-mask.png"
+    except (OSError, cv2.error):
+        return None
