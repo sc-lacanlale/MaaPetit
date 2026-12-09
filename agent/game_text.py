@@ -31,6 +31,10 @@ LANG_ENV = "MAAPETIT_GAME_TEXT_LANGS"
 _LATIN_RE = re.compile(r"[A-Za-z]")
 _CJK_OR_KANA_RE = re.compile(r"[\u3040-\u30ff\u3400-\u9fff]")
 _APOSTROPHES = str.maketrans({"\u2019": "'", "\u2018": "'", "\u02bc": "'", "`": "'"})
+# Spaces and hyphens are the separators PaddleOCR drops ("Claim All" -> "ClaimAll",
+# "Make-Up" -> "MakeUp"). A single word must not use the compact substring path,
+# or "Redeem" matches "Redemption" and "Purchase" matches "Purchased".
+_SEPARATOR_RE = re.compile(r"[\s\-·・]")
 _SPACELESS_MIN = 6
 
 
@@ -111,6 +115,8 @@ def variant_matches(text: str, variant: str, *, exact: bool = False) -> bool:
         return " ".join(folded.split()) == " ".join(target.split()) or _compact(folded) == _compact(target)
     if _latin_regex(variant).search(folded):
         return True
+    if not _SEPARATOR_RE.search(target):
+        return False
     compact_target = _compact(target)
     return len(compact_target) >= _SPACELESS_MIN and compact_target in _compact(folded)
 

@@ -8,12 +8,14 @@ from typing import Iterable, Sequence
 
 from diagnostics import FailureEvidence
 import game_text
+from log_i18n import localize_log
 from game_keys import DEFAULTS, GameKeys, parse_key
 from game_view import DisplayProfile, GameViewport, REFERENCE_VIEWPORT, display_profile, require_game_frame
 from message_log import write_message
 from navigation.controller import ForegroundInput, scroll_controller, swipe_controller
 from task_control import active_session, task_time
 from telemetry import record_perf_sample
+from template_variants import expand_template_names
 
 ROOT = Path(__file__).resolve().parents[2]
 RESOURCE = ROOT / "resource"
@@ -147,7 +149,8 @@ class Runtime:
 
     def log(self, text: str, *, detail: bool = False, ui_text: str | None = None, after_stop: bool = False) -> None:
         stopped = self.stopped
-        display = None if detail or (stopped and not after_stop) else (text if ui_text is None else ui_text)
+        shown = localize_log(text if ui_text is None else ui_text)
+        display = None if detail or (stopped and not after_stop) else shown
         saved = write_message(text, display)
         if stopped:
             # 停止后 run_task 不再执行，改走 agent 标准输出，客户端日志面板同样会显示。
@@ -156,7 +159,7 @@ class Runtime:
         elif display or not saved:
             self.context.run_task(
                 "MaaPetit_Daily_Message",
-                {"MaaPetit_Daily_Message": {"focus": {"Node.Action.Starting": display if saved else text}}},
+                {"MaaPetit_Daily_Message": {"focus": {"Node.Action.Starting": display if saved else shown}}},
             )
 
     def capture(self, *, stop_on_bad_frame: bool = True):
@@ -518,7 +521,7 @@ class Runtime:
         self._sync_session_background()
         tpl_list = [templates] if isinstance(templates, str) else list(templates)
         image_root = RESOURCE / "image"
-        existing = [tpl for tpl in tpl_list if (image_root / tpl).is_file()]
+        existing = expand_template_names(image_root, [str(tpl) for tpl in tpl_list])
         if not existing:
             return None
         image = self.capture() if frame is None else frame

@@ -33,6 +33,7 @@ import cv2
 import numpy as np
 
 from daily.runtime import RESOURCE
+from template_variants import search_roi, template_candidates
 
 
 # Normalized 1280x720 ROIs with generous margins around calibrated UI positions.
@@ -203,6 +204,12 @@ class CookingVision:
         self._explore_btn_gray: np.ndarray | None = None
         self._hq_title_gray: np.ndarray | None = None
         self._hq_cancel_gray: np.ndarray | None = None
+        self._title_grays: list[np.ndarray] = []
+        self._continue_grays: list[np.ndarray] = []
+        self._start_btn_grays: list[np.ndarray] = []
+        self._explore_btn_grays: list[np.ndarray] = []
+        self._hq_title_grays: list[np.ndarray] = []
+        self._hq_cancel_grays: list[np.ndarray] = []
         self._load_templates()
 
     def _load_image(self, filename: str, flags: int) -> np.ndarray | None:
@@ -211,6 +218,49 @@ class CookingVision:
             return None
         raw = cv2.imdecode(np.fromfile(str(path), dtype=np.uint8), flags)
         return np.ascontiguousarray(raw) if raw is not None else None
+
+    def _gray_family(self, filename: str, base: np.ndarray | None) -> list[np.ndarray]:
+        """Chinese gray crop first, then any `name_<lang>.png` siblings."""
+        family: list[np.ndarray] = []
+        if base is not None:
+            family.append(base)
+        for path in template_candidates(self._image_root / filename):
+            if path.name == filename:
+                continue
+            raw = cv2.imdecode(np.fromfile(str(path), dtype=np.uint8), cv2.IMREAD_COLOR)
+            if raw is None or raw.ndim != 3:
+                continue
+            family.append(np.ascontiguousarray(cv2.cvtColor(raw, cv2.COLOR_BGR2GRAY)))
+        return family
+
+    def _match_best_gray(
+        self,
+        frame: np.ndarray,
+        roi: tuple[int, int, int, int],
+        templates: list[np.ndarray],
+        *,
+        allow_expand: bool,
+    ) -> tuple[float, int, int, np.ndarray] | None:
+        """Best normalized score and its absolute top-left on `frame`.
+
+        A template that fits `roi` is searched in that exact region. A larger
+        language crop may expand the window; with only the Chinese file this
+        is the historical search.
+        """
+        best: tuple[float, int, int, np.ndarray] | None = None
+        frame_hw = (int(frame.shape[0]), int(frame.shape[1]))
+        for template in templates:
+            if template is None or template.ndim != 2 or template.size == 0:
+                continue
+            window = search_roi(roi, template.shape[:2], frame_hw, allow_expand=allow_expand)
+            if window is None:
+                continue
+            sx, sy, sw, sh = window
+            crop = cv2.cvtColor(frame[sy : sy + sh, sx : sx + sw], cv2.COLOR_BGR2GRAY)
+            score, lx, ly = self._safe_match_max(crop, template)
+            if best is None or score > best[0]:
+                best = (score, sx + lx, sy + ly, template)
+        return best
 
     def _load_templates(self) -> None:
         esc_raw = self._load_image("cook_skip_esc.png", cv2.IMREAD_UNCHANGED)
@@ -269,6 +319,13 @@ class CookingVision:
         if hq_cancel_raw is not None and hq_cancel_raw.ndim == 3:
             self._hq_cancel_gray = np.ascontiguousarray(cv2.cvtColor(hq_cancel_raw, cv2.COLOR_BGR2GRAY))
 
+        self._title_grays = self._gray_family("cook_reward_title.png", self._title_gray)
+        self._continue_grays = self._gray_family("cook_reward_continue.png", self._continue_gray)
+        self._start_btn_grays = self._gray_family("cook_start_btn.png", self._start_btn_gray)
+        self._explore_btn_grays = self._gray_family("cook_explore_btn.png", self._explore_btn_gray)
+        self._hq_title_grays = self._gray_family("cook_hq_title.png", self._hq_title_gray)
+        self._hq_cancel_grays = self._gray_family("cook_hq_cancel.png", self._hq_cancel_gray)
+
     @property
     def skip_ready(self) -> bool:
         return (
@@ -280,7 +337,7 @@ class CookingVision:
 
     @property
     def reward_ready(self) -> bool:
-        return self._title_gray is not None and self._continue_gray is not None
+        return bool(self._title_grays) and bool(self._continue_grays)
 
     @property
     def showcase_ready(self) -> bool:
@@ -288,19 +345,15 @@ class CookingVision:
 
     @property
     def menu_ready(self) -> bool:
-        return self._start_btn_gray is not None
+        return bool(self._start_btn_grays)
 
     @property
     def explore_ready(self) -> bool:
-        return self._explore_btn_gray is not None
+        return bool(self._explore_btn_grays)
 
     @property
     def auto_cook_ready(self) -> bool:
-        return (
-            self.ready
-            and self._hq_title_gray is not None
-            and self._hq_cancel_gray is not None
-        )
+        return self.ready and bool(self._hq_title_grays) and bool(self._hq_cancel_grays)
 
     @property
     def ready(self) -> bool:
@@ -419,15 +472,64 @@ class CookingVision:
                             return (min(sc_i, sc_j), (est_x, est_y, tw, th))
         return None
 
-    def detect_reward_title(self, frame: np.ndarray | None) -> float | None:
-        """Detect the golden `获得物品` banner alone (e.g., while `点击屏幕继续` is fading in)."""
-        if self._title_gray is None or frame is None or frame.ndim != 3:
+    def _detect_reward_variants(self, frame: np.ndarray) -> CookingHit | None:
+        """Match non-Chinese reward crops. The Chinese path never reaches here on a hit."""
+        title_hit = self._match_language_templates(
+            frame, REWARD_TITLE_ROI, self._title_grays, self._title_gray, REWARD_TITLE_CC_THRESHOLD,
+        )
+        cont_hit = self._match_language_templates(
+            frame, REWARD_CONTINUE_ROI, self._continue_grays, self._continue_gray, REWARD_CONTINUE_CC_THRESHOLD,
+        )
+        if title_hit is None or cont_hit is None:
             return None
+        title_cc, tax, tay, title_tpl = title_hit
+        tth, ttw = title_tpl.shape[:2]
+        title_patch = frame[tay : tay + tth, tax : tax + ttw]
+        if title_patch.size == 0 or not self._has_gold_title_ink(title_patch):
+            return None
+        cont_cc, cax, cay, cont_tpl = cont_hit
+        cth, ctw = cont_tpl.shape[:2]
+        return CookingHit(
+            kind="reward",
+            click_point=(int(cax + ctw // 2), int(cay + cth // 2)),
+            primary_score=title_cc,
+            secondary_score=cont_cc,
+            box=(cax, cay, ctw, cth),
+        )
+
+    def detect_reward_title(self, frame: np.ndarray | None) -> float | None:
+        """Detect the golden `获得物品` / `Item Obtained` banner alone."""
+        if frame is None or frame.ndim != 3:
+            return None
+        if self._title_gray is None:
+            variant = self._match_language_templates(
+                frame, REWARD_TITLE_ROI, self._title_grays, None, REWARD_TITLE_CC_THRESHOLD,
+            )
+            if variant is None:
+                return None
+            score, abs_x, abs_y, template = variant
+            th, tw = template.shape[:2]
+            patch = frame[abs_y : abs_y + th, abs_x : abs_x + tw]
+            if patch.size == 0 or not self._has_gold_title_ink(patch):
+                return None
+            return score
         tx0, ty0, tw, th = REWARD_TITLE_ROI
         if frame.shape[0] < ty0 + th or frame.shape[1] < tx0 + tw:
             return None
         title_match = self._match_reward_title(frame[ty0 : ty0 + th, tx0 : tx0 + tw])
-        return title_match[0] if title_match is not None else None
+        if title_match is not None:
+            return title_match[0]
+        variant = self._match_language_templates(
+            frame, REWARD_TITLE_ROI, self._title_grays, self._title_gray, REWARD_TITLE_CC_THRESHOLD,
+        )
+        if variant is None:
+            return None
+        score, abs_x, abs_y, template = variant
+        th, tw = template.shape[:2]
+        patch = frame[abs_y : abs_y + th, abs_x : abs_x + tw]
+        if patch.size == 0 or not self._has_gold_title_ink(patch):
+            return None
+        return score
 
     def detect_reward(self, frame: np.ndarray | None) -> CookingHit | None:
         """Detect `获得物品` + `点击屏幕继续` cooking result screen."""
@@ -437,16 +539,15 @@ class CookingVision:
         tx0, ty0, tw, th = REWARD_TITLE_ROI
         if frame.shape[0] < max(cy0 + ch, ty0 + th) or frame.shape[1] < max(cx0 + cw, tx0 + tw):
             return None
+        if self._continue_gray is None or self._title_gray is None:
+            return self._detect_reward_variants(frame)
 
         cont_gray = cv2.cvtColor(frame[cy0 : cy0 + ch, cx0 : cx0 + cw], cv2.COLOR_BGR2GRAY)
         cont_cc, lx, ly = self._safe_match_max(cont_gray, self._continue_gray)
-        if cont_cc < REWARD_CONTINUE_CC_THRESHOLD:
-            return None
-
         title_bgr = frame[ty0 : ty0 + th, tx0 : tx0 + tw]
         title_match = self._match_reward_title(title_bgr)
-        if title_match is None:
-            return None
+        if cont_cc < REWARD_CONTINUE_CC_THRESHOLD or title_match is None:
+            return self._detect_reward_variants(frame)
         title_cc, _ = title_match
 
         tpl_h, tpl_w = self._continue_gray.shape[:2]
@@ -510,22 +611,13 @@ class CookingVision:
             return self.detect_showcase(frame)
         return None
 
-    def detect_cook_button(self, frame: np.ndarray | None) -> CookStartButton | None:
-        """Detect bottom-right `开始烹饪` button and whether its yellow fill is active."""
-        if self._start_btn_gray is None or frame is None or frame.ndim != 3:
+    def _cook_start_from_match(
+        self, frame: np.ndarray, score: float, abs_x: int, abs_y: int, template: np.ndarray,
+    ) -> CookStartButton | None:
+        th, tw = template.shape[:2]
+        if abs_y + th > frame.shape[0] or abs_x + tw > frame.shape[1]:
             return None
-        rx, ry, rw, rh = COOK_START_BTN_ROI
-        if frame.shape[0] < ry + rh or frame.shape[1] < rx + rw:
-            return None
-
-        crop_bgr = frame[ry : ry + rh, rx : rx + rw]
-        crop_gray = cv2.cvtColor(crop_bgr, cv2.COLOR_BGR2GRAY)
-        cc, lx, ly = self._safe_match_max(crop_gray, self._start_btn_gray)
-        if cc < COOK_START_CC_THRESHOLD:
-            return None
-
-        th, tw = self._start_btn_gray.shape[:2]
-        patch_bgr = crop_bgr[ly : ly + th, lx : lx + tw]
+        patch_bgr = frame[abs_y : abs_y + th, abs_x : abs_x + tw]
         hsv = cv2.cvtColor(patch_bgr, cv2.COLOR_BGR2HSV)
         yellow = (
             (hsv[:, :, 0] >= 15)
@@ -534,20 +626,81 @@ class CookingVision:
             & (hsv[:, :, 2] >= 190)
         )
         yellow_ratio = float(yellow.mean())
-        abs_x = rx + lx
-        abs_y = ry + ly
         return CookStartButton(
             click_point=(int(abs_x + tw // 2), int(abs_y + th // 2)),
             box=(abs_x, abs_y, tw, th),
-            score=cc,
+            score=score,
             yellow_ratio=yellow_ratio,
             enabled=yellow_ratio >= COOK_START_YELLOW_MIN_RATIO,
         )
 
-    def detect_explore_button(self, frame: np.ndarray | None) -> CookingHit | None:
-        """Detect bottom-right `? 探索菜肴` button on unmastered recipe exploration screens."""
-        if self._explore_btn_gray is None or frame is None or frame.ndim != 3:
+    def _match_language_templates(
+        self,
+        frame: np.ndarray,
+        roi: tuple[int, int, int, int],
+        templates: list[np.ndarray],
+        base: np.ndarray | None,
+        threshold: float,
+    ) -> tuple[float, int, int, np.ndarray] | None:
+        extras = [template for template in templates if template is not base]
+        hit = self._match_best_gray(frame, roi, extras, allow_expand=True)
+        if hit is None or hit[0] < threshold:
             return None
+        return hit
+
+    def detect_cook_button(self, frame: np.ndarray | None) -> CookStartButton | None:
+        """Detect bottom-right `开始烹饪` / `Cook` and whether its yellow fill is active."""
+        if frame is None or frame.ndim != 3:
+            return None
+        if self._start_btn_gray is None:
+            hit = self._match_language_templates(
+                frame, COOK_START_BTN_ROI, self._start_btn_grays, None, COOK_START_CC_THRESHOLD,
+            )
+            if hit is None:
+                return None
+            return self._cook_start_from_match(frame, *hit)
+        rx, ry, rw, rh = COOK_START_BTN_ROI
+        if frame.shape[0] < ry + rh or frame.shape[1] < rx + rw:
+            return None
+
+        crop_bgr = frame[ry : ry + rh, rx : rx + rw]
+        crop_gray = cv2.cvtColor(crop_bgr, cv2.COLOR_BGR2GRAY)
+        cc, lx, ly = self._safe_match_max(crop_gray, self._start_btn_gray)
+        if cc < COOK_START_CC_THRESHOLD:
+            hit = self._match_language_templates(
+                frame, COOK_START_BTN_ROI, self._start_btn_grays, self._start_btn_gray, COOK_START_CC_THRESHOLD,
+            )
+            if hit is None:
+                return None
+            return self._cook_start_from_match(frame, *hit)
+
+        return self._cook_start_from_match(frame, cc, rx + lx, ry + ly, self._start_btn_gray)
+
+    def detect_explore_button(self, frame: np.ndarray | None) -> CookingHit | None:
+        """Detect bottom-right `? 探索菜肴` / `Discover Recipe` on unmastered recipe screens."""
+        if frame is None or frame.ndim != 3:
+            return None
+        if self._explore_btn_gray is None:
+            hit = self._match_language_templates(
+                frame, COOK_START_BTN_ROI, self._explore_btn_grays, None, COOK_EXPLORE_CC_THRESHOLD,
+            )
+            if hit is None:
+                return None
+            v_cc, abs_x, abs_y, tpl = hit
+            th, tw = tpl.shape[:2]
+            patch_bgr = frame[abs_y : abs_y + th, abs_x : abs_x + tw]
+            hsv = cv2.cvtColor(patch_bgr, cv2.COLOR_BGR2HSV)
+            teal = (
+                (hsv[:, :, 0] >= 80) & (hsv[:, :, 0] <= 105)
+                & (hsv[:, :, 1] >= 80) & (hsv[:, :, 2] >= 120)
+            )
+            return CookingHit(
+                kind="explore_menu",
+                click_point=(int(abs_x + tw // 2), int(abs_y + th // 2)),
+                primary_score=v_cc,
+                secondary_score=float(teal.mean()),
+                box=(abs_x, abs_y, tw, th),
+            )
         rx, ry, rw, rh = COOK_START_BTN_ROI
         if frame.shape[0] < ry + rh or frame.shape[1] < rx + rw:
             return None
@@ -556,7 +709,31 @@ class CookingVision:
         crop_gray = cv2.cvtColor(crop_bgr, cv2.COLOR_BGR2GRAY)
         cc, lx, ly = self._safe_match_max(crop_gray, self._explore_btn_gray)
         if cc < COOK_EXPLORE_CC_THRESHOLD:
-            return None
+            hit = self._match_language_templates(
+                frame, COOK_START_BTN_ROI, self._explore_btn_grays, self._explore_btn_gray,
+                COOK_EXPLORE_CC_THRESHOLD,
+            )
+            if hit is None:
+                return None
+            v_cc, abs_x, abs_y, tpl = hit
+            th, tw = tpl.shape[:2]
+            if abs_y + th > frame.shape[0] or abs_x + tw > frame.shape[1]:
+                return None
+            patch_bgr = frame[abs_y : abs_y + th, abs_x : abs_x + tw]
+            hsv = cv2.cvtColor(patch_bgr, cv2.COLOR_BGR2HSV)
+            teal = (
+                (hsv[:, :, 0] >= 80)
+                & (hsv[:, :, 0] <= 105)
+                & (hsv[:, :, 1] >= 80)
+                & (hsv[:, :, 2] >= 120)
+            )
+            return CookingHit(
+                kind="explore_menu",
+                click_point=(int(abs_x + tw // 2), int(abs_y + th // 2)),
+                primary_score=v_cc,
+                secondary_score=float(teal.mean()),
+                box=(abs_x, abs_y, tw, th),
+            )
 
         th, tw = self._explore_btn_gray.shape[:2]
         patch_bgr = crop_bgr[ly : ly + th, lx : lx + tw]
@@ -764,6 +941,12 @@ class CookingVision:
             tx, ty, tw, th = HQ_TITLE_ROI
             t_gray = cv2.cvtColor(frame[ty : ty + th, tx : tx + tw], cv2.COLOR_BGR2GRAY)
             title_cc, _, _ = self._safe_match_max(t_gray, self._hq_title_gray)
+        if title_cc < HQ_TITLE_CC_THRESHOLD:
+            variant = self._match_language_templates(
+                frame, HQ_TITLE_ROI, self._hq_title_grays, self._hq_title_gray, 0.0,
+            )
+            if variant is not None:
+                title_cc = max(title_cc, variant[0])
 
         cancel_cc = 0.0
         cancel_point = HQ_CANCEL_FALLBACK
@@ -779,6 +962,19 @@ class CookingVision:
                     int(min(840, max(665, cancel_point[0] + HQ_CONFIRM_BUTTON_DX))),
                     int(cancel_point[1]),
                 )
+        if cancel_cc < HQ_CANCEL_CC_THRESHOLD:
+            variant = self._match_language_templates(
+                frame, HQ_CANCEL_ROI, self._hq_cancel_grays, self._hq_cancel_gray, 0.0,
+            )
+            if variant is not None and variant[0] > cancel_cc:
+                cancel_cc, lx, ly, tpl = variant
+                cth, ctw = tpl.shape[:2]
+                if cancel_cc >= HQ_STRUCTURAL_CANCEL_CC:
+                    cancel_point = (int(lx + ctw // 2), int(ly + cth // 2))
+                    confirm_point = (
+                        int(min(840, max(665, cancel_point[0] + HQ_CONFIRM_BUTTON_DX))),
+                        int(cancel_point[1]),
+                    )
 
         structural = self._match_hq_modal_structure(frame)
         matched = (

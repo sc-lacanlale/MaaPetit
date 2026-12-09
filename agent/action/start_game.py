@@ -16,6 +16,7 @@ import time as wall_time
 from maa.custom_action import CustomAction
 
 from client_config import parse_custom_param
+from client_language import warn_missing_templates
 from daily.runtime import Runtime
 from game_view import GameFrameSizeError, require_game_frame
 from navigation.models import GameWindowClosed
@@ -58,14 +59,17 @@ CONTINUE_KEYWORDS = (
 )
 
 
-def _is_in_game_ready(runtime: Runtime, frame) -> bool:
-    if runtime.find_text(MAIN_HUD_KEYWORDS, roi=TOP_RIGHT_HUD_ROI, frame=frame) is not None:
-        return True
-    if runtime.find_text("显示鼠标", roi=BOTTOM_LEFT_HUD_ROI, frame=frame) is not None:
-        return True
-    if runtime.find_text(PHONE_APP_KEYWORDS, roi=PHONE_APPS_ROI, frame=frame) is not None:
-        return True
-    return False
+def _is_in_game_ready(runtime: Runtime, frame) -> str | None:
+    """Return the OCR line that proved the HUD is up, or None."""
+    for patterns, roi in (
+        (MAIN_HUD_KEYWORDS, TOP_RIGHT_HUD_ROI),
+        ("显示鼠标", BOTTOM_LEFT_HUD_ROI),
+        (PHONE_APP_KEYWORDS, PHONE_APPS_ROI),
+    ):
+        hit = runtime.find_text(patterns, roi=roi, frame=frame)
+        if hit is not None:
+            return hit.text or " "
+    return None
 
 
 def _is_hwnd_alive(runtime: Runtime) -> bool:
@@ -172,7 +176,9 @@ class StartGameAction(CustomAction):
                     frame = net_res.frame
 
                 # 1. Already inside the 3D world / playable HUD -> done!
-                if _is_in_game_ready(runtime, frame):
+                hud_text = _is_in_game_ready(runtime, frame)
+                if hud_text:
+                    warn_missing_templates(runtime, (hud_text,))
                     runtime.log("已进入《星布谷地》游戏主页。")
                     return True
 

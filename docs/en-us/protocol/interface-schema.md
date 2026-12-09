@@ -15,7 +15,7 @@ MaaPetit implements the MaaFramework ProjectInterface v2 contract split across a
 | `name` / `label` | `string` | `"MaaPetit"` | Project identifier and display name |
 | `version` | `string` | `"0.1.19-beta.1"` (or current release) | Project & resource version used for release packages and delta patches |
 | `welcome` / `description` / `contact` | `string` | `"$interface.welcome"`, etc. | Localized onboarding strings resolved from `languages` |
-| `license` | `string` | `"AGPL-3.0-only AND LGPL-3.0-only AND Apache-2.0 AND MIT"` | Combined SPDX expression for bundled components |
+| `license` | `string` | `"AGPL-3.0-only AND GPL-3.0-only AND LGPL-3.0-only AND Apache-2.0 AND MIT"` | Combined SPDX expression for bundled components |
 | `github` | `string` | `"https://github.com/architect9331/MaaPetit"` | Upstream repository URL |
 | `mirrorchyan_rid` | `string` | `"MaaPetit"` | MirrorChyan project identifier (`mirrorchyan_multiplatform: true`) |
 | `auto_update_ui` / `auto_update_maafw` | `boolean` | `true` | Enables client UI and MaaFramework update checks |

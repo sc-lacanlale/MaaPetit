@@ -35,6 +35,7 @@ import numpy as np
 
 from daily.runtime import RESOURCE
 from game_view import REFERENCE_SIZE, scale_vertical_roi
+from template_variants import search_roi, template_candidates
 
 
 # Normalized 1280x720 ROIs calibrated from full 《星布谷地》 rhythm-challenge captures.
@@ -135,6 +136,15 @@ def _load_rgba_template(path: Path) -> tuple[np.ndarray, np.ndarray] | None:
     return (bgr, mask3)
 
 
+def _load_rgba_variants(image_root: Path, filename: str) -> list[tuple[np.ndarray, np.ndarray]]:
+    loaded: list[tuple[np.ndarray, np.ndarray]] = []
+    for path in template_candidates(image_root / filename):
+        template = _load_rgba_template(path)
+        if template is not None:
+            loaded.append(template)
+    return loaded
+
+
 def _load_bgr_template(path: Path) -> np.ndarray | None:
     if not path.is_file():
         return None
@@ -162,10 +172,13 @@ class RhythmVision:
     ):
         self._image_root = image_root
         self._vertical_scale = vertical_scale_fn or (lambda: 1.0)
-        self._listen_tpl = _load_rgba_template(image_root / "banner_listen.png")
-        self._play_tpl = _load_rgba_template(image_root / "banner_play.png")
+        self._listen_tpls = _load_rgba_variants(image_root, "banner_listen.png")
+        self._play_tpls = _load_rgba_variants(image_root, "banner_play.png")
+        self._listen_tpl = self._listen_tpls[0] if self._listen_tpls else None
+        self._play_tpl = self._play_tpls[0] if self._play_tpls else None
         self._banner_scale = 1.0
-        self._scaled_banners = (self._listen_tpl, self._play_tpl)
+        self._scaled_listen = list(self._listen_tpls)
+        self._scaled_play = list(self._play_tpls)
         self._host_tpls: dict[str, list[np.ndarray]] = {}
         for pose, names in self._HOST_FILES.items():
             loaded: list[np.ndarray] = []
@@ -250,19 +263,37 @@ class RhythmVision:
             return None
         scale = self._vertical_scale()
         if scale != self._banner_scale:
-            self._scaled_banners = (
-                self._scale_banner(self._listen_tpl, scale),
-                self._scale_banner(self._play_tpl, scale),
-            )
+            self._scaled_listen = [self._scale_banner(template, scale) for template in self._listen_tpls]
+            self._scaled_play = [self._scale_banner(template, scale) for template in self._play_tpls]
             self._banner_scale = scale
-        listen, play = self._scaled_banners
-        candidates = (("LISTEN", LISTEN_BANNER_ROI, listen), ("PLAY", PLAY_BANNER_ROI, play))
+        candidates = (
+            ("LISTEN", LISTEN_BANNER_ROI, self._scaled_listen),
+            ("PLAY", PLAY_BANNER_ROI, self._scaled_play),
+        )
         if fast == "PLAY":
             candidates = candidates[::-1]
-        for phase, roi, template in candidates:
-            score = self._match_masked_roi(frame, self._banner_roi(roi, scale), template)
-            if score >= BANNER_MATCH_THRESHOLD:
-                return BannerHit(phase, score)
+        for phase, roi, templates in candidates:
+            base_roi = self._banner_roi(roi, scale)
+            best = 0.0
+            for template in templates:
+                if template is None:
+                    continue
+                search = base_roi
+                th, tw = template[0].shape[:2]
+                # The Chinese crop fits the historical region. A wider translation
+                # may search a larger window; a fitting crop keeps `base_roi`.
+                fitted = search_roi(
+                    base_roi, (th, tw), (frame.shape[0], frame.shape[1]), allow_expand=template is not templates[0],
+                )
+                if fitted is not None:
+                    search = fitted
+                elif template is not templates[0]:
+                    continue
+                score = self._match_masked_roi(frame, search, template)
+                if score > best:
+                    best = score
+            if best >= BANNER_MATCH_THRESHOLD:
+                return BannerHit(phase, best)
         return None
 
     def extract_host_crop(self, frame: np.ndarray | None) -> np.ndarray | None:

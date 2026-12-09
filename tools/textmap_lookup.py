@@ -305,7 +305,7 @@ def write_report(path: Path, classified: dict[str, dict], counts: dict[str, int]
             lines.append(f"| {zh} | {en} | {where} |")
         lines.append("")
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines), encoding="utf-8")
+    path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
 
 def main(argv=None) -> int:
@@ -347,11 +347,15 @@ def main(argv=None) -> int:
         write_report(args.report, classified, counts)
         print(f"report -> {args.report}")
     if args.json:
-        args.json.write_text(json.dumps(classified, ensure_ascii=False, indent=1), encoding="utf-8")
+        args.json.write_text(
+            json.dumps(classified, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n",
+        )
     if args.write_table:
         overrides = json.loads(OVERRIDES.read_text(encoding="utf-8")) if OVERRIDES.is_file() else {}
         table = build_table(classified, overrides)
-        args.write_table.write_text(json.dumps(table, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        args.write_table.write_text(
+            json.dumps(table, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n",
+        )
         print(f"table -> {args.write_table} ({len(table['entries'])} entries)")
     return 0
 

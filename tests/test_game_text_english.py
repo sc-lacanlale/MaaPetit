@@ -72,6 +72,13 @@ class MatcherTests(unittest.TestCase):
         self.assertTrue(game_text.text_has("ClaimAll", "领取全部"))
         self.assertTrue(game_text.text_has("EventCenter", "活动中心"))
         self.assertTrue(game_text.text_has("Event  Center", "活动中心", exact=True))
+        self.assertTrue(game_text.text_has("MakeUp", "补签"))
+
+    def test_spaceless_match_does_not_eat_longer_words(self) -> None:
+        self.assertFalse(game_text.text_has("Redemption code", "兑换"))
+        self.assertFalse(game_text.text_has("Purchased", "购买"))
+        self.assertTrue(game_text.text_has("Redeem", "兑换"))
+        self.assertTrue(game_text.text_has("Purchase", "购买"))
 
     def test_chinese_behaviour_is_unchanged(self) -> None:
         self.assertTrue(game_text.text_has("一键领取奖励", "领取"))

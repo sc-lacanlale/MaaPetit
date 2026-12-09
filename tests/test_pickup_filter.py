@@ -65,6 +65,8 @@ class TestPickupFilter(unittest.TestCase):
         self.assertEqual(parsed, ("拾取雪球", "采摘", "清扫", "打开"))
         self.assertEqual(parse_pickup_keywords(""), ())
         self.assertEqual(parse_pickup_keywords(None), ())
+        english = parse_pickup_keywords("Golden Arowana, 草莓 Red Tilapia")
+        self.assertEqual(english, ("goldenarowana", "草莓", "redtilapia"))
 
     def test_default_exact_pick_rejects_snowball_harvest_and_non_pickup(self) -> None:
         detector = PickupDetector(exact_labels=DEFAULT_PICKUP_EXACT_LABELS)
