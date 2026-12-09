@@ -373,6 +373,7 @@ pub fn run() {
             // 系统相关命令
             commands::system::set_mouse_hotkeys,
             commands::system::is_elevated,
+            commands::system::system_ui_language,
             commands::system::is_workstation_locked,
             commands::system::is_autostart,
             commands::system::get_start_instance,

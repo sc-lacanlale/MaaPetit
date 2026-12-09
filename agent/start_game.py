@@ -15,6 +15,8 @@ import sys
 import time
 from threading import Timer
 
+from log_i18n import localize_log
+
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "logs/startup" / (datetime.now().strftime("%Y%m%d-%H%M%S-%f")+"-launch.json")
@@ -184,7 +186,7 @@ def resolve_program(value):
                     candidate = folder / "launcher.exe"
                     if candidate.is_file():
                         return candidate
-        raise ValueError("请选择米哈游官方启动器 launcher.exe（或游戏目录内的 PetitPlanet.exe）。")
+        raise ValueError(localize_log("请选择米哈游官方启动器 launcher.exe（或游戏目录内的 PetitPlanet.exe）。"))
     import winreg
     for subkey, value_name in (
         (r"Software\miHoYo\HYP\1_1", "InstallPath"),
@@ -214,7 +216,7 @@ def resolve_program(value):
                 candidate = base / "launcher.exe"
                 if candidate.is_file():
                     return candidate.resolve()
-    raise ValueError("未找到米哈游官方启动器，请在启动游戏任务中选择 launcher.exe。")
+    raise ValueError(localize_log("未找到米哈游官方启动器，请在启动游戏任务中选择 launcher.exe。"))
 
 
 class LauncherWindows:
@@ -560,7 +562,7 @@ def main():
         options = json.loads(sys.argv[1]) if len(sys.argv) > 1 else {}
         timeout = int(options.get("StartGameTimeout", {}).get("seconds", 900))
         if not 30 <= timeout <= 900:
-            raise ValueError("启动等待上限应在30至900秒之间。")
+            raise ValueError(localize_log("启动等待上限应在30至900秒之间。"))
         found_game = game_window()
         if found_game:
             window, game_class = found_game

@@ -25,6 +25,7 @@ import cv2
 import numpy as np
 
 from client_config import node_action_params
+from log_i18n import english_logs
 from daily.runtime import RESOURCE, Runtime
 import game_text
 from template_variants import template_candidates
@@ -1496,7 +1497,8 @@ class Exploration(Runtime):
                     if len(choice_custom_blacklist) > 3:
                         preview += "…"
                     choice_notes.append(f"自定义排除：{preview}")
-            enabled_desc.append(f"自动对话（推进键 {key_hint}，{'，'.join(choice_notes)}）")
+            list_sep = ", " if english_logs() else "，"
+            enabled_desc.append(f"自动对话（推进键 {key_hint}，{list_sep.join(choice_notes)}）")
         if pickup_on:
             filter_notes: list[str] = []
             if self._pickup.exact_labels:
@@ -1513,7 +1515,8 @@ class Exploration(Runtime):
                 if len(self._pickup.extra_whitelist) > 3:
                     preview += "…"
                 filter_notes.append(f"补充：{preview}")
-            enabled_desc.append(f"自动拾取（{'，'.join(filter_notes)}）")
+            list_sep = ", " if english_logs() else "，"
+            enabled_desc.append(f"自动拾取（{list_sep.join(filter_notes)}）")
         if fishing_on:
             bg_note = "，支持后台收线" if not adapter.capture_requires_foreground else ""
             enabled_desc.append(f"自动提竿（咬钩自动收线 + 红线点按防断线{bg_note}）")
@@ -1533,7 +1536,8 @@ class Exploration(Runtime):
             enabled_desc.append("足迹手册自动领取（打开足迹手册时自动领取常驻与每日绕圈奖励）")
         if encyclopedia_on:
             enabled_desc.append("万象收藏自动领取（打开万象收藏或子页时自动领取橙色礼物角标奖励）")
-        self.log(f"常驻辅助已启动：{'、'.join(enabled_desc)}。")
+        list_sep = ", " if english_logs() else "、"
+        self.log(f"常驻辅助已启动：{list_sep.join(enabled_desc)}。")
 
         session = active_session()
         now = wall_time.monotonic()

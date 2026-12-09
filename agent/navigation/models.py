@@ -4,9 +4,14 @@ from dataclasses import dataclass
 import json
 from pathlib import Path
 
+from log_i18n import localize_log
+
 
 class NavigationError(ValueError):
-    pass
+    def __init__(self, message: str = "") -> None:
+        if isinstance(message, str) and message:
+            message = localize_log(message)
+        super().__init__(message)
 
 
 class GameWindowClosed(NavigationError):

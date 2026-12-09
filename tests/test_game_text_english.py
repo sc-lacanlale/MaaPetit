@@ -117,6 +117,10 @@ class RuntimeFindTextTests(unittest.TestCase):
     def test_regex_patterns_are_not_expanded(self) -> None:
         self.assertIsNone(Runtime.find_text(_rt("Event Center"), "活动.*", regex=True))
 
+    def test_english_name_finds_the_chinese_label(self) -> None:
+        self.assertEqual(Runtime.find_text(_rt("艾莎莎尼"), "Elsasani").text, "艾莎莎尼")
+        self.assertIn("艾莎莎尼", game_text.keywords_for_text("Elsasani"))
+
     def test_daily_mission_classification_reads_english(self) -> None:
         zh = next(iter(k for k in ("好运转盘", "摄影达人") if game_text.translations(k)), None)
         if zh is None:

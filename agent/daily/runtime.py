@@ -151,7 +151,7 @@ class Runtime:
         stopped = self.stopped
         shown = localize_log(text if ui_text is None else ui_text)
         display = None if detail or (stopped and not after_stop) else shown
-        saved = write_message(text, display)
+        saved = write_message(shown, display)
         if stopped:
             # 停止后 run_task 不再执行，改走 agent 标准输出，客户端日志面板同样会显示。
             if display:
@@ -468,6 +468,11 @@ class Runtime:
             for variant in game_text.translations(original):
                 for hit in hits:
                     if game_text.variant_matches(hit.text, variant, exact=exact):
+                        return hit
+            for zh in game_text.keywords_for_text(original):
+                for hit in hits:
+                    matched = hit.text == zh if exact else zh in hit.text
+                    if matched:
                         return hit
         return None
 
