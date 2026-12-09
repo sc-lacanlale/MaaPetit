@@ -35,6 +35,40 @@ const pkg = JSON.parse(
 ) as { version?: string };
 const mxuVersion = pkg.version ?? "0.0.0";
 
+/** Serve interface.json and its imports during `vite` so the browser preview matches the desktop client. */
+function serveProjectInterface(): Plugin {
+  const root = path.resolve(__dirname, "..");
+  const fileFor = (pathname: string): string | null => {
+    if (pathname === "/interface.json") return path.join(root, "interface.json");
+    const fragment = pathname.match(/^\/(tasks|options)\/([A-Za-z0-9_-]+\.json)$/);
+    if (fragment) return path.join(root, fragment[1], fragment[2]);
+    const locale = pathname.match(/^\/resource\/i18n\/([a-z_]+\.json)$/);
+    if (locale) return path.join(root, "resource/i18n", locale[1]);
+    if (pathname === "/resource/icon.png") return path.join(root, "resource/icon.png");
+    return null;
+  };
+  return {
+    name: "serve-project-interface",
+    apply: "serve",
+    configureServer(server) {
+      server.middlewares.use(async (request, response, next) => {
+        const pathname = new URL(request.url ?? "/", "http://localhost").pathname;
+        const file = fileFor(pathname);
+        if (!file) return next();
+        try {
+          const bytes = await readFile(file);
+          const type = file.endsWith(".png") ? "image/png" : "application/json; charset=utf-8";
+          response.setHeader("Content-Type", type);
+          response.setHeader("Cache-Control", "no-store");
+          response.end(bytes);
+        } catch {
+          next();
+        }
+      });
+    },
+  };
+}
+
 function aggregatorLocalIcons(): Plugin {
   const paths = JSON.parse(readFileSync(path.resolve(__dirname, 'src/data/aggregatorWikiIcons.json'), 'utf8')) as Record<string, string>;
   const directory = path.resolve(__dirname, '../cache/aggregator/icons');
@@ -63,7 +97,7 @@ function aggregatorLocalIcons(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig(async () => ({
-  plugins: [aggregatorLocalIcons(), react(), tailwindcss()],
+  plugins: [serveProjectInterface(), aggregatorLocalIcons(), react(), tailwindcss()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

@@ -33,6 +33,7 @@ import {
   defaultExternalNotificationSettings,
   defaultMirrorChyanSettings,
   normalizeAutoUpdateInterval,
+  defaultAccentColor,
   defaultWindowSize,
   normalizeAddTaskPanelHeight,
 } from '@/types/config';
@@ -402,7 +403,7 @@ export const useAppStore = create<AppState>()(
 
     // 主题和语言
     theme: 'light',
-    accentColor: 'quece',
+    accentColor: defaultAccentColor,
     language: 'system',
     backgroundImage: undefined,
     backgroundOpacity: 50,
@@ -532,7 +533,7 @@ export const useAppStore = create<AppState>()(
         }));
         const { theme, accentColor } = get();
         if (accentColor === accent.name) {
-          const defaultAccent: AccentColor = 'quece';
+          const defaultAccent: AccentColor = defaultAccentColor;
           set({ accentColor: defaultAccent });
           const mode = resolveThemeMode(theme);
           applyTheme(mode, defaultAccent);
@@ -1499,7 +1500,7 @@ export const useAppStore = create<AppState>()(
 
       // 配置里可能保存着已移除的旧预设，自定义强调色稍后注册，这里只认旧预设名。
       const savedAccent = config.settings.accentColor as AccentColor | undefined;
-      const configAccentColor: AccentColor = !savedAccent || RETIRED_ACCENTS.has(savedAccent) ? 'quece' : savedAccent;
+      const configAccentColor: AccentColor = !savedAccent || RETIRED_ACCENTS.has(savedAccent) ? defaultAccentColor : savedAccent;
 
       // WebUI 模式下：缓存后端外观 & 布局设置，使用 localStorage 本地值
       const isWebUI = !isTauri();

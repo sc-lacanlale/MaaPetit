@@ -315,7 +315,7 @@ export function NotificationSection() {
                   className="text-text-muted truncate"
                   title={failure.error ?? ''}
                 >
-                  {channelLabelByType(failure.type)}：{failure.error ?? ''}
+                  {t('shellUi.channelError', { channel: channelLabelByType(failure.type), error: failure.error ?? '' })}
                 </div>
               ))}
             </div>

@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import clsx from 'clsx';
+import i18n from '@/i18n';
 import type { ForecastInput, ForecastResult, ForecastSeries } from '@/services/collectionForecast';
 import { Segmented } from './ui/FeaturePage';
 
 export interface RainbowPreset { id: string; label: string; rate: number; note: string }
 export interface HistoryPoint { day: string; owned: number }
 export const dayAfter = (days: number) => new Date(Date.now() + days * 86400000);
-export const dateLabel = (date: Date) => `${date.getFullYear()} 年 ${date.getMonth() + 1} 月`;
+export const dateLabel = (date: Date) => i18n.t('blessingForecast.month', { year: date.getFullYear(), month: date.getMonth() + 1 });
 const DAY_MS = 86400000;
 const SAVED = 'maapetit.collectionForecast.v1';
 
@@ -15,22 +17,25 @@ function loadSaved() {
   try { return JSON.parse(localStorage.getItem(SAVED) ?? '{}') as Record<string, number | string>; } catch { return {}; }
 }
 
-const METRICS = [
-  { id: 'colors', label: '颜色', unit: '色' },
-  { id: 'bling', label: '噗灵', unit: '' },
-  { id: 'particles', label: '可用粒子', unit: '' },
-  { id: 'embryos', label: '待升胚子', unit: '个' },
-  { id: 'capacity', label: '仓库', unit: '格' },
-] as const;
-type Metric = (typeof METRICS)[number]['id'];
+const METRIC_IDS = ['colors', 'bling', 'particles', 'embryos', 'capacity'] as const;
+type Metric = (typeof METRIC_IDS)[number];
+const metricLabel = (metric: Metric) => i18n.t(`blessingForecast.metric.${metric}`);
+const metricUnit = (metric: Metric) => i18n.t(`blessingForecast.unit.${metric}`);
 
-const compact = (value: number) => value >= 10000
-  ? `${(value / 10000).toLocaleString('zh-CN', { maximumFractionDigits: value >= 1000000 ? 0 : 1 })} 万`
-  : Math.round(value).toLocaleString('zh-CN');
-const fullDate = (date: Date) => `${date.getFullYear()} 年 ${date.getMonth() + 1} 月 ${date.getDate()} 日`;
+const compact = (value: number) => {
+  const rounded = Math.round(value);
+  return new Intl.NumberFormat(i18n.language, {
+    notation: rounded >= 10000 ? 'compact' : 'standard',
+    maximumFractionDigits: rounded >= 1000000 ? 0 : 1,
+  }).format(rounded);
+};
+const fullDate = (date: Date) => i18n.t('blessingForecast.fullDate', {
+  year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate(),
+});
 const seriesOf = (result: ForecastResult, metric: Metric): ForecastSeries => metric === 'colors' ? result : result.resources[metric];
 
 function ForecastChart({ result, history, metric }: { result: ForecastResult; history: HistoryPoint[]; metric: Metric }) {
+  const { t } = useTranslation();
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(720);
   const [hover, setHover] = useState<number | null>(null);
@@ -69,9 +74,9 @@ function ForecastChart({ result, history, metric }: { result: ForecastResult; hi
   }, [end]);
   const hovered = hover === null ? null : result.days.findIndex((day) => day >= hover);
   const pointer = hovered !== null && hovered >= 0 ? hovered : null;
-  const current = METRICS.find((item) => item.id === metric)!;
+  const currentLabel = metricLabel(metric);
   return <div ref={box} className="relative">
-    <svg width={width} height={height} role="img" aria-label={`${current.label}预测：当前 ${compact(series.median[0])}`}
+    <svg width={width} height={height} role="img" aria-label={t('blessingForecast.ariaChart', { label: currentLabel, value: compact(series.median[0]) })}
       onMouseMove={(event) => {
         const bounds = event.currentTarget.getBoundingClientRect();
         const day = start + (event.clientX - bounds.left - margin.left) / (width - margin.left - margin.right) * (end - start);
@@ -94,12 +99,12 @@ function ForecastChart({ result, history, metric }: { result: ForecastResult; hi
     {pointer !== null && <div className="pointer-events-none absolute top-2 min-w-44 rounded-lg border border-border bg-bg-primary px-2.5 py-1.5 text-xs shadow-md"
       style={scaleX(result.days[pointer]) > width / 2 ? { right: width - scaleX(result.days[pointer]) + 10 } : { left: scaleX(result.days[pointer]) + 10 }}>
       <p className="font-medium tabular-nums">{fullDate(dayAfter(result.days[pointer]))}</p>
-      <dl className="mt-1 space-y-0.5 tabular-nums">{METRICS.map((item) => {
-        const values = seriesOf(result, item.id);
-        return <div key={item.id} className={clsx('flex justify-between gap-4', item.id === metric ? 'font-medium text-text-primary' : 'text-text-secondary')}>
-          <dt>{item.label}</dt><dd>约 {compact(values.median[pointer])}{item.unit}</dd></div>;
+      <dl className="mt-1 space-y-0.5 tabular-nums">{METRIC_IDS.map((id) => {
+        const values = seriesOf(result, id);
+        return <div key={id} className={clsx('flex justify-between gap-4', id === metric ? 'font-medium text-text-primary' : 'text-text-secondary')}>
+          <dt>{metricLabel(id)}</dt><dd>{t('blessingForecast.aboutValue', { value: compact(values.median[pointer]), unit: metricUnit(id) })}</dd></div>;
       })}</dl>
-      <p className="mt-1 tabular-nums text-text-muted">{current.label}八成区间 {compact(series.low[pointer])}～{compact(series.high[pointer])}</p>
+      <p className="mt-1 tabular-nums text-text-muted">{t('blessingForecast.band', { label: currentLabel, low: compact(series.low[pointer]), high: compact(series.high[pointer]) })}</p>
     </div>}
   </div>;
 }
@@ -110,6 +115,7 @@ export function BlessingForecast({ input, presets, defaultPreset, history }: {
   input: Omit<ForecastInput, 'rainbow' | 'runsPerDay' | 'blingPerDay' | 'blingPerRun'> & { blingPerRun: number };
   presets: RainbowPreset[]; defaultPreset: string; history: HistoryPoint[];
 }) {
+  const { t } = useTranslation();
   const saved = useMemo(loadSaved, []);
   const [preset, setPreset] = useState(String(saved.preset ?? ''));
   const [energy, setEnergy] = useState(Number(saved.energy ?? 280));
@@ -146,45 +152,45 @@ export function BlessingForecast({ input, presets, defaultPreset, history }: {
 
   const all = result?.milestones.find((item) => item.key === 'all');
   const left = result ? result.total - result.owned : 0;
-  return <section className="rounded-xl border border-border bg-bg-secondary p-4" aria-label="全收集时间预估">
+  return <section className="rounded-xl border border-border bg-bg-secondary p-4" aria-label={t('blessingForecast.section')}>
     <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
       <div>
-        <p className="text-xs text-text-secondary">预计全收集完成</p>
+        <p className="text-xs text-text-secondary">{t('blessingForecast.etaLabel')}</p>
         <p className="mt-1 flex items-center gap-2 text-2xl font-semibold tabular-nums">
-          {!left && result ? '已完成' : all?.day != null ? dateLabel(dayAfter(all.day)) : result ? '10 年以上' : '计算中'}
+          {!left && result ? t('blessingForecast.done') : all?.day != null ? dateLabel(dayAfter(all.day)) : result ? t('blessingForecast.overTenYears') : t('blessingForecast.calculating')}
           {busy && <Loader2 className="h-4 w-4 animate-spin text-text-muted" />}
         </p>
       </div>
-      {all?.day != null && <p className="pb-1 text-xs text-text-secondary tabular-nums">约 {all.day} 天，八成概率在 {all.low}～{all.high} 天之间</p>}
+      {all?.day != null && <p className="pb-1 text-xs text-text-secondary tabular-nums">{t('blessingForecast.etaRange', { days: all.day, low: all.low, high: all.high })}</p>}
       <div className="ml-auto flex items-center gap-4 pb-1 text-xs text-text-secondary">
-        <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded-lg bg-text-primary" />实际</span>
-        <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded-lg bg-accent" />预估中位</span>
-        <span className="flex items-center gap-1.5"><span className="h-2.5 w-4 rounded-sm bg-accent/15" />八成区间</span>
+        <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded-lg bg-text-primary" />{t('blessingForecast.actual')}</span>
+        <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded-lg bg-accent" />{t('blessingForecast.median')}</span>
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-4 rounded-sm bg-accent/15" />{t('blessingForecast.bandLabel')}</span>
       </div>
     </div>
-    <div className="mt-3"><Segmented label="预估走势" value={metric} onChange={setMetric} options={METRICS.map((item) => [item.id, item.label] as const)} /></div>
+    <div className="mt-3"><Segmented label={t('blessingForecast.trend')} value={metric} onChange={setMetric} options={METRIC_IDS.map((id) => [id, metricLabel(id)] as const)} /></div>
     <div className="mt-2">{result ? <ForecastChart result={result} history={history} metric={metric} /> : <div className="h-[260px]" />}</div>
     {result && <ol className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">{[...result.milestones].sort((a, b) => (a.day ?? Infinity) - (b.day ?? Infinity)).map((item) =>
       <li key={item.key} className="rounded-lg bg-bg-primary px-3 py-2">
         <p className="text-sm font-medium tabular-nums">{item.day === null ? '—' : dateLabel(dayAfter(item.day))}</p>
-        <p className="mt-0.5 text-xs leading-5 text-text-secondary">{item.label}</p>
+        <p className="mt-0.5 text-xs leading-5 text-text-secondary">{t(`blessingForecast.milestone.${item.key}`, { defaultValue: item.label })}</p>
       </li>)}</ol>}
     <details className="mt-3 rounded-lg border border-border px-3 py-2">
-      <summary className="cursor-pointer text-sm">调整假设，试试“如果……”</summary>
+      <summary className="cursor-pointer text-sm">{t('blessingForecast.assumptions')}</summary>
       <div className="mt-3 space-y-3">
-        <div><p className="mb-1.5 text-xs text-text-secondary">彩色概率（官方未公布）</p>
+        <div><p className="mb-1.5 text-xs text-text-secondary">{t('blessingForecast.rainbowRate')}</p>
           <div className="flex flex-wrap gap-1.5">{presets.map((item) => <button key={item.id} onClick={() => setPreset(item.id)} aria-pressed={item.id === chosen?.id} title={item.note}
             className={clsx('rounded-lg border px-2.5 py-1 text-xs tabular-nums', item.id === chosen?.id ? 'border-accent bg-accent/10 text-accent' : 'border-border hover:bg-bg-hover')}>
             {item.label} {(item.rate * 100).toFixed(1)}%</button>)}</div>
           {chosen && <p className="mt-1.5 text-xs text-text-muted">{chosen.note}</p>}
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <label className="space-y-1 text-xs text-text-secondary"><span>每天活跃能量</span><input className={CONTROL} type="number" min={40} step={40} value={energy} onChange={(event) => setEnergy(Math.max(40, Number(event.target.value) || 40))} /></label>
-          <label className="space-y-1 text-xs text-text-secondary"><span>每天日常噗灵收入</span><input className={CONTROL} type="number" min={0} step={10000} value={income} onChange={(event) => setIncome(Math.max(0, Number(event.target.value) || 0))} /></label>
-          <label className="space-y-1 text-xs text-text-secondary"><span>如果额外获得噗灵</span><input className={CONTROL} type="number" min={0} step={1000000} value={extraBling} onChange={(event) => setExtraBling(Math.max(0, Number(event.target.value) || 0))} /></label>
-          <label className="space-y-1 text-xs text-text-secondary"><span>如果额外获得粒子</span><input className={CONTROL} type="number" min={0} step={1000} value={extraParticles} onChange={(event) => setExtraParticles(Math.max(0, Number(event.target.value) || 0))} /></label>
+          <label className="space-y-1 text-xs text-text-secondary"><span>{t('blessingForecast.energyPerDay')}</span><input className={CONTROL} type="number" min={40} step={40} value={energy} onChange={(event) => setEnergy(Math.max(40, Number(event.target.value) || 40))} /></label>
+          <label className="space-y-1 text-xs text-text-secondary"><span>{t('blessingForecast.blingIncome')}</span><input className={CONTROL} type="number" min={0} step={10000} value={income} onChange={(event) => setIncome(Math.max(0, Number(event.target.value) || 0))} /></label>
+          <label className="space-y-1 text-xs text-text-secondary"><span>{t('blessingForecast.extraBling')}</span><input className={CONTROL} type="number" min={0} step={1000000} value={extraBling} onChange={(event) => setExtraBling(Math.max(0, Number(event.target.value) || 0))} /></label>
+          <label className="space-y-1 text-xs text-text-secondary"><span>{t('blessingForecast.extraParticles')}</span><input className={CONTROL} type="number" min={0} step={1000} value={extraParticles} onChange={(event) => setExtraParticles(Math.max(0, Number(event.target.value) || 0))} /></label>
         </div>
-        <p className="text-xs leading-5 text-text-muted">模拟 150 次“每天先升级，升不起就刷噗灵，否则刷本”的流程。未计入活动加成、礼包和版本新增套组，结果只作参考。</p>
+        <p className="text-xs leading-5 text-text-muted">{t('blessingForecast.simNote')}</p>
       </div>
     </details>
   </section>;

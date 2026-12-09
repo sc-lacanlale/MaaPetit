@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
 import { toast } from 'sonner';
 import { aggregatorMutate, getAggregatorIdentity, setAggregatorIdentity, getAggregatorClientToken, normalizeStarCode, setAggregatorOwnerToken } from '@/services/aggregatorService';
 import type { AggregatorChannel, AggregatorIdentity, AggregatorItem, AggregatorMutateRequest } from '@/types/aggregator';
@@ -37,7 +38,7 @@ export function PublishDialog({ channel, onClose, onPublished }: { channel: Aggr
   const restoredIdentity = resolvePublishDraftIdentity(initialDraft, savedIdentityRef.current);
   const [identity, setIdentity] = useState<AggregatorIdentity>(restoredIdentity), [names, setNames] = useState(initialDraft?.channel === 'shop' ? initialDraft.names : ''), [busy, setBusy] = useState(false), [error, setError] = useState('');
   const [itemName, setItemName] = useState(initialDraft?.channel === 'wanted' ? initialDraft.itemName : ''), [itemCount, setItemCount] = useState(initialDraft && 'itemCount' in initialDraft ? initialDraft.itemCount : '1'), [post, setPost] = useState(initialDraft?.channel === 'wanted' ? initialDraft.post : '');
-  const [vegetables, setVegetables] = useState<VegetableRowInput[]>(() => initialDraft?.channel === 'vegetable_price' ? initialDraft.vegetables : [{ starCode: savedIdentityRef.current.starCode, authorName: savedIdentityRef.current.authorName, gameUid: savedIdentityRef.current.authorUid, cropName: '小麦', price: '', note: '' }]);
+  const [vegetables, setVegetables] = useState<VegetableRowInput[]>(() => initialDraft?.channel === 'vegetable_price' ? initialDraft.vegetables : [{ starCode: savedIdentityRef.current.starCode, authorName: savedIdentityRef.current.authorName, gameUid: savedIdentityRef.current.authorUid, cropName: t('aggregator.defaultCrop'), price: '', note: '' }]);
   const [flowers, setFlowers] = useState(() => initialDraft?.channel === 'featured_flower' ? initialDraft.flowers : [{ flower: FEATURED_FLOWER_TYPES[0] as string, starCode: savedIdentityRef.current.starCode }]);
   const [consignments, setConsignments] = useState(() => initialDraft?.channel === 'consignment' ? initialDraft.consignments : [{ itemName: '', itemCount: '1' }]);
   const [restoredFromDraft, setRestoredFromDraft] = useState(initialDraft !== null);
@@ -55,7 +56,7 @@ export function PublishDialog({ channel, onClose, onPublished }: { channel: Aggr
   const resetDraft = () => {
     const latestIdentity = getAggregatorIdentity();
     savedIdentityRef.current = latestIdentity;
-    setIdentity(latestIdentity); setNames(''); setVegetables([{ starCode: latestIdentity.starCode, authorName: latestIdentity.authorName, gameUid: latestIdentity.authorUid, cropName: '小麦', price: '', note: '' }]);
+    setIdentity(latestIdentity); setNames(''); setVegetables([{ starCode: latestIdentity.starCode, authorName: latestIdentity.authorName, gameUid: latestIdentity.authorUid, cropName: t('aggregator.defaultCrop'), price: '', note: '' }]);
     setFlowers([{ flower: FEATURED_FLOWER_TYPES[0], starCode: latestIdentity.starCode }]); setConsignments([{ itemName: '', itemCount: '1' }]);
     setItemName(''); setItemCount('1'); setPost(''); setError(''); setRestoredFromDraft(false); clearPublishDraft(channel);
   };
@@ -73,7 +74,7 @@ export function PublishDialog({ channel, onClose, onPublished }: { channel: Aggr
       const clientToken = getAggregatorClientToken();
       const requests: AggregatorMutateRequest[] = channel === 'shop'
         ? [{ action: 'create_shop_items_batch', data: { ...identity, itemNames: validateShopPublishInput({ ...identity, rawItemNames: names }).itemNames, authorClientToken: clientToken } }]
-        : channel === 'vegetable_price' ? vegetables.map(row => ({ action: 'create_vegetable_price', data: { type: 'vegetable_price', title: buildVegetableTitle(row.cropName, Number(row.price)), content: buildVegetableContent(normalizeStarCode(row.starCode), row.gameUid, row.note), authorName: row.authorName, starCode: normalizeStarCode(row.starCode), gameUid: row.gameUid, additionalData: { cropName: row.cropName, price: Number(row.price), unit: '碎钱' }, authorClientToken: clientToken } }))
+        : channel === 'vegetable_price' ? vegetables.map(row => ({ action: 'create_vegetable_price', data: { type: 'vegetable_price', title: buildVegetableTitle(row.cropName, Number(row.price)), content: buildVegetableContent(normalizeStarCode(row.starCode), row.gameUid, row.note), authorName: row.authorName, starCode: normalizeStarCode(row.starCode), gameUid: row.gameUid, additionalData: { cropName: row.cropName, price: Number(row.price), unit: i18n.t('cropWorkbench.coinUnit', { lng: 'zh-CN' }) }, authorClientToken: clientToken } }))
           : channel === 'featured_flower' ? [{ action: 'create_featured_flowers', data: { items: flowers.map(row => ({ ...row, starCode: normalizeStarCode(row.starCode) })) } }]
             : channel === 'consignment' ? [{ action: 'create_consignment_items_batch', data: { items: consignments.map(row => ({ ...identity, ...row, itemCount: Number(row.itemCount) })), authorClientToken: clientToken } }]
               : [{ action: 'create_wanted_item', data: { ...identity, itemName, itemCount: Number(itemCount), miyoushePost: post, clientToken, authorClientToken: clientToken } }];
@@ -110,7 +111,7 @@ export function PublishDialog({ channel, onClose, onPublished }: { channel: Aggr
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3"><Field label={t('aggregator.crop')}><select className={inputClass} value={row.cropName} onChange={e => changeVegetable(i, { cropName: e.target.value })}>{DEFAULT_VEGETABLE_CROPS.map(crop => <option key={crop}>{crop}</option>)}</select></Field><Field label={`${t('aggregator.price')} (${range[0]}–${range[1]})`}><input className={inputClass} type="number" min={range[0]} max={range[1]} step="any" value={row.price} onChange={e => changeVegetable(i, { price: e.target.value })} /></Field><Field label={t('aggregator.note')}><input className={inputClass} value={row.note} maxLength={500} onChange={e => changeVegetable(i, { note: e.target.value })} /></Field></div>
             </section>;
           })}
-          <button type="button" disabled={vegetables.length >= 50} className={buttonClass} onClick={() => setVegetables(rows => [...rows, { ...rows[rows.length - 1], price: '', cropName: '小麦' }])}><Plus className="w-4 h-4" />{t('aggregator.addFriend')}</button>
+          <button type="button" disabled={vegetables.length >= 50} className={buttonClass} onClick={() => setVegetables(rows => [...rows, { ...rows[rows.length - 1], price: '', cropName: t('aggregator.defaultCrop') }])}><Plus className="w-4 h-4" />{t('aggregator.addFriend')}</button>
         </>}
         {channel === 'featured_flower' && <>
           {flowers.map((row, i) => <div key={i} className="flex items-end gap-2"><div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3"><Field label={t('aggregator.flower')}><select className={inputClass} value={row.flower} onChange={e => setFlowers(rows => rows.map((r, n) => n === i ? { ...r, flower: e.target.value } : r))}>{FEATURED_FLOWER_TYPES.map(f => <option key={f}>{f}</option>)}</select></Field><Field label={t('aggregator.starCode')}><input className={inputClass} value={row.starCode} onChange={e => setFlowers(rows => rows.map((r, n) => n === i ? { ...r, starCode: normalizeStarCode(e.target.value) } : r))} /></Field></div><button type="button" className={buttonClass} disabled={flowers.length === 1} aria-label={t('aggregator.removeRow')} onClick={() => setFlowers(rows => rows.filter((_, n) => n !== i))}><Trash2 className="w-4 h-4" /></button></div>)}

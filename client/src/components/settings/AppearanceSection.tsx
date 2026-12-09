@@ -17,6 +17,14 @@ import { getAccentInfoList, type AccentColor, type CustomAccent } from '@/themes
 import { SortableAccentTile } from './SortableAccentTile';
 import { isTauri } from '@/utils/windowUtils';
 
+const LANGUAGE_NAME_KEYS = {
+  'zh-CN': 'appearance.zhCN',
+  'zh-TW': 'appearance.zhTW',
+  'en-US': 'appearance.enUS',
+  'ja-JP': 'appearance.jaJP',
+  'ko-KR': 'appearance.koKR',
+} as const;
+
 interface AppearanceSectionProps {
   onOpenCreateAccentModal: () => void;
   onOpenEditAccentModal: (accent: CustomAccent) => void;
@@ -97,17 +105,7 @@ export function AppearanceSection({
                   : 'bg-bg-tertiary text-text-secondary hover:bg-bg-hover',
               )}
             >
-              {lang === 'system'
-                ? t('settings.languageSystem')
-                : lang === 'zh-CN'
-                  ? '简体中文'
-                  : lang === 'zh-TW'
-                    ? '繁體中文'
-                    : lang === 'en-US'
-                      ? 'English'
-                      : lang === 'ja-JP'
-                        ? '日本語'
-                        : '한국어'}
+              {lang === 'system' ? t('settings.languageSystem') : t(LANGUAGE_NAME_KEYS[lang])}
             </button>
           ))}
         </div>

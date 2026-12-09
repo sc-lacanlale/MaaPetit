@@ -102,7 +102,7 @@ export function AboutSection() {
           ) : null}
           <div
             className={clsx(
-              'w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-accent to-accent-hover flex items-center justify-center shadow-lg',
+              'w-20 h-20 mx-auto mb-4 rounded-2xl bg-accent flex items-center justify-center shadow-md',
               resolvedContent.iconPath && 'hidden',
             )}
           >
@@ -145,7 +145,7 @@ export function AboutSection() {
                         if (isTauri()) {
                           event.preventDefault();
                           void openUrl(officialRepositoryUrl).catch((error) => {
-                            loggers.ui.error('打开项目仓库失败:', error);
+                            loggers.ui.error('Failed to open project repository:', error);
                           });
                         }
                       }}
@@ -172,7 +172,7 @@ export function AboutSection() {
                   if (isTauri()) {
                     event.preventDefault();
                     void openUrl(repositoryUrl).catch((error) => {
-                      loggers.ui.error('打开项目仓库失败:', error);
+                      loggers.ui.error('Failed to open project repository:', error);
                     });
                   }
                 }}

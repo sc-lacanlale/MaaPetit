@@ -4,7 +4,7 @@ Daily check-ins and reward modules in *Petit Planet* reset at **`06:00`** server
 
 ## Daily Claim Tasks
 
-All tasks below live under the **Daily Claims** group (`Add Task -> Daily Claims`):
+All tasks below live under the **Daily** group (`Add Task -> Daily`):
 
 | Task | Default | What It Does | Options & Notes |
 | --- | --- | --- | --- |
@@ -20,7 +20,7 @@ All tasks below live under the **Daily Claims** group (`Add Task -> Daily Claims
 
 ## 3D Auto-Navigation
 
-Add **Auto-Navigate (Galactic Bazaar / Neighbors)** from **Add Task -> Daily Claims** whenever you want hands-free travel across your home planet.
+Add **Navigate** from **Add Task -> Gameplay** whenever you want hands-free travel across your home planet.
 
 When started on an outdoor home-planet screen, the agent opens the map (**Map Key**, default `M`), sets a tracking beacon on the target, and steers toward the 3D beacon while sprinting, vaulting over low obstacles, and climbing pier stairs.
 

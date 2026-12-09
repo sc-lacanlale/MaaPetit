@@ -199,7 +199,12 @@ function RecipeCard({
         const cheapestNames = d.candidates
           .filter((c) => getMaterialCookingCost(c) === d.minPrice)
           .map((c) => c.name);
-        return `${getSlotLabel(d.slot)}${qSuffix}(${formatMaterialCost(d.price)})：${cheapestNames.join('、')}`;
+        return t('shellUi.cookingSlotPrice', {
+          slot: getSlotLabel(d.slot),
+          quality: qSuffix,
+          price: formatMaterialCost(d.price),
+          names: cheapestNames.join(t('shellUi.nameJoiner')),
+        });
       })
       .join('\n');
     return t('cookingWorkbench.priceBreakdownTitle', { detail });

@@ -24,6 +24,7 @@ import {
   addTaskPanelResizeStep,
 } from '@/types/config';
 import { Tooltip } from './ui/Tooltip';
+import { PiIcon, piIconName } from './ui/PiIcon';
 import type { TaskItem, ActionConfig, GroupItem, PretaskItem } from '@/types/interface';
 import type { MxuSpecialTaskDefinition } from '@/types/specialTasks';
 import {
@@ -142,7 +143,14 @@ function TaskButton({
             new
           </span>
         )}
-        <Plus className={clsx('w-4 h-4 shrink-0', disabled ? 'text-text-muted' : 'text-accent')} />
+        {piIconName(task.icon) ? (
+          <PiIcon
+            name={task.icon}
+            className={clsx('w-4 h-4 shrink-0', disabled ? 'text-text-muted' : 'text-accent')}
+          />
+        ) : (
+          <Plus className={clsx('w-4 h-4 shrink-0', disabled ? 'text-text-muted' : 'text-accent')} />
+        )}
         <span className="min-w-0 flex-1 whitespace-normal [overflow-wrap:anywhere]">{label}</span>
         {count > 0 && (
           <span
@@ -276,7 +284,7 @@ export function AddTaskPanel() {
       reason = reasons.join(', ');
     }
 
-    return { isIncompatible, reason, supportedControllerHint: hints.join('；') };
+    return { isIncompatible, reason, supportedControllerHint: hints.join(t('shellUi.hintJoiner')) };
   };
 
   /**
@@ -311,7 +319,7 @@ export function AddTaskPanel() {
         const addedTask = updatedInstance?.selectedTasks.find((t) => t.id === taskId);
 
         if (!addedTask) {
-          log.warn(`无法找到刚添加的特殊任务: ${specialTask.taskName}`);
+          log.warn(`Could not find the special task just added: ${specialTask.taskName}`);
           return;
         }
 
@@ -324,7 +332,7 @@ export function AddTaskPanel() {
           useAppStore.getState().globalOptionValues,
         );
 
-        log.info(`运行中追加特殊任务 ${specialTask.entry}, pipelineOverride:`, pipelineOverride);
+        log.info(`Appending special task while running ${specialTask.entry}, pipelineOverride:`, pipelineOverride);
 
         // 调用 PostTask（使用注册表中的 entry）
         const maaTaskId = await maaService.runTask(
@@ -334,7 +342,7 @@ export function AddTaskPanel() {
           addedTask.id,
         );
 
-        log.info(`特殊任务已追加, maaTaskId:`, maaTaskId);
+        log.info(`Special task appended, maaTaskId:`, maaTaskId);
 
         // 注册 task_id 与任务名的映射（用于日志显示）
         registerTaskIdName(
@@ -342,7 +350,7 @@ export function AddTaskPanel() {
           addedTask.customName || t(specialTask.taskDef.label || specialTask.taskName),
         );
       } catch (err) {
-        log.error(`追加特殊任务失败:`, err);
+        log.error(`Failed to append special task:`, err);
       }
     }
   };
@@ -375,7 +383,7 @@ export function AddTaskPanel() {
           .pop();
 
         if (!addedTask) {
-          log.warn('无法找到刚添加的任务');
+          log.warn('Could not find the task just added');
           return;
         }
 
@@ -388,7 +396,7 @@ export function AddTaskPanel() {
           useAppStore.getState().globalOptionValues,
         );
 
-        log.info('运行中追加任务:', task.entry, ', pipelineOverride:', pipelineOverride);
+        log.info('Appending task while running:', task.entry, ', pipelineOverride:', pipelineOverride);
 
         // 调用 PostTask
         const maaTaskId = await maaService.runTask(
@@ -398,14 +406,14 @@ export function AddTaskPanel() {
           addedTask.id,
         );
 
-        log.info('任务已追加, maaTaskId:', maaTaskId);
+        log.info('Task appended, maaTaskId:', maaTaskId);
 
         // 注册 task_id 与任务名的映射（用于日志显示）
         const taskDisplayName =
           addedTask.customName || resolveI18nText(task.label, langKey) || addedTask.taskName;
         registerTaskIdName(maaTaskId, taskDisplayName);
       } catch (err) {
-        log.error('追加任务失败:', err);
+        log.error('Failed to append task:', err);
       }
     }
   };
@@ -642,6 +650,7 @@ export function AddTaskPanel() {
     onToggle: () => void,
     count?: number,
     contentId?: string,
+    icon?: string,
   ) => {
     return (
       <button
@@ -649,14 +658,15 @@ export function AddTaskPanel() {
         onClick={onToggle}
         aria-expanded={expanded}
         aria-controls={contentId}
-        className="flex items-center gap-1.5 w-full py-1 text-left group"
+        className="flex items-center gap-1.5 w-full py-1.5 text-left group"
       >
         {expanded ? (
           <ChevronDown className="w-3.5 h-3.5 text-text-muted group-hover:text-text-secondary transition-colors" />
         ) : (
           <ChevronRight className="w-3.5 h-3.5 text-text-muted group-hover:text-text-secondary transition-colors" />
         )}
-        <span className="text-xs font-medium text-text-secondary group-hover:text-text-primary transition-colors">
+        <PiIcon name={icon} className="w-3.5 h-3.5 text-text-secondary" />
+        <span className="text-xs font-semibold tracking-wide text-text-secondary group-hover:text-text-primary transition-colors">
           {label}
         </span>
         {count !== undefined && <span className="text-[10px] text-text-muted">({count})</span>}
@@ -685,6 +695,7 @@ export function AddTaskPanel() {
           () => toggleGroup(group.name),
           totalCount,
           contentId,
+          group.icon,
         )}
         {expanded && (
           <div id={contentId} className="mt-1">

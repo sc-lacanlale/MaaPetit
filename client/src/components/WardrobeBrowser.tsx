@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Check, Loader2, Search } from 'lucide-react';
 import clsx from 'clsx';
 import { useAccountStateStore } from '@/stores/accountStateStore';
+import i18n from '@/i18n';
 import { loadScoring, saveScoring } from '@/services/scoring/api';
 import { tagLabel } from '@/services/scoring/diagnostics';
 import { buildOwnedProfile } from '@/services/scoring/profile';
@@ -15,8 +17,9 @@ const card = 'rounded-xl border border-border bg-bg-secondary p-4';
 const PAGE_SIZE = 36;
 
 function LevelBadgeInput({ value, inferred, onChange }: { value: number | null; inferred?: string | null; onChange: (level: number | null) => void }) {
-  if (inferred) return <span className="shrink-0 rounded-lg bg-accent/10 px-2 py-0.5 text-[11px] text-accent">已焕新</span>;
-  return <input aria-label="共享等级 0-11" type="number" min="0" max="11" placeholder="等级" value={value ?? ''}
+  const { t } = useTranslation();
+  if (inferred) return <span className="shrink-0 rounded-lg bg-accent/10 px-2 py-0.5 text-[11px] text-accent">{t('wardrobe.radiant')}</span>;
+  return <input aria-label={t('wardrobe.browser.levelAria')} type="number" min="0" max="11" placeholder={t('wardrobe.browser.levelPlaceholder')} value={value ?? ''}
     className={clsx(field, '!w-14 shrink-0 !px-1.5 !py-0.5 text-center tabular-nums')}
     onChange={(e) => {
       const raw = e.target.value;
@@ -27,6 +30,7 @@ function LevelBadgeInput({ value, inferred, onChange }: { value: number | null; 
 }
 
 export function WardrobeBrowser({ refreshToken }: { refreshToken: number }) {
+  const { t } = useTranslation();
   const activeUid = useAccountStateStore((state) => state.data?.uid);
   const [payload, setPayload] = useState<ScoringPayload | null>(null);
   const [settings, setSettings] = useState<ScoringSettings>(emptySettings);
@@ -67,8 +71,8 @@ export function WardrobeBrowser({ refreshToken }: { refreshToken: number }) {
     void saveScoring(payload.account_key, next).catch(() => {});
   }
 
-  if (loading) return <div className="flex items-center justify-center gap-2 py-16 text-sm text-text-secondary"><Loader2 className="h-4 w-4 animate-spin" />正在加载衣柜图鉴</div>;
-  if (!payload || !profile) return <p className={clsx(card, 'text-sm text-text-secondary')}>请先在「衣柜读取」中读取当前账号的衣柜。</p>;
+  if (loading) return <div className="flex items-center justify-center gap-2 py-16 text-sm text-text-secondary"><Loader2 className="h-4 w-4 animate-spin" />{t('wardrobe.browser.loading')}</div>;
+  if (!payload || !profile) return <p className={clsx(card, 'text-sm text-text-secondary')}>{t('wardrobe.readFirst')}</p>;
 
   const q = search.trim();
   const tagEntries = Object.entries(payload.catalog.tag_names ?? {}).sort((a, b) => Number(a[0]) - Number(b[0]));
@@ -94,7 +98,7 @@ export function WardrobeBrowser({ refreshToken }: { refreshToken: number }) {
         || statusFilter === 'unowned' && !p.owned
         || statusFilter === 'refreshed' && p.owned && lv === 11
         || statusFilter === 'unknown_lv' && p.owned && lv === null
-        || statusFilter === 'chest_missing' && !p.owned && (p.source ?? '').includes('宝箱'))
+        || statusFilter === 'chest_missing' && !p.owned && (p.source ?? '').includes(i18n.t('wardrobe.data.chest', { lng: 'zh-CN' })))
       && (!q || p.name.includes(q) || (p.suitName ?? '').includes(q) || (p.source ?? '').includes(q));
   });
 
@@ -104,41 +108,41 @@ export function WardrobeBrowser({ refreshToken }: { refreshToken: number }) {
 
   return <div className="space-y-4">
     <div className="grid grid-cols-3 gap-3">
-      <Stat label="已集齐套装" value={<>{completeSuitsCount}<span className="ml-1 text-sm font-normal text-text-muted">/ {suits.length}</span></>} />
-      <Stat label="已收录散件" value={<>{ownedPiecesCount}<span className="ml-1 text-sm font-normal text-text-muted">/ {pieces.length}</span></>} />
-      <Stat label="已焕新养成组" value={<>{refreshedGroupsCount}<span className="ml-1 text-sm font-normal text-text-muted">/ {profile.groups.length}</span></>} />
+      <Stat label={t('wardrobe.browser.completeSuits')} value={<>{completeSuitsCount}<span className="ml-1 text-sm font-normal text-text-muted">/ {suits.length}</span></>} />
+      <Stat label={t('wardrobe.browser.ownedPieces')} value={<>{ownedPiecesCount}<span className="ml-1 text-sm font-normal text-text-muted">/ {pieces.length}</span></>} />
+      <Stat label={t('wardrobe.browser.radiantGroups')} value={<>{refreshedGroupsCount}<span className="ml-1 text-sm font-normal text-text-muted">/ {profile.groups.length}</span></>} />
     </div>
 
     <section className={clsx(card, 'space-y-3')}>
       <div className="flex flex-wrap items-center gap-2">
-        <Segmented label="浏览视图" value={view} options={[['suits', '按套装查看'], ['pieces', '按散件查看']] as const} onChange={(v) => { setView(v); setStatusFilter('all'); }} />
-        <select aria-label="状态筛选" className={field} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+        <Segmented label={t('wardrobe.browser.view')} value={view} options={[['suits', t('wardrobe.browser.bySuit')], ['pieces', t('wardrobe.browser.byPiece')]] as const} onChange={(v) => { setView(v); setStatusFilter('all'); }} />
+        <select aria-label={t('wardrobe.browser.status')} className={field} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
           {view === 'suits' ? <>
-            <option value="all">全部状态</option><option value="complete">已集齐</option><option value="near">差 1～2 件集齐</option><option value="incomplete">收集中</option><option value="unowned">暂未获得</option>
+            <option value="all">{t('wardrobe.browser.allStatus')}</option><option value="complete">{t('wardrobe.complete')}</option><option value="near">{t('wardrobe.browser.near')}</option><option value="incomplete">{t('wardrobe.browser.inProgress')}</option><option value="unowned">{t('wardrobe.browser.notYet')}</option>
           </> : <>
-            <option value="all">全部拥有状态</option><option value="owned">已拥有</option><option value="unowned">未拥有</option><option value="chest_missing">未收集的大世界宝箱散件</option><option value="refreshed">已焕新 (11级)</option><option value="unknown_lv">已拥有但等级未知</option>
+            <option value="all">{t('wardrobe.browser.allOwned')}</option><option value="owned">{t('wardrobe.owned')}</option><option value="unowned">{t('wardrobe.notOwned')}</option><option value="chest_missing">{t('wardrobe.browser.chestMissing')}</option><option value="refreshed">{t('wardrobe.radiantLv11')}</option><option value="unknown_lv">{t('wardrobe.browser.ownedUnknown')}</option>
           </>}
         </select>
-        <select aria-label="星级筛选" className={field} value={qualityFilter} onChange={(e) => setQualityFilter(e.target.value)}>
-          <option value="all">全部星级</option><option value="5">5 星</option><option value="4">4 星</option><option value="3">3 星</option>
+        <select aria-label={t('wardrobe.browser.starFilter')} className={field} value={qualityFilter} onChange={(e) => setQualityFilter(e.target.value)}>
+          <option value="all">{t('wardrobe.browser.allStars')}</option><option value="5">{t('wardrobe.starN', { n: 5 })}</option><option value="4">{t('wardrobe.starN', { n: 4 })}</option><option value="3">{t('wardrobe.starN', { n: 3 })}</option>
         </select>
-        <select aria-label="主属性筛选" className={field} value={majorFilter} onChange={(e) => setMajorFilter(e.target.value)}>
-          <option value="all">全部主属性</option>{ATTRIBUTES.map((name, idx) => <option key={name} value={idx}>{name}</option>)}
+        <select aria-label={t('wardrobe.browser.majorFilter')} className={field} value={majorFilter} onChange={(e) => setMajorFilter(e.target.value)}>
+          <option value="all">{t('wardrobe.browser.allMajors')}</option>{ATTRIBUTES.map((name, idx) => <option key={name} value={idx}>{name}</option>)}
         </select>
         {!!tagEntries.length && (
-          <select aria-label="标签筛选" className={field} value={tagFilter} onChange={(e) => setTagFilter(e.target.value)}>
-            <option value="all">全部标签</option>
+          <select aria-label={t('wardrobe.browser.tagFilter')} className={field} value={tagFilter} onChange={(e) => setTagFilter(e.target.value)}>
+            <option value="all">{t('wardrobe.browser.allTags')}</option>
             {tagEntries.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
           </select>
         )}
         {view === 'pieces' && (
-          <select aria-label="部位筛选" className={field} value={partFilter} onChange={(e) => setPartFilter(e.target.value)}>
-            <option value="all">全部部位</option>
+          <select aria-label={t('wardrobe.browser.partFilter')} className={field} value={partFilter} onChange={(e) => setPartFilter(e.target.value)}>
+            <option value="all">{t('wardrobe.browser.allParts')}</option>
             {Object.entries(payload.catalog.part_names).filter(([k]) => Number(k) < 200).map(([k, name]) => <option key={k} value={k}>{name}</option>)}
           </select>
         )}
         <label className="flex min-w-44 flex-1 items-center gap-1.5"><Search className="h-3.5 w-3.5 text-text-muted" />
-          <input className={clsx(field, 'w-full')} placeholder="搜索套装或部件名称" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <input className={clsx(field, 'w-full')} placeholder={t('wardrobe.browser.search')} value={search} onChange={(e) => setSearch(e.target.value)} />
         </label>
       </div>
     </section>
@@ -150,7 +154,7 @@ export function WardrobeBrowser({ refreshToken }: { refreshToken: number }) {
             <summary className="flex cursor-pointer list-none items-center justify-between gap-2">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="rounded bg-accent/10 px-1.5 py-0.5 text-[11px] font-medium text-accent">{suit.quality}★ · {ATTRIBUTES[suit.major] ?? '综合'}</span>
+                  <span className="rounded bg-accent/10 px-1.5 py-0.5 text-[11px] font-medium text-accent">{suit.quality}★ · {ATTRIBUTES[suit.major] ?? t('wardrobe.overall')}</span>
                   <strong className="truncate text-sm">{suit.name}</strong>
                   {suit.tags.map((t) => (
                     <span key={t} className="rounded bg-bg-primary px-1.5 py-0.2 text-[10px] text-text-muted">
@@ -178,14 +182,14 @@ export function WardrobeBrowser({ refreshToken }: { refreshToken: number }) {
                     <LevelBadgeInput value={settings.levels[part.groupId] ?? null} inferred={part.inferred} onChange={(lv) => updateLevel(part.groupId!, lv)} />
                   )}
                   <span className={clsx('w-12 shrink-0 text-right text-[11px]', part.owned ? 'text-success' : 'text-text-muted')}>
-                    {part.owned ? '已拥有' : '未获得'}
+                    {part.owned ? t('wardrobe.owned') : t('wardrobe.notObtained')}
                   </span>
                 </div>
               ))}
               <div className="flex justify-end pt-2">
                 <button type="button" onClick={() => setSharingSuit(suit)}
                   className="inline-flex items-center gap-1 text-xs text-text-secondary hover:text-accent">
-                  <ImageIcon className="h-3.5 w-3.5" />生成套装分享卡
+                  <ImageIcon className="h-3.5 w-3.5" />{t('wardrobe.browser.shareSuit')}
                 </button>
               </div>
             </div>
@@ -207,13 +211,13 @@ export function WardrobeBrowser({ refreshToken }: { refreshToken: number }) {
               ))}
               {piece.suitName && <span className="ml-2 text-text-muted">[{piece.suitName}]</span>}
               {piece.source && <span className="ml-2 text-text-muted">· {piece.source}</span>}
-              {piece.colorCount > 1 && <span className="ml-2 text-text-muted">· 已有 {piece.colorCount} 色</span>}
+              {piece.colorCount > 1 && <span className="ml-2 text-text-muted">{t('wardrobe.browser.colors', { count: piece.colorCount })}</span>}
             </div>
             {piece.owned && piece.groupId && (
               <LevelBadgeInput value={settings.levels[piece.groupId] ?? null} inferred={piece.inferred} onChange={(lv) => updateLevel(piece.groupId!, lv)} />
             )}
             <span className={clsx('inline-flex w-14 shrink-0 items-center justify-end gap-1', piece.owned ? 'text-success' : 'text-text-muted')}>
-              {piece.owned && <Check className="h-3.5 w-3.5" />}{piece.owned ? '已拥有' : '未获得'}
+              {piece.owned && <Check className="h-3.5 w-3.5" />}{piece.owned ? t('wardrobe.owned') : t('wardrobe.notObtained')}
             </span>
           </div>
         ))}
@@ -223,7 +227,7 @@ export function WardrobeBrowser({ refreshToken }: { refreshToken: number }) {
     {(view === 'suits' ? filteredSuits.length : filteredPieces.length) > limit && (
       <button type="button" onClick={() => setLimit((prev) => prev + PAGE_SIZE)}
         className="w-full rounded-xl border border-border bg-bg-secondary py-2 text-xs text-text-secondary hover:bg-bg-hover">
-        加载更多（已显示 {limit} / {view === 'suits' ? filteredSuits.length : filteredPieces.length}）
+        {t('wardrobe.browser.loadMore', { shown: limit, total: view === 'suits' ? filteredSuits.length : filteredPieces.length })}
       </button>
     )}
     {sharingSuit && (
@@ -254,7 +258,7 @@ export function WardrobeBrowser({ refreshToken }: { refreshToken: number }) {
         } satisfies OutfitResult}
         match={{
           name: sharingSuit.name,
-          group: `${sharingSuit.quality}★ 套装收藏`,
+          group: t('wardrobe.browser.suitCollection', { quality: sharingSuit.quality }),
           area: 1,
           weights: [0, 0, 0, 0, 0],
           tags: {},
@@ -266,8 +270,8 @@ export function WardrobeBrowser({ refreshToken }: { refreshToken: number }) {
           stars: [],
         } satisfies Match}
         catalog={payload.catalog}
-        modeLabel={ATTRIBUTES[sharingSuit.major] ?? '综合'}
-        customHeadline={`已收集 ${sharingSuit.obtainedCount} / ${sharingSuit.totalCount}`}
+        modeLabel={ATTRIBUTES[sharingSuit.major] ?? t('wardrobe.overall')}
+        customHeadline={t('wardrobe.browser.collected', { owned: sharingSuit.obtainedCount, total: sharingSuit.totalCount })}
       />
     )}
   </div>;

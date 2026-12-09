@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Check, Hammer, Loader2 } from 'lucide-react';
 import clsx from 'clsx';
 import { toast } from 'sonner';
@@ -14,6 +15,7 @@ const card = 'rounded-xl border border-border bg-bg-secondary p-4';
 const num = (v: number) => v.toLocaleString('zh-CN');
 
 export function WardrobeCraftingPlanner({ refreshToken }: { refreshToken: number }) {
+  const { t } = useTranslation();
   const activeUid = useAccountStateStore((state) => state.data?.uid);
   const [payload, setPayload] = useState<ScoringPayload | null>(null);
   const [materials, setMaterials] = useState<MaterialsState>({});
@@ -93,16 +95,16 @@ export function WardrobeCraftingPlanner({ refreshToken }: { refreshToken: number
     };
   }, [craftingCatalog, payload?.snapshot, materials.wardrobe_baseline_key, materials.crafted_consumed, scope, ownedIds, inventory]);
 
-  if (loading) return <div className="flex items-center justify-center gap-2 py-16 text-sm text-text-secondary"><Loader2 className="h-4 w-4 animate-spin" />正在加载制衣与材料规划</div>;
-  if (!payload || !craftingCatalog || !summary) return <p className={clsx(card, 'text-sm text-text-secondary')}>请先在「衣柜读取」中读取当前账号的衣柜。</p>;
+  if (loading) return <div className="flex items-center justify-center gap-2 py-16 text-sm text-text-secondary"><Loader2 className="h-4 w-4 animate-spin" />{t('wardrobe.craft.loading')}</div>;
+  if (!payload || !craftingCatalog || !summary) return <p className={clsx(card, 'text-sm text-text-secondary')}>{t('wardrobe.readFirst')}</p>;
 
   const glowMats = Object.values(craftingCatalog.materials).filter((m) => m.kind === 'monster_glow' || m.kind === 'jihua');
 
   return <div className="space-y-4">
     <div className="grid grid-cols-3 gap-3">
-      <Stat label="已制作设计图" value={<>{summary.craftedCount}<span className="ml-1 text-sm font-normal text-text-muted">/ {summary.totalSketches}</span></>} />
-      <Stat label="试炼晶石总缺口" value={<>{num(summary.totalDeficit)}<span className="ml-1 text-xs font-normal text-text-muted">个</span></>} />
-      <Stat label="预计刷齐时间" value={summary.totalEnergy ? <>{summary.days}<span className="ml-1 text-xs font-normal text-text-muted">天（{num(summary.totalEnergy)} 能量）</span></> : '已集齐'} />
+      <Stat label={t('wardrobe.craft.madeDesigns')} value={<>{summary.craftedCount}<span className="ml-1 text-sm font-normal text-text-muted">/ {summary.totalSketches}</span></>} />
+      <Stat label={t('wardrobe.craft.crystalGap')} value={<>{num(summary.totalDeficit)}<span className="ml-1 text-xs font-normal text-text-muted">{t('wardrobe.craft.unit')}</span></>} />
+      <Stat label={t('wardrobe.craft.farmTime')} value={summary.totalEnergy ? <>{summary.days}<span className="ml-1 text-xs font-normal text-text-muted">{t('wardrobe.craft.daysEnergy', { energy: num(summary.totalEnergy) })}</span></> : t('wardrobe.complete')} />
     </div>
 
     <GlowPrepConfigPanel
@@ -115,26 +117,26 @@ export function WardrobeCraftingPlanner({ refreshToken }: { refreshToken: number
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Hammer className="h-4 w-4 text-accent" />
-          <h3 className="text-sm font-semibold">魔物试炼制衣晶石追全（共 10 种）</h3>
+          <h3 className="text-sm font-semibold">{t('wardrobe.craft.tracker')}</h3>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Segmented label="设计图范围" value={scope} options={[['all', '全部设计图 (844)'], ['suits', '仅成套设计图 (538)']] as const}
+          <Segmented label={t('wardrobe.craft.scope')} value={scope} options={[['all', t('wardrobe.craft.allDesigns')], ['suits', t('wardrobe.craft.suitDesigns')]] as const}
             onChange={(next) => persist({ ...materials, crafting_scope: next })} />
           {summary.totalConsumed > 0 && (
             <button type="button" onClick={() => persist({ ...materials, crafted_consumed: {} })}
               className="rounded-lg border border-border bg-bg-primary px-2.5 py-1.5 text-xs text-text-secondary hover:bg-bg-hover"
-              title="清空衣柜扫描后累计核销的制衣晶石消耗量">
-              重置消耗核销 ({num(summary.totalConsumed)})
+              title={t('wardrobe.craft.resetTitle')}>
+              {t('wardrobe.craft.reset', { amount: num(summary.totalConsumed) })}
             </button>
           )}
           <button type="button" onClick={() => setShowGlowStock((v) => !v)}
             className="rounded-lg border border-border bg-bg-primary px-2.5 py-1.5 text-xs text-text-secondary hover:bg-bg-hover">
-            {showGlowStock ? '收起泡泡/噗灵库存' : '管理泡泡/噗灵库存'}
+            {showGlowStock ? t('wardrobe.craft.hideStock') : t('wardrobe.craft.manageStock')}
           </button>
         </div>
       </div>
       <p className="text-xs text-text-secondary">
-        根据已读衣柜自动剔除已制作服装；若您在两次衣柜读取之间自行制作了服装，每日背包扫描发现晶石库存减少时会自动核销对应需求，避免重复刷取。
+        {t('wardrobe.craft.note')}
       </p>
 
       <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
@@ -145,10 +147,10 @@ export function WardrobeCraftingPlanner({ refreshToken }: { refreshToken: number
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <strong className="text-sm text-text-primary">{meta.name}</strong>
-                  <span className="ml-2 text-text-muted">试炼 · {meta.level}</span>
+                  <span className="ml-2 text-text-muted">{t('wardrobe.craft.trialLevel', { level: meta.level })}</span>
                 </div>
                 <label className="flex items-center gap-1.5 text-text-secondary">
-                  <span>库存</span>
+                  <span>{t('wardrobe.craft.stock')}</span>
                   <input type="number" min="0" value={cur} onChange={(e) => setStock(meta.id, Number(e.target.value))}
                     className={clsx(field, '!w-20 text-center tabular-nums')} />
                 </label>
@@ -158,13 +160,13 @@ export function WardrobeCraftingPlanner({ refreshToken }: { refreshToken: number
               </div>
               <div className="mt-2 flex items-center justify-between text-[11px] text-text-muted">
                 <span>
-                  未制作净需 {num(req)} 个
-                  {consumed > 0 && <span className="ml-1 text-text-secondary">（已核销制衣 {num(consumed)}）</span>}
+                  {t('wardrobe.craft.netNeed', { amount: num(req) })}
+                  {consumed > 0 && <span className="ml-1 text-text-secondary">{t('wardrobe.craft.writtenOff', { amount: num(consumed) })}</span>}
                 </span>
                 {deficit > 0 ? (
-                  <span className="font-medium text-accent">还差 {num(deficit)} 个（需刷 {runs} 次 / {runs * 40} 能量）</span>
+                  <span className="font-medium text-accent">{t('wardrobe.craft.short', { deficit: num(deficit), runs, energy: runs * 40 })}</span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-success"><Check className="h-3 w-3" />已集齐</span>
+                  <span className="inline-flex items-center gap-1 text-success"><Check className="h-3 w-3" />{t('wardrobe.complete')}</span>
                 )}
               </div>
             </div>
@@ -174,7 +176,7 @@ export function WardrobeCraftingPlanner({ refreshToken }: { refreshToken: number
 
       {showGlowStock && (
         <div className="border-t border-border pt-3">
-          <p className="mb-2 text-xs font-medium text-text-secondary">焕新泡泡、丝线与噗灵当前库存</p>
+          <p className="mb-2 text-xs font-medium text-text-secondary">{t('wardrobe.craft.glowStock')}</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {glowMats.map((m) => (
               <label key={m.id} className="space-y-1 rounded-lg border border-border bg-bg-primary p-2 text-xs">
@@ -191,7 +193,7 @@ export function WardrobeCraftingPlanner({ refreshToken }: { refreshToken: number
 
     <details className={card}>
       <summary className="cursor-pointer text-sm font-medium">
-        未制作设计图的大世界采集物汇总 <span className="ml-1 text-xs font-normal text-text-muted">共 {summary.worldMats.length} 种材料</span>
+        {t('wardrobe.craft.worldTitle')} <span className="ml-1 text-xs font-normal text-text-muted">{t('wardrobe.craft.materialKinds', { count: summary.worldMats.length })}</span>
       </summary>
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 text-xs">
         {summary.worldMats.slice(0, 60).map((m) => (

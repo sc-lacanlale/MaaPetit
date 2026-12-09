@@ -116,7 +116,7 @@ async function discoverLinuxControllerConfig(
       : sockets[0];
     if (!matched) {
       log.warn(
-        `未找到 WlRoots socket${savedDevice?.wlrSocketPath ? ` (${savedDevice.wlrSocketPath})` : ''}`,
+        `WlRoots socket not found${savedDevice?.wlrSocketPath ? ` (${savedDevice.wlrSocketPath})` : ''}`,
       );
       return null;
     }
@@ -135,7 +135,7 @@ async function discoverLinuxControllerConfig(
         : eligible[0];
     if (!matched) {
       log.warn(
-        `未找到 gamescope 实例${savedDevice?.gamescopeDisplayNo !== undefined ? ` (gamescope-${savedDevice.gamescopeDisplayNo})` : ''}`,
+        `gamescope instance not found${savedDevice?.gamescopeDisplayNo !== undefined ? ` (gamescope-${savedDevice.gamescopeDisplayNo})` : ''}`,
       );
       return null;
     }
@@ -353,7 +353,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
     try {
       await maaService.setPreActionStop(targetInstanceId, false);
     } catch (err) {
-      log.warn('清理前置程序停止标记失败:', err);
+      log.warn('Failed to clear pre-action stop flag:', err);
     }
   }, []);
 
@@ -396,7 +396,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
 
       const failStart = (reason: string): StartOutcome => {
         const message = `${t('taskList.autoConnect.startFailed')}: ${reason}`;
-        log.warn(`实例 ${targetInstance.name}: ${message}`);
+        log.warn(`Instance ${targetInstance.name}: ${message}`);
         addLog(targetId, { type: 'error', message });
         onPhaseChange?.('idle');
         return 'failed';
@@ -443,7 +443,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
       const skippedTasks = tasksToRun.filter((t) => !compatibleTaskIds.has(t.id));
       if (skippedTasks.length > 0) {
         log.warn(
-          `实例 ${targetInstance.name}: ${t('taskList.tasksSkippedDueToIncompatibility', { count: skippedTasks.length })}`,
+          `Instance ${targetInstance.name}: ${t('taskList.tasksSkippedDueToIncompatibility', { count: skippedTasks.length })}`,
         );
         // 向用户显示跳过任务的警告
         addLog(targetId, {
@@ -498,7 +498,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
             translations,
             t,
           );
-          log.warn(`实例 ${targetInstance.name}: ${message}`);
+          log.warn(`Instance ${targetInstance.name}: ${message}`);
           addLog(targetId, { type: 'error', message });
         }
         return 'failed';
@@ -520,7 +520,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
             translations,
             t,
           );
-          log.warn(`实例 ${targetInstance.name}: ${message}`);
+          log.warn(`Instance ${targetInstance.name}: ${message}`);
           addLog(targetId, { type: 'error', message });
         }
         return 'failed';
@@ -598,7 +598,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
               const displayName =
                 resolveI18nText(item.label, translations) || item.name || item.exec;
 
-              log.info(`实例 ${targetInstance.name}: 执行预任务:`, item.exec, args);
+              log.info(`Instance ${targetInstance.name}: running pretask:`, item.exec, args);
               addLog(targetId, {
                 type: 'info',
                 message: t('action.pretaskStarting', { name: displayName }),
@@ -611,7 +611,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
               throwIfPreActionStopped(targetId);
 
               if (exitCode !== 0) {
-                log.warn(`实例 ${targetInstance.name}: 预任务退出码非零:`, exitCode);
+                log.warn(`Instance ${targetInstance.name}: pretask exited nonzero:`, exitCode);
                 addLog(targetId, {
                   type: 'warning',
                   message: t('action.pretaskExitCode', { code: exitCode }),
@@ -632,7 +632,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
               // 取消由外层统一处理，finally 会清理前置控制状态
               throw err;
             }
-            log.error(`实例 ${targetInstance.name}: 预任务执行失败:`, err);
+            log.error(`Instance ${targetInstance.name}: pretask failed:`, err);
             addLog(targetId, {
               type: 'error',
               message: t('action.pretaskFailed', { error: String(err) }),
@@ -661,7 +661,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
               // 检查是否应跳过已运行的前置程序
               if (preAction.skipIfRunning) {
                 if (await maaService.isProcessRunning(programPath)) {
-                  log.info(`实例 ${targetInstance.name}: 前置程序已在运行，跳过执行:`, processName);
+                  log.info(`Instance ${targetInstance.name}: pre-action already running, skipped:`, processName);
                   addLog(targetId, {
                     type: 'info',
                     message: t('action.preActionSkipped', { name: processName }),
@@ -670,7 +670,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
                 }
               }
 
-              log.info(`实例 ${targetInstance.name}: 执行前置动作:`, programPath);
+              log.info(`Instance ${targetInstance.name}: running pre-action:`, programPath);
               addLog(targetId, {
                 type: 'info',
                 message: t('action.preActionStartingNamed', { name: processName }),
@@ -688,7 +688,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
               throwIfPreActionStopped(targetId);
 
               if (exitCode !== 0) {
-                log.warn(`实例 ${targetInstance.name}: 前置动作退出码非零:`, exitCode);
+                log.warn(`Instance ${targetInstance.name}: pre-action exited nonzero:`, exitCode);
                 addLog(targetId, {
                   type: 'warning',
                   message: t('action.preActionExitCode', { code: exitCode }),
@@ -706,7 +706,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
             if (shouldWaitAfterPreActions && controller) {
               const controllerType = controller.type;
               const isWindowType = isDesktopWindowControllerType(controllerType);
-              log.info(`实例 ${targetInstance.name}: 等待${isWindowType ? '窗口' : '设备'}就绪...`);
+              log.info(`Instance ${targetInstance.name}: waiting for ${isWindowType ? 'window' : 'device'} to be ready...`);
               if (isWindowType) {
                 addLog(targetId, {
                   type: 'info',
@@ -756,7 +756,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
                   }
                 } catch (searchErr) {
                   log.warn(
-                    `实例 ${targetInstance.name}: ${isWindowType ? '窗口' : '设备'}搜索出错:`,
+                    `Instance ${targetInstance.name}: ${isWindowType ? 'window' : 'device'} search failed:`,
                     searchErr,
                   );
                 }
@@ -768,7 +768,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
               }
 
               if (deviceFound) {
-                log.info(`实例 ${targetInstance.name}: ${isWindowType ? '窗口' : '设备'}已就绪`);
+                log.info(`Instance ${targetInstance.name}: ${isWindowType ? 'window' : 'device'} ready`);
                 addLog(targetId, {
                   type: 'success',
                   message: isWindowType ? t('action.windowReady') : t('action.deviceReady'),
@@ -822,14 +822,14 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
                 const settleSec = useAppStore.getState().preActionConnectDelaySec ?? 5;
                 if (settleSec > 0) {
                   log.info(
-                    `实例 ${targetInstance.name}: ${isWindowType ? '窗口' : '设备'}已就绪，等待 ${settleSec} 秒稳定后连接...`,
+                    `Instance ${targetInstance.name}: ${isWindowType ? 'window' : 'device'} ready, waiting ${settleSec}s to settle before connect...`,
                   );
                   await waitWithStopCheck(settleSec * 1000, targetId);
                 }
                 // 连接成功后再等待，避免”连接前固定等待”导致时序不稳定
                 shouldDelayAfterAdbConnected = true;
               } else {
-                log.warn(`实例 ${targetInstance.name}: 等待${isWindowType ? '窗口' : '设备'}超时`);
+                log.warn(`Instance ${targetInstance.name}: waiting for ${isWindowType ? 'window' : 'device'} timed out`);
                 addLog(targetId, {
                   type: 'warning',
                   message: isWindowType
@@ -842,7 +842,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
             if ((err instanceof Error ? err.message : String(err)) === PRE_ACTION_CANCELLED_ERROR) {
               throw err;
             }
-            log.error(`实例 ${targetInstance.name}: 前置动作执行失败:`, err);
+            log.error(`Instance ${targetInstance.name}: pre-action failed:`, err);
             addLog(targetId, {
               type: 'error',
               message: t('action.preActionFailed', { error: String(err) }),
@@ -856,7 +856,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
 
         // 前置程序重启了应用，旧连接已失效，重置连接状态以强制重新连接
         if (needsReconnect && isTargetConnected) {
-          log.info(`实例 ${targetInstance.name}: 前置程序已重启应用，重置连接状态以重新连接`);
+          log.info(`Instance ${targetInstance.name}: pre-action restarted the app, resetting connection`);
           setInstanceConnectionStatus(targetId, 'Disconnected');
         }
 
@@ -865,7 +865,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
           const backendState = await maaService.getInstanceState(targetId);
           if (!backendState || backendState.connectionStatus !== 'Connected') {
             log.warn(
-              `实例 ${targetInstance.name}: 后端${backendState ? '连接已断开' : '实例不存在'}，但前端缓存为已连接，强制重新连接`,
+              `Instance ${targetInstance.name}: backend ${backendState ? 'disconnected' : 'instance missing'}, but UI cache says connected; reconnecting`,
             );
             setInstanceConnectionStatus(targetId, 'Disconnected');
             isTargetConnected = false;
@@ -878,7 +878,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
 
           await ensureMaaInitialized();
           await maaService.createInstance(targetId).catch((err) => {
-            log.warn('创建实例失败（可能已存在）:', err);
+            log.warn('Failed to create instance (may already exist):', err);
           });
 
           let config: ControllerConfig | null = null;
@@ -887,7 +887,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
 
           if (canUseSavedDevice && savedDevice && controllerType) {
             // 有保存的设备配置，地址优先匹配，兼容旧配置按名称匹配
-            log.info(`实例 ${targetInstance.name}: 自动连接已保存的设备...`);
+            log.info(`Instance ${targetInstance.name}: connecting saved device...`);
             onPhaseChange?.('searching');
 
             if (controllerType === 'Adb' && savedDevice.adbDeviceName) {
@@ -963,7 +963,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
             }
           } else if (controllerType) {
             // 没有保存的设备配置，自动搜索并连接第一个结果
-            log.info(`实例 ${targetInstance.name}: 自动搜索设备并连接...`);
+            log.info(`Instance ${targetInstance.name}: searching for a device to connect...`);
             onPhaseChange?.('searching');
 
             if (controllerType === 'Adb') {
@@ -972,7 +972,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
                 return failStart(t('taskList.autoConnect.noDeviceFound'));
               }
               const firstDevice = devices[0];
-              log.info(`实例 ${targetInstance.name}: 自动选择设备: ${firstDevice.name}`);
+              log.info(`Instance ${targetInstance.name}: auto-selected device: ${firstDevice.name}`);
               // 没有保存过设备，给出首次自动匹配提示
               addLog(targetId, {
                 type: 'info',
@@ -998,7 +998,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
                 return failStart(t('taskList.autoConnect.noWindowFound'));
               }
               const firstWindow = windows[0];
-              log.info(`实例 ${targetInstance.name}: 自动选择窗口: ${firstWindow.window_name}`);
+              log.info(`Instance ${targetInstance.name}: auto-selected window: ${firstWindow.window_name}`);
               // 没有保存过设备，给出首次自动匹配提示
               addLog(targetId, {
                 type: 'info',
@@ -1019,7 +1019,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
                 return failStart(t('taskList.autoConnect.noDeviceFound'));
               }
               const firstSocket = sockets[0];
-              log.info(`实例 ${targetInstance.name}: 自动选择 WlRoots socket: ${firstSocket}`);
+              log.info(`Instance ${targetInstance.name}: auto-selected WlRoots socket: ${firstSocket}`);
               addLog(targetId, {
                 type: 'info',
                 message: t('taskList.autoConnect.autoSelectedDevice', {
@@ -1047,7 +1047,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
               config = found.config;
               deviceName = found.deviceName;
               targetType = 'device';
-              log.info(`实例 ${targetInstance.name}: 自动选择 Linux 设备: ${found.deviceName}`);
+              log.info(`Instance ${targetInstance.name}: auto-selected Linux device: ${found.deviceName}`);
               addLog(targetId, {
                 type: 'info',
                 message: t('taskList.autoConnect.autoSelectedDevice', {
@@ -1069,7 +1069,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
           for (let retry = 0; retry < maxRetries && !connectResult; retry++) {
             if (retry > 0) {
               throwIfPreActionStopped(targetId);
-              log.info(`实例 ${targetInstance.name}: 连接失败，第 ${retry} 次重试...`);
+              log.info(`Instance ${targetInstance.name}: connect failed, retry ${retry}...`);
               addLog(targetId, {
                 type: 'info',
                 message: t('taskList.autoConnect.retryConnect', { attempt: retry }),
@@ -1127,7 +1127,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
 
               const timeout = setTimeout(() => {
                 if (!resolved) {
-                  log.warn(`实例 ${targetInstance.name}: 连接超时`);
+                  log.warn(`Instance ${targetInstance.name}: connect timed out`);
                   handleFailure();
                 }
               }, 30000);
@@ -1167,13 +1167,13 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
                   }
                 })
                 .catch((err) => {
-                  log.error(`实例 ${targetInstance.name}: 注册 maa-callback 监听失败:`, err);
+                  log.error(`Instance ${targetInstance.name}: failed to listen for maa-callback:`, err);
                   handleFailure();
                 });
               const handleStateChanged = (instanceId: string, kind: string) => {
                 if (resolved) return;
                 if (instanceId === targetId && kind === 'connected') {
-                  log.info(`实例 ${targetInstance.name}: 通过 state-changed 兜底判定连接成功`);
+                  log.info(`Instance ${targetInstance.name}: connected via state-changed fallback`);
                   handleSuccess();
                 }
               };
@@ -1190,7 +1190,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
                     else unlistenState = dispose;
                   })
                   .catch((err) => {
-                    log.warn('注册 state-changed 监听失败:', err);
+                    log.warn('Failed to listen for state-changed:', err);
                   });
               } else {
                 unlistenState = onStateChanged(handleStateChanged);
@@ -1205,7 +1205,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
           if (shouldDelayAfterAdbConnected) {
             const delaySec = useAppStore.getState().preActionConnectDelaySec ?? 5;
             if (delaySec > 0) {
-              log.info(`实例 ${targetInstance.name}: 连接成功，等待 ${delaySec} 秒后继续...`);
+              log.info(`Instance ${targetInstance.name}: connected, waiting ${delaySec}s before continuing...`);
               addLog(targetId, {
                 type: 'info',
                 message: t('action.preActionConnectDelay', { seconds: delaySec }),
@@ -1219,7 +1219,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
         const backendState = await maaService.getInstanceState(targetId);
         if (backendState && !backendState.resourceLoaded && instanceResourceLoaded[targetId]) {
           log.warn(
-            `实例 ${targetInstance.name}: 后端资源未加载，但前端缓存为已加载，重置缓存并强制重载`,
+            `Instance ${targetInstance.name}: backend resource not loaded but UI cache says loaded; reloading`,
           );
           setInstanceResourceLoaded(targetId, false);
         }
@@ -1229,7 +1229,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
 
         // 如果资源未加载，尝试自动加载
         if (!isResourceReallyLoaded && resource) {
-          log.info(`实例 ${targetInstance.name}: 加载资源...`);
+          log.info(`Instance ${targetInstance.name}: loading resource...`);
           onPhaseChange?.('loading_resource');
 
           // 计算完整的资源路径（包括 controller.attach_resource_path）
@@ -1281,7 +1281,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
             (pretask ? buildPretaskDef(pretask) : undefined) ||
             projectInterface?.task.find((t) => t.name === selectedTask.taskName);
           if (!taskDef) {
-            log.warn(`跳过任务 ${selectedTask.taskName}: 未找到任务定义`);
+            log.warn(`Skipping task ${selectedTask.taskName}: task definition not found`);
             continue;
           }
           runnableTasks.push({
@@ -1296,7 +1296,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
           return failStart(t('taskList.autoConnect.noRunnableTasks'));
         }
 
-        log.info(`实例 ${targetInstance.name}: 开始执行任务, 数量: ${runnableTasks.length}`);
+        log.info(`Instance ${targetInstance.name}: starting tasks, count: ${runnableTasks.length}`);
 
         const taskConfigs: TaskConfig[] = runnableTasks.map(
           ({ selectedTask, taskDef, specialTask }) => {
@@ -1391,14 +1391,14 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
           registerTaskIdName(maaTaskId, taskDisplayName);
         });
 
-        log.info(`实例 ${targetInstance.name}: 任务已提交, task_ids:`, startedTaskIds);
+        log.info(`Instance ${targetInstance.name}: tasks submitted, task_ids:`, startedTaskIds);
 
         // 开始任务时折叠所有任务
         collapseAllTasks(targetId, false);
 
         return 'started';
       } catch (err) {
-        log.error(`实例 ${targetInstance.name}: 任务启动异常:`, err);
+        log.error(`Instance ${targetInstance.name}: task start failed:`, err);
 
         const errMsg = err instanceof Error ? err.message : String(err);
         const cancelled =
@@ -1520,11 +1520,11 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
       });
 
       if (outcome === 'started') {
-        log.info(`定时任务启动成功: 实例 "${inst.name}"`);
+        log.info(`Scheduled start succeeded: instance "${inst.name}"`);
       } else {
         clearScheduleTrigger(inst.id);
         log.warn(
-          `定时任务${outcome === 'cancelled' ? '被用户取消' : '启动失败'}: 实例 "${inst.name}"`,
+          `Scheduled task ${outcome === 'cancelled' ? 'cancelled by user' : 'failed to start'}: instance "${inst.name}"`,
         );
         // 用户取消前置动作不是失败：按「手动停止不通知」规则跳过。
         // 真启动失败意味着这一轮不会有任何运行结果通知，属于每日汇报的盲区：
@@ -1570,11 +1570,11 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
     // 检查当前进程是否已经是管理员
     const isElevated = await maaService.isElevated();
     if (isElevated) {
-      log.info('当前已是管理员权限');
+      log.info('Already running as administrator');
       return false;
     }
 
-    log.info('控制器需要管理员权限，但当前不是管理员');
+    log.info('Controller requires administrator, current process is not');
     return true;
   };
 
@@ -1587,7 +1587,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
       await maaService.restartAsAdmin();
       // 成功的话进程会退出，不会执行到这里
     } catch (err) {
-      log.error('以管理员身份重启失败:', err);
+      log.error('Failed to restart as administrator:', err);
       setIsRestartingAsAdmin(false);
     }
   };
@@ -1608,7 +1608,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
           keepStoppingForPreAction = true;
         } catch (err) {
           preActionStopRequestedRef.current = false;
-          log.error('发送前置程序停止请求失败:', err);
+          log.error('Failed to request pre-action stop:', err);
           throw err;
         }
         // 前置程序仅收到停止请求，尚未完成整个任务的停止。
@@ -1616,7 +1616,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
       }
       const stopped = await stopInstanceTasks(targetInstanceId);
       if (!stopped) {
-        log.warn('等待任务停止超时，保留运行状态以避免 UI 与实际不一致');
+        log.warn('Timed out waiting for tasks to stop; keeping running state');
       }
       return stopped;
     } finally {
@@ -1634,12 +1634,12 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
       try {
         await performStop(instance.id);
       } catch (err) {
-        log.error('停止任务失败:', err);
+        log.error('Failed to stop tasks:', err);
       }
     } else {
       // 启动任务
       if (!canRun) {
-        log.warn('无法运行任务：没有启用的任务');
+        log.warn('Cannot run: no enabled tasks');
         return;
       }
 
@@ -1677,14 +1677,14 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
             throw new Error(t('taskList.autoConnect.startFailed'));
           }
         } catch (err) {
-          log.error('任务启动异常:', err);
+          log.error('Task start failed:', err);
           setAutoConnectError(err instanceof Error ? err.message : String(err));
           setAutoConnectPhase('idle');
         } finally {
           setIsStarting(false);
         }
       } catch (err) {
-        log.error('启动前检查异常:', err);
+        log.error('Pre-start check failed:', err);
       } finally {
         startingRef.current = false;
       }
@@ -1788,7 +1788,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
           });
         }
       } catch (err) {
-        log.error('停止任务失败:', err);
+        log.error('Failed to stop tasks:', err);
         currentAddLog(runningInstance.id, {
           type: 'error',
           message: currentT('logs.messages.hotkeyStopFailed'),

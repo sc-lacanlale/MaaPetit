@@ -221,16 +221,16 @@ export function UpdateSection() {
     if (!shouldTryMirrorChyan) return;
 
     if (isDownloadingFromGitHub) {
-      addDebugLog('检测到新 CDK，正在停止 GitHub 下载并切换到 Mirror酱...');
+      addDebugLog('New CDK saved. Stopping the GitHub download and switching to MirrorChyan...');
       await cancelDownload();
     } else if (isDownloadFailed) {
-      addDebugLog('检测到新 CDK，下载之前失败，尝试使用 Mirror酱 重新下载...');
+      addDebugLog('New CDK saved. Previous download failed, retrying with MirrorChyan...');
     } else if (isPendingGitHubDownload) {
-      addDebugLog('检测到新 CDK，GitHub 下载等待中，切换到 Mirror酱...');
+      addDebugLog('New CDK saved. GitHub download is waiting, switching to MirrorChyan...');
     } else if (noUpdateInfoYet) {
-      addDebugLog('检测到新 CDK，尚未获取到更新信息，使用 Mirror酱 检查更新...');
+      addDebugLog('New CDK saved. No update info yet, checking with MirrorChyan...');
     } else {
-      addDebugLog('检测到新 CDK，尝试获取 Mirror酱 下载链接...');
+      addDebugLog('New CDK saved. Requesting a MirrorChyan download URL...');
     }
 
     resetDownloadState();
@@ -250,17 +250,17 @@ export function UpdateSection() {
       if (result) {
         setUpdateInfo(result);
         if (result.hasUpdate && result.downloadUrl && result.downloadSource === 'mirrorchyan') {
-          addDebugLog(`已切换到 Mirror酱 下载: ${result.versionName}`);
+          addDebugLog(`Switched to MirrorChyan download: ${result.versionName}`);
           await startDownload(result);
         } else if (result.hasUpdate && result.downloadUrl) {
-          addDebugLog(`CDK 无效或不匹配，继续使用 ${result.downloadSource} 下载`);
+          addDebugLog(`CDK invalid or mismatched, continuing with ${result.downloadSource}`);
           await startDownload(result);
         } else {
-          addDebugLog('无法获取 Mirror酱 下载链接，请检查 CDK');
+          addDebugLog('No MirrorChyan download URL. Check the CDK');
         }
       }
     } catch (err) {
-      addDebugLog(`切换下载源失败: ${err}`);
+      addDebugLog(`Failed to switch download source: ${err}`);
     } finally {
       setUpdateCheckLoading(false);
     }
@@ -404,18 +404,18 @@ export function UpdateSection() {
   // 检查更新
   const handleCheckUpdate = async () => {
     if (!(projectInterface?.mirrorchyan_rid || projectInterface?.github) || !projectInterface?.version) {
-      addDebugLog('未配置更新来源或 version，无法检查更新');
+      addDebugLog('No update source or version, cannot check for updates');
       return;
     }
 
     if (import.meta.env.DEV) {
-      addDebugLog('MXU 开发模式，跳过检查更新');
+      addDebugLog('MXU dev mode, skip update check');
       return;
     }
 
     setCheckFailed(false);
     setUpdateCheckLoading(true);
-    addDebugLog(`开始检查更新... (频道: ${mirrorChyanSettings.channel})`);
+    addDebugLog(`Checking for updates... (channel: ${mirrorChyanSettings.channel})`);
 
     try {
       const result = await checkAndPrepareDownload({
@@ -431,29 +431,29 @@ export function UpdateSection() {
       if (result) {
         setUpdateInfo(result);
         if (result.hasUpdate) {
-          addDebugLog(`发现新版本: ${result.versionName}`);
+          addDebugLog(`New version: ${result.versionName}`);
           if (result.downloadUrl) {
             addDebugLog(
-              `下载来源: ${result.downloadSource === 'github' ? 'GitHub' : 'Mirror酱 CDN'}`,
+              `Download source: ${result.downloadSource === 'github' ? 'GitHub' : 'MirrorChyan CDN'}`,
             );
             startDownload(result);
           } else {
-            addDebugLog('无可用下载链接');
+            addDebugLog('No download URL');
           }
         } else if (
           result.githubError?.code === 'rate_limited' ||
           result.githubError?.code === 'unauthorized'
         ) {
-          addDebugLog(`GitHub 更新检查失败: ${result.githubError.code}`);
+          addDebugLog(`GitHub update check failed: ${result.githubError.code}`);
         } else {
-          addDebugLog(`当前已是最新版本: ${result.versionName}`);
+          addDebugLog(`Already up to date: ${result.versionName}`);
         }
       } else {
-        addDebugLog('检查更新失败');
+        addDebugLog('Update check failed');
         setCheckFailed(true);
       }
     } catch (err) {
-      addDebugLog(`检查更新出错: ${err}`);
+      addDebugLog(`Update check error: ${err}`);
       setCheckFailed(true);
     } finally {
       setUpdateCheckLoading(false);

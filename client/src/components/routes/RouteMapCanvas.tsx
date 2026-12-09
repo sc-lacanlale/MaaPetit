@@ -1,4 +1,5 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { actionMeta, type RoutePoint } from '@/services/routeDocument';
 
 export interface MapInfo { id: string; title: string; width: number; height: number; image: string }
@@ -36,6 +37,7 @@ export const RouteMapCanvas = forwardRef<MapCanvasHandle, {
   onMove: (index: number, x: number, y: number, commit: boolean) => void;
   onInsert: (afterIndex: number, x: number, y: number) => void;
 }>(function RouteMapCanvas({ map, image, points, preview, samples, pose, chests, selected, tool, readOnly, onSelect, onMove, onInsert }, ref) {
+  const { t, i18n } = useTranslation();
   const canvas = useRef<HTMLCanvasElement>(null);
   const view = useRef({ scale: 1, ox: 0, oy: 0 });
   const drag = useRef<{ kind: 'pan' | 'point'; index: number; x: number; y: number; moved: boolean } | null>(null);
@@ -154,14 +156,16 @@ export const RouteMapCanvas = forwardRef<MapCanvasHandle, {
         context.font = '600 10px system-ui, sans-serif';
         context.textAlign = 'center';
         context.textBaseline = 'middle';
-        context.fillText(actionMeta(point.action).label.slice(0, 1), px, py+0.5);
+        const actionKey = point.action ? `routeEditor.action.${point.action}` : 'routeEditor.action.pass';
+        const actionText = t(actionKey, { defaultValue: point.action || t('routeEditor.action.pass') });
+        context.fillText(Array.from(actionText)[0] ?? '', px, py+0.5);
       }
       if (index === 0 && !special) {
         context.fillStyle = accent;
         context.font = '600 11px system-ui, sans-serif';
         context.textAlign = 'left';
         context.textBaseline = 'middle';
-        context.fillText('起点', px+11, py);
+        context.fillText(t('routeEditor.start'), px+11, py);
       }
     });
     if (pose) {
@@ -183,7 +187,7 @@ export const RouteMapCanvas = forwardRef<MapCanvasHandle, {
       context.stroke();
       context.restore();
     }
-  }, [map, image, shown, preview, samples, pose, chests, selected]);
+  }, [map, image, shown, preview, samples, pose, chests, selected, t, i18n.language]);
 
   const schedule = useCallback(() => {
     cancelAnimationFrame(frame.current);

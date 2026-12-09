@@ -1,8 +1,10 @@
 import { BookOpen, Calculator, Check, Clock, Hammer, RefreshCw, Play, Square, Shirt } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import { useEffect, useState } from 'react';
 import { useAccountStateStore } from '@/stores/accountStateStore';
 import { useWardrobeStore, startWardrobeRead, stopWardrobeRead, wardrobeLabels } from '@/services/wardrobeService';
+import i18n from '@/i18n';
 import { isTauri } from '@/utils/paths';
 import { LogsPanel } from './LogsPanel';
 import { Card, FeaturePage, primaryButton, secondaryButton, Stat, StatusBar } from './ui/FeaturePage';
@@ -12,6 +14,7 @@ import { WardrobeCalculator } from './WardrobeCalculator';
 import { WardrobeCraftingPlanner } from './WardrobeCraftingPlanner';
 
 export function WardrobePage({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation();
   const { data, error: accountError, refresh, loading } = useAccountStateStore();
   const { status, error } = useWardrobeStore();
   const [tab, setTab] = useState<'read' | 'browse' | 'crafting' | 'calculate'>('read');
@@ -24,17 +27,18 @@ export function WardrobePage({ onClose }: { onClose: () => void }) {
   const parts = Object.entries(scan?.parts ?? {});
   useEffect(() => { void refresh().catch(() => {}); }, [refresh]);
   const tone = error || accountError ? 'warn' : busy ? 'busy' : scan?.complete ? 'ok' : 'idle';
-  return <FeaturePage icon={Shirt} title="衣柜与搭配" onBack={onClose} actions={<>
+  const tabs = [
+    ['read', Shirt, t('wardrobe.page.scan'), t('wardrobe.page.scanDetail')],
+    ['browse', BookOpen, t('wardrobe.page.browse'), t('wardrobe.page.browseDetail')],
+    ['crafting', Hammer, t('wardrobe.page.craft'), t('wardrobe.page.craftDetail')],
+    ['calculate', Calculator, t('wardrobe.page.calc'), t('wardrobe.page.calcDetail')],
+  ] as const;
+  return <FeaturePage icon={Shirt} title={t('wardrobe.page.title')} onBack={onClose} actions={<>
     {data?.uid && <span className="text-xs tabular-nums text-text-muted">UID {data.uid}</span>}
-    <button onClick={() => void refresh().then(() => setRefreshToken((previous) => previous + 1)).catch(() => {})} disabled={loading} title="刷新衣柜记录" aria-label="刷新衣柜记录" className="rounded-lg p-2 hover:bg-bg-hover disabled:opacity-40"><RefreshCw className={clsx('h-4 w-4', loading && 'animate-spin')} /></button>
+    <button onClick={() => void refresh().then(() => setRefreshToken((previous) => previous + 1)).catch(() => {})} disabled={loading} title={t('wardrobe.page.refresh')} aria-label={t('wardrobe.page.refresh')} className="rounded-lg p-2 hover:bg-bg-hover disabled:opacity-40"><RefreshCw className={clsx('h-4 w-4', loading && 'animate-spin')} /></button>
   </>}>
-    <div role="tablist" aria-label="衣柜功能" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-      {([
-        ['read', Shirt, '衣柜读取', '读取并记录你拥有的衣服'],
-        ['browse', BookOpen, '衣柜浏览', '按套装与散件查看收集进度'],
-        ['crafting', Hammer, '制衣与材料', '算未制作缺口并规划试炼晶石'],
-        ['calculate', Calculator, '搭配计算', '算出最高分搭配和要养成什么'],
-      ] as const).map(([id, Icon, label, detail]) =>
+    <div role="tablist" aria-label={t('wardrobe.page.tabs')} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {tabs.map(([id, Icon, label, detail]) =>
         <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => {
           setTab(id);
           if (id === 'browse') setBrowserOpened(true);
@@ -47,25 +51,25 @@ export function WardrobePage({ onClose }: { onClose: () => void }) {
         </button>)}
     </div>
     <div className={clsx('space-y-4', tab !== 'read' && 'hidden')}>
-      <StatusBar tone={tone} title={wardrobeLabels[status]} detail={error || accountError || '进入游戏主界面并清空衣柜筛选后开始，读取期间保持游戏在前台。中断后可继续，再次读取会沿用已有记录并识别新增衣服。'}>
+      <StatusBar tone={tone} title={wardrobeLabels[status]} detail={error || accountError || t('wardrobe.page.scanHint')}>
         <button disabled={!isTauri() || status === 'stopping'} onClick={() => busy ? stopWardrobeRead() : void startWardrobeRead()} className={busy ? secondaryButton : primaryButton}>
-          {busy ? <Square className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}{busy ? '停止读取' : scan ? scan.complete ? '更新读取' : '继续读取' : '开始读取'}
+          {busy ? <Square className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}{busy ? t('wardrobe.page.stop') : scan ? scan.complete ? t('wardrobe.page.update') : t('wardrobe.page.resume') : t('wardrobe.page.start')}
         </button>
       </StatusBar>
       <div className="grid grid-cols-3 gap-3">
-        <Stat label="已读取衣服" value={scan?.scanned_count ?? '—'} />
-        <Stat label="已读完部位" value={<>{scan?.completed_parts ?? '—'}<span className="ml-1 text-sm font-normal text-text-muted">/ {scan?.total_parts ?? 28}</span></>} />
-        <Stat label="同图候选条目" value={scan?.ambiguous_count ?? '—'} />
+        <Stat label={t('wardrobe.page.scanned')} value={scan?.scanned_count ?? '—'} />
+        <Stat label={t('wardrobe.page.partsDone')} value={<>{scan?.completed_parts ?? '—'}<span className="ml-1 text-sm font-normal text-text-muted">/ {scan?.total_parts ?? 28}</span></>} />
+        <Stat label={t('wardrobe.page.ambiguous')} value={scan?.ambiguous_count ?? '—'} />
       </div>
-      <Card title="部位统计" aside={<>
-        <span className="text-xs text-text-secondary">{scan?.complete ? '已读完全部部位' : scan ? '本次读取进度' : '尚无记录'}</span>
-        {scan?.updated_at && <span className="text-xs text-text-muted">{new Date(scan.updated_at).toLocaleString('zh-CN', { hour12: false })}</span>}
+      <Card title={t('wardrobe.page.partStats')} aside={<>
+        <span className="text-xs text-text-secondary">{scan?.complete ? t('wardrobe.page.allParts') : scan ? t('wardrobe.page.thisProgress') : t('wardrobe.page.noRecord')}</span>
+        {scan?.updated_at && <span className="text-xs text-text-muted">{new Date(scan.updated_at).toLocaleString(i18n.language, { hour12: false })}</span>}
       </>}>
         {parts.length ? <div className="grid grid-cols-2 gap-px bg-border/50 sm:grid-cols-4">{parts.map(([id, part]) =>
           <div key={id} className="flex items-center gap-2 bg-bg-secondary px-4 py-3"><span className="min-w-0 flex-1 truncate text-xs">{part.name}</span><strong className="text-sm font-semibold tabular-nums">{part.scanned_count}</strong>{part.complete ? <Check className="h-3.5 w-3.5 text-success" /> : <Clock className="h-3.5 w-3.5 text-text-muted" />}</div>)}</div>
-          : <div className="flex flex-col items-center gap-2 px-5 py-10 text-text-muted"><Shirt className="mb-1 h-8 w-8 opacity-50" /><p className="text-sm">读取后在这里查看衣柜统计</p></div>}
+          : <div className="flex flex-col items-center gap-2 px-5 py-10 text-text-muted"><Shirt className="mb-1 h-8 w-8 opacity-50" /><p className="text-sm">{t('wardrobe.page.empty')}</p></div>}
         {scan?.reason && <p className="border-t border-border px-4 py-3 text-xs leading-5 text-text-secondary">{scan.reason}</p>}
-        {!!scan?.unconfirmed_count && <p className="border-t border-border px-4 py-3 text-xs leading-5 text-text-secondary">{scan.unconfirmed_count} 个选中格待确认名称，候选结果已保存。</p>}
+        {!!scan?.unconfirmed_count && <p className="border-t border-border px-4 py-3 text-xs leading-5 text-text-secondary">{t('wardrobe.page.unconfirmed', { count: scan.unconfirmed_count })}</p>}
       </Card>
       <Card><div className="h-52"><LogsPanel instanceId={WARDROBE_INSTANCE_ID} /></div></Card>
     </div>

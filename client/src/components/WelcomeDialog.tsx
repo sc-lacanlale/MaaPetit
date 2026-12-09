@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { Loader2, Sparkles, X } from 'lucide-react';
+import { Loader2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { useAppStore } from '@/stores/appStore';
@@ -84,7 +84,7 @@ function useWelcomeContent() {
         html = await markdownToHtmlWithLocalImages(resolvedContent, basePath);
       } catch (err) {
         if (cancelled) return;
-        loggers.ui.warn('Welcome markdown 转 HTML 失败，降级为纯 markdown 渲染:', err);
+        loggers.ui.warn('Welcome markdown to HTML failed, falling back to raw markdown:', err);
         html = markdownToHtml(resolvedContent);
       }
 
@@ -132,12 +132,9 @@ function WelcomeDialogView({ html, isLoading = false, onClose, title }: WelcomeD
           className="relative bg-bg-secondary rounded-2xl shadow-2xl w-full max-w-lg mx-4 max-h-[80vh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
         >
           <div className="flex items-center justify-between px-6 py-4 border-b border-border">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-accent" />
-              <h2 id={titleId} className="text-lg font-semibold text-text-primary">
-                {title}
-              </h2>
-            </div>
+            <h2 id={titleId} className="text-lg font-semibold text-text-primary">
+              {title}
+            </h2>
             <button
               ref={closeButtonRef}
               type="button"
@@ -166,7 +163,7 @@ function WelcomeDialogView({ html, isLoading = false, onClose, title }: WelcomeD
                   if (href && /^https?:\/\//i.test(href)) {
                     event.preventDefault();
                     void openUrl(href).catch((err) => {
-                      loggers.ui.error('打开欢迎页链接失败:', err);
+                      loggers.ui.error('Failed to open welcome link:', err);
                     });
                   }
                 }}
