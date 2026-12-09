@@ -43,6 +43,7 @@ import { stripInlineRichText } from '@/utils/richText';
 import clsx from 'clsx';
 import { loggers } from '@/utils/logger';
 import { isPasswordInput } from '@/utils/passwordOptionValues';
+import { PiIcon } from './ui/PiIcon';
 
 /** 选项预览标签组件 */
 function OptionPreviewTag({
@@ -1055,6 +1056,7 @@ export function TaskItem({ instanceId, task }: TaskItemProps) {
                 onClick={handleNameClick}
                 title={isIncompatible ? incompatibleReason : t('taskItem.clickToToggle')}
               >
+                <PiIcon name={taskDef.icon} className="w-4 h-4 shrink-0 text-accent" />
                 <span
                   className={clsx(
                     'min-w-0 text-sm font-medium truncate',

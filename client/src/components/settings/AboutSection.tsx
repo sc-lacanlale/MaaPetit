@@ -102,7 +102,7 @@ export function AboutSection() {
           ) : null}
           <div
             className={clsx(
-              'w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-accent to-accent-hover flex items-center justify-center shadow-lg',
+              'w-20 h-20 mx-auto mb-4 rounded-2xl bg-accent flex items-center justify-center shadow-md',
               resolvedContent.iconPath && 'hidden',
             )}
           >

@@ -31,7 +31,7 @@ Each task row offers inline controls on the right and additional actions in its 
 
 ## Adding Tasks & Special Actions
 
-Click **Add Task** on the bottom bar to append tasks from three feature groups (**Daily Claims**, **Game Control**, and **Fishing & Cooking**), **Pre-tasks**, or **Special Tasks**:
+Click **Add Task** on the bottom bar to append tasks from **Daily**, **Gameplay**, and **Experimental**, or from **Special Tasks**:
 
 ![Add Task panel](../../../images/add-task.png)
 

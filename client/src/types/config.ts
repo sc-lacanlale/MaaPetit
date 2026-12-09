@@ -337,7 +337,7 @@ export function normalizeAddTaskPanelHeight(value: unknown): number {
 }
 
 // 默认强调色
-export const defaultAccentColor: AccentColor = 'quece';
+export const defaultAccentColor: AccentColor = 'petit';
 
 // 默认快捷键设置
 export const defaultHotkeySettings: HotkeySettings = {

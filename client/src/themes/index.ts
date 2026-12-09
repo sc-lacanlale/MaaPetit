@@ -19,8 +19,8 @@ const logger = createLogger('Theme');
 // 静态导入所有主题预设（Vite 需要静态导入才能正确打包）
 import lightTheme from './presets/light.json';
 import darkTheme from './presets/dark.json';
-import queceAccent from './presets/accents/quece.json';
 import petitAccent from './presets/accents/petit.json';
+import queceAccent from './presets/accents/quece.json';
 import starlightAccent from './presets/accents/starlight.json';
 import sakuraAccent from './presets/accents/sakura.json';
 import terracottaAccent from './presets/accents/terracotta.json';
@@ -34,10 +34,10 @@ const modeThemes: Record<ThemeMode, ModeTheme> = {
   dark: darkTheme as ModeTheme,
 };
 
-/** 强调色主题映射（内置预设，默认鹊可羽蓝，其次星布谷地与多色系） */
+/** 强调色主题映射。默认是星布谷地的叶绿色，其余预设仍可在外观里切换。 */
 const accentThemes: Record<AccentColor, AccentTheme> = {
-  quece: queceAccent as AccentTheme,
   petit: petitAccent as AccentTheme,
+  quece: queceAccent as AccentTheme,
   starlight: starlightAccent as AccentTheme,
   sakura: sakuraAccent as AccentTheme,
   terracotta: terracottaAccent as AccentTheme,
@@ -47,7 +47,7 @@ const accentThemes: Record<AccentColor, AccentTheme> = {
 };
 
 /** 默认强调色；配置中保存的旧预设已移除时也回到这里。 */
-const DEFAULT_ACCENT: AccentColor = 'quece';
+const DEFAULT_ACCENT: AccentColor = 'petit';
 
 function relativeLuminance(hex: string): number {
   if (!/^#[0-9a-f]{6}$/i.test(hex)) return 0.5;
@@ -119,7 +119,7 @@ const semanticColors = {
 
 /** 当前主题状态 */
 let currentMode: ThemeMode = 'light';
-let currentAccent: AccentColor = 'quece';
+let currentAccent: AccentColor = 'petit';
 
 /**
  * 将主题配置应用到 CSS 变量

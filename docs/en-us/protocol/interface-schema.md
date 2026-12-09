@@ -1,6 +1,6 @@
 # Interface & Task Schema
 
-MaaPetit implements the MaaFramework ProjectInterface v2 contract split across a root `interface.json` manifest and ten modular fragments under `options/` and `tasks/` at the repository root.
+MaaPetit implements the MaaFramework ProjectInterface v2 contract split across a root `interface.json` manifest and eleven modular fragments under `options/` and `tasks/` at the repository root.
 
 > [!IMPORTANT]
 > `tasks/*.json` and `options/*.json` sit at the repository root alongside `interface.json`, not inside `resource/`. Only `resource/i18n/*.json`, `resource/pipeline/*.json`, `resource/model/**`, and `resource/image/**` live under `resource/`.
@@ -25,9 +25,9 @@ MaaPetit implements the MaaFramework ProjectInterface v2 contract split across a
 | `controller` | `object[]` | `[petit_windows]` | Win32 window matcher, capture method, and input mode |
 | `resource` | `object[]` | `[default]` | Points MaaFramework at `./resource` for `petit_windows` |
 | `agent` | `object` | `child_exec`, `child_args` | Spawns `./python/python.exe -u ./agent/main.py <socket_id>` |
-| `group` | `object[]` | 5 task groups | UI grouping metadata (`routine`, `game_control`, `periodic`, `daily`, `developer`) |
+| `group` | `object[]` | 4 task groups | UI grouping metadata (`daily`, `gameplay`, `experimental`, `developer`) |
 | `telemetry` | `object` | `sentry` config | Production crash/trace DSN and diagnostic upload endpoints |
-| `import` | `string[]` | 10 relative paths | Ordered list of `options/*.json` and `tasks/*.json` fragments |
+| `import` | `string[]` | 11 relative paths | Ordered list of `options/*.json` and `tasks/*.json` fragments |
 | `task` | `object[]` | `[]` | Empty in root manifest; populated from `import` files |
 
 ### Controller Contract (`petit_windows`)
@@ -74,10 +74,9 @@ Any UI text field (`label`, `description`, `welcome`, `contact`, or `pattern_msg
 
 | Group `name` | English Label | Icon | Visibility |
 | --- | --- | --- | --- |
-| `routine` | Daily Claims & Navigation | `Gift` | User-visible |
-| `periodic` | Fishing & Cooking | `Compass` | User-visible |
-| `game_control` | Game Launch & Exit | `Power` | User-visible |
-| `daily` | Daily Placeholders | `Calendar` | Development placeholders (`tasks/Daily.json`) |
+| `daily` | Daily | `CalendarDays` | User-visible. Mail, events, footprints, encyclopedia, gift codes, launch, and close |
+| `gameplay` | Gameplay | `Fish` | User-visible. Fishing, cooking, and navigation |
+| `experimental` | Experimental | `FlaskConical` | User-visible. Follow quest, plus developer-only placeholders |
 | `developer` | Developer Diagnostics | `Wrench` | Hidden (`HIDDEN_GROUPS`) |
 
 Both the client task picker and `ai/mcp_server.py` exclude tasks whose `group` intersects:
@@ -96,21 +95,22 @@ Tasks in `HIDDEN_GROUPS` exist for developer testing and manual UI snapshot cali
 2. `options/Runtime.json`
 3. `tasks/StartGame.json`
 4. `tasks/Routine.json`
-5. `tasks/Fishing.json`
-6. `tasks/Cooking.json`
-7. `tasks/CloseGame.json`
-8. `tasks/Daily.json`
-9. `tasks/Exploration.json`
-10. `tasks/Presets.json`
+5. `tasks/CloseGame.json`
+6. `tasks/Fishing.json`
+7. `tasks/Cooking.json`
+8. `tasks/Quest.json`
+9. `tasks/Daily.json`
+10. `tasks/Exploration.json`
+11. `tasks/Presets.json`
 
 ## Presets Reference (`tasks/Presets.json`)
 
 | Preset `name` | English Label | Icon | Default Queue (`enabled`) |
 | --- | --- | --- | --- |
-| `DailyClaims` | Daily Claims | `Gift` | `claim_mail` (`true`), `claim_events` (`true`), `claim_footprints` (`true`), `claim_encyclopedia` (`true`), `close_game` (`false`) |
-| `Fishing` | Spot Auto-Fishing | `Fish` | `fishing_spot` (`true`), `close_game` (`false`) |
-| `CoastalFishing` | Coastal Patrol Fishing | `Compass` | `fishing_coastal` (`true`), `close_game` (`false`) |
-| `BazaarBridgeFishing` | Bazaar Bridge Fishing | `Compass` | `fishing_bazaar_bridge` (`true`), `close_game` (`false`) |
+| `DailyClaims` | Daily | `Gift` | `claim_mail` (`true`), `claim_events` (`true`), `claim_footprints` (`true`), `claim_encyclopedia` (`true`), `close_game` (`false`) |
+| `Fishing` | Spot fishing | `Fish` | `fishing_spot` (`true`), `close_game` (`false`) |
+| `CoastalFishing` | Coastal fishing | `Compass` | `fishing_coastal` (`true`), `close_game` (`false`) |
+| `BazaarBridgeFishing` | Bridge fishing | `Milestone` | `fishing_bazaar_bridge` (`true`), `close_game` (`false`) |
 
 ## Pretasks & Tasks Reference
 
@@ -119,24 +119,25 @@ Tasks in `HIDDEN_GROUPS` exist for developer testing and manual UI snapshot cali
 
 | Name | Source File | Pipeline `entry` | Group | Default Check | Options |
 | --- | --- | --- | --- | --- | --- |
-| `start_game` (`pretask`) | `tasks/StartGame.json` | `MaaPetit_StartGame` | Pretask | `true` | `StartGameProgram`, `StartGameTimeout` |
-| `claim_mail` | `tasks/Routine.json` | `MaaPetit_ClaimMail` | `routine` | `true` | `Mail_DeleteRead` |
-| `claim_events` | `tasks/Routine.json` | `MaaPetit_ClaimEvents` | `routine` | `true` | None |
-| `claim_footprints` | `tasks/Routine.json` | `MaaPetit_ClaimFootprints` | `routine` | `true` | None |
-| `claim_encyclopedia` | `tasks/Routine.json` | `MaaPetit_ClaimEncyclopedia` | `routine` | `true` | None |
-| `claim_bazaar_daily` | `tasks/Routine.json` | `MaaPetit_ClaimBazaarDaily` | `routine` | `false` | None |
-| `auto_navigate` | `tasks/Routine.json` | `MaaPetit_AutoNavigate` | `routine` | `false` | `Nav_Mode`, `Nav_CustomNpc` |
-| `redeem_codes` | `tasks/Routine.json` | `MaaPetit_RedeemCodes` | `routine` | `false` | `Redeem_UseBuiltin`, `Redeem_Codes` |
-| `fishing_spot` | `tasks/Fishing.json` | `MaaPetit_Fishing` | `periodic` | `true` | `Fishing_MaxCasts`, `Fishing_CustomStop`, `Fishing_CastHold`, `Fishing_AutoAim`, `Fishing_TargetQuality`, `Fishing_AutoEat`, `Fishing_RecordHarvest` |
-| `fishing_coastal` | `tasks/Fishing.json` | `MaaPetit_CoastalFishing` | `periodic` | `false` | `CoastalFishing_MaxCatches`, `CoastalFishing_CustomStop`, `CoastalFishing_TargetQuality`, `CoastalFishing_AutoEat`, `CoastalFishing_RecordHarvest` |
-| `fishing_bazaar_bridge` | `tasks/Fishing.json` | `MaaPetit_BazaarBridgeFishing` | `periodic` | `false` | `BazaarFishing_MaxCatches`, `BazaarFishing_AvoidCompetition`, `BazaarFishing_AutoEat`, `BazaarFishing_RecordHarvest` |
-| `auto_cook` | `tasks/Cooking.json` | `MaaPetit_AutoCook` | `periodic` | `false` | `AutoCook_MaxQuality`, `AutoCook_MaxRounds` |
-| `close_game` | `tasks/CloseGame.json` | `MaaPetit_CloseGame` | `game_control` | `false` | `CloseGame_Mode` |
+| `start_game` (`pretask`) | `tasks/StartGame.json` | `MaaPetit_StartGame` | `daily` | `true` | `StartGameProgram`, `StartGameTimeout` |
+| `claim_mail` | `tasks/Routine.json` | `MaaPetit_ClaimMail` | `daily` | `true` | `Mail_DeleteRead` |
+| `claim_events` | `tasks/Routine.json` | `MaaPetit_ClaimEvents` | `daily` | `true` | None |
+| `claim_footprints` | `tasks/Routine.json` | `MaaPetit_ClaimFootprints` | `daily` | `true` | None |
+| `claim_encyclopedia` | `tasks/Routine.json` | `MaaPetit_ClaimEncyclopedia` | `daily` | `true` | None |
+| `claim_bazaar_daily` | `tasks/Routine.json` | `MaaPetit_ClaimBazaarDaily` | `daily` | `false` | None |
+| `redeem_codes` | `tasks/Routine.json` | `MaaPetit_RedeemCodes` | `daily` | `false` | `Redeem_UseBuiltin`, `Redeem_Codes` |
+| `close_game` | `tasks/CloseGame.json` | `MaaPetit_CloseGame` | `daily` | `false` | `CloseGame_Mode` |
+| `fishing_spot` | `tasks/Fishing.json` | `MaaPetit_Fishing` | `gameplay` | `true` | `Fishing_MaxCasts`, `Fishing_CustomStop`, `Fishing_CastHold`, `Fishing_AutoAim`, `Fishing_TargetQuality`, `Fishing_AutoEat`, `Fishing_RecordHarvest` |
+| `fishing_coastal` | `tasks/Fishing.json` | `MaaPetit_CoastalFishing` | `gameplay` | `false` | `CoastalFishing_MaxCatches`, `CoastalFishing_CustomStop`, `CoastalFishing_TargetQuality`, `CoastalFishing_AutoEat`, `CoastalFishing_RecordHarvest` |
+| `fishing_bazaar_bridge` | `tasks/Fishing.json` | `MaaPetit_BazaarBridgeFishing` | `gameplay` | `false` | `BazaarFishing_MaxCatches`, `BazaarFishing_AvoidCompetition`, `BazaarFishing_AutoEat`, `BazaarFishing_RecordHarvest` |
+| `auto_cook` | `tasks/Cooking.json` | `MaaPetit_AutoCook` | `gameplay` | `false` | `AutoCook_MaxQuality`, `AutoCook_MaxRounds` |
+| `auto_navigate` | `tasks/Cooking.json` | `MaaPetit_AutoNavigate` | `gameplay` | `false` | `Nav_Mode`, `Nav_CustomNpc` |
+| `follow_quest` | `tasks/Quest.json` | `MaaPetit_FollowQuest` | `experimental` | `false` | None |
 | `coastal_patrol_test` | `tasks/Fishing.json` | `MaaPetit_CoastalPatrolTest` | `developer` (hidden) | `false` | None |
 | `inspect_daily_ui` | `tasks/Fishing.json` | `MaaPetit_InspectUI` | `developer` (hidden) | `false` | `Inspect_Tag` |
-| `daily_routine` | `tasks/Daily.json` | `MaaPetit_DailyRoutine` | `daily` (dev placeholder) | `false` | `Daily_Modules`, `Daily_T1_Modules`, `Daily_T2_Modules`, `Daily_BuyStarAnchors`, `Daily_CropMarketMinRatio`, `Daily_StarExpressMaxOrders`, `Daily_ReturnHome`, `Daily_SkipCompletedToday`, `Daily_LittleCornerBrowseCount`, `Daily_DeleteReadMail`, `GameKey_Phone`, `GameKey_Map`, `GameKey_Backpack`, `GameKey_Interact` |
-| `crop_market_check` | `tasks/Daily.json` | `MaaPetit_CropMarket` | `daily` (dev placeholder) | `false` | `Daily_CropMarketMinRatio`, `GameKey_Map`, `GameKey_Interact` |
-| `galactic_bazaar_daily` | `tasks/Daily.json` | `MaaPetit_GalacticBazaar` | `daily` (dev placeholder) | `false` | `GameKey_Map`, `GameKey_Phone` |
+| `daily_routine` | `tasks/Daily.json` | `MaaPetit_DailyRoutine` | `experimental` (dev placeholder) | `false` | `Daily_Modules`, `Daily_T1_Modules`, `Daily_T2_Modules`, `Daily_BuyStarAnchors`, `Daily_CropMarketMinRatio`, `Daily_StarExpressMaxOrders`, `Daily_ReturnHome`, `Daily_SkipCompletedToday`, `Daily_LittleCornerBrowseCount`, `Daily_DeleteReadMail`, `GameKey_Phone`, `GameKey_Map`, `GameKey_Backpack`, `GameKey_Interact` |
+| `crop_market_check` | `tasks/Daily.json` | `MaaPetit_CropMarket` | `experimental` (dev placeholder) | `false` | `Daily_CropMarketMinRatio`, `GameKey_Map`, `GameKey_Interact` |
+| `galactic_bazaar_daily` | `tasks/Daily.json` | `MaaPetit_GalacticBazaar` | `experimental` (dev placeholder) | `false` | `GameKey_Map`, `GameKey_Phone` |
 
 ## Option Types & Stored Config Representation
 

@@ -51,6 +51,7 @@ import { decryptPasswordOptionValues } from '@/utils/passwordOptionValues';
 import { isPretaskName } from '@/types/pretasks';
 import { loggers } from '@/utils/logger';
 import { toast } from 'sonner';
+import { PiIcon, piIconName } from './ui/PiIcon';
 import clsx from 'clsx';
 import { getAllMxuSpecialTasks, getAllMxuSpecialTasksOptions } from '@/types/specialTasks.ts';
 
@@ -88,7 +89,11 @@ function PresetCard({ preset, onApply }: { preset: PresetItem; onApply: () => vo
       )}
     >
       <div className="flex items-center gap-2 mb-1.5">
-        <Sparkles className="w-4 h-4 text-accent flex-shrink-0" />
+        {piIconName(preset.icon) ? (
+          <PiIcon name={preset.icon} className="w-4 h-4 text-accent flex-shrink-0" />
+        ) : (
+          <Sparkles className="w-4 h-4 text-accent flex-shrink-0" />
+        )}
         <span className="text-sm font-medium text-text-primary truncate">{label}</span>
         <span className="text-xs text-text-muted ml-auto flex-shrink-0">
           {enabledCount}/{totalCount} {t('preset.taskCount')}
@@ -265,8 +270,7 @@ function PresetSelector({ instanceId }: { instanceId: string }) {
   return (
     <div className="flex flex-col items-center gap-4 p-6">
       <div className="text-center space-y-1">
-        <Sparkles className="w-8 h-8 text-accent mx-auto opacity-60" />
-        <p className="text-sm text-text-secondary">{t('preset.title')}</p>
+        <p className="text-sm font-medium text-text-primary">{t('preset.title')}</p>
         <p className="text-xs text-text-muted">{t('preset.hint')}</p>
       </div>
       <div className="w-full max-w-md space-y-2">

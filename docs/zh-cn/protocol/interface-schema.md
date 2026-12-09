@@ -12,17 +12,18 @@ MaaPetit 采用 MaaFramework ProjectInterface v2 规范（`interface_version: 2`
 - **列表型字段**（`task`、`pretask`、`preset`、`global_option`、`setting`）：按 `import` 顺序追加拼接。
 - **字典型字段**（`option`）：按选项键名合并到同一命名空间，后导入的同名键会覆盖先导入的定义，因此所有分片中的选项键名须保持全局唯一。
 
-当前 `interface.json` 导入的 10 个分片文件如下：
+当前 `interface.json` 导入的 11 个分片文件如下：
 
 | 路径 | 包含顶层键 | 职责说明 |
 | --- | --- | --- |
 | `options/GameKeys.json` | `global_option`, `setting`, `option` | 游戏内手机、地图、背包、交互、对话推进键位，以及自动对话分支策略 |
 | `options/Runtime.json` | `global_option`, `setting`, `option` | 游戏窗口失焦行为（`FocusLostBehavior`）与画面比例配置（`GameDisplayProfile`） |
 | `tasks/StartGame.json` | `pretask`, `option` | 队列前置预任务 `start_game`（启动官方启动器并进入主界面） |
-| `tasks/Routine.json` | `option`, `task` | 飞件箱、活动中心、足迹手册、万象收藏、星空街市交游、自动寻路、兑换码共 7 项日常任务 |
-| `tasks/Fishing.json` | `option`, `task` | 定点钓鱼、海岸巡逻钓鱼、星空街市绕桥钓鱼，以及开发任务 `coastal_patrol_test` 与 `inspect_daily_ui` |
-| `tasks/Cooking.json` | `option`, `task` | 自动做菜任务 `auto_cook` 及品质范围、最大烹饪轮数选项 |
+| `tasks/Routine.json` | `option`, `task` | 飞件箱、活动、足迹、万象收藏、街市交游、兑换码，以及寻路选项 |
 | `tasks/CloseGame.json` | `option`, `task` | 队列收尾关闭游戏任务 `close_game` |
+| `tasks/Fishing.json` | `option`, `task` | 定点钓鱼、海岸钓鱼、绕桥钓鱼，以及开发任务 `coastal_patrol_test` 与 `inspect_daily_ui` |
+| `tasks/Cooking.json` | `option`, `task` | 做菜任务 `auto_cook` 与寻路任务 `auto_navigate` |
+| `tasks/Quest.json` | `task` | 试验任务 `follow_quest` |
 | `tasks/Daily.json` | `option`, `task` | 开发中占位任务（`daily_routine`、`crop_market_check`、`galactic_bazaar_daily`）及其子模块选项 |
 | `tasks/Exploration.json` | `global_option`, `setting`, `option` | 11 项常驻辅助开关与自动拾取过滤规则（通过设置项与 `MaaPetit_Exploration` 会话生效，不含队列 `task`） |
 | `tasks/Presets.json` | `preset` | 新建配置页时可选的 4 套内置任务预设 |
@@ -85,14 +86,13 @@ MaaPetit 仅声明一个名为 `petit_windows` 的 Win32 控制器：
 
 ### 任务分组与开发隐藏组（`group` / `HIDDEN_GROUPS`）
 
-`interface.json` 共定义 5 个任务分组：
+`interface.json` 共定义 4 个任务分组：
 
 | 分组 `name` | 中文名称 | 图标 | 可见性规则 |
 | --- | --- | --- | --- |
-| `routine` | 日常领取 | `Gift` | 默认面向所有用户可见 |
-| `game_control` | 游戏启停 | `Power` | 默认面向所有用户可见 |
-| `periodic` | 自动钓鱼与做菜 | `Compass` | 默认面向所有用户可见 |
-| `daily` | 日常（开发中） | `Calendar` | 任务带 `"developer_only": true`，仅客户端开启开发者模式时在界面显示 |
+| `daily` | 日常 | `CalendarDays` | 默认可见。飞件箱、活动、足迹、万象收藏、兑换码、启动与关闭游戏 |
+| `gameplay` | 游玩 | `Fish` | 默认可见。钓鱼、做菜与寻路 |
+| `experimental` | 试验 | `FlaskConical` | 默认可见。跟随任务；开发中占位任务仍带 `developer_only` |
 | `developer` | 开发与调试 | `Wrench` | 任务带 `"developer_only": true`，且被 MCP 列入 `HIDDEN_GROUPS` 强制屏蔽 |
 
 在 `ai/mcp_server.py` 中，`HIDDEN_GROUPS` 固定为 `{"developer", "developer_zhaoxi", "developer_xinghai"}`。任何 `group` 命中该集合的任务都不会出现在 MCP 的 `list_tasks`、`get_task_options` 与 `add_task` 中，防止外部 AI 误开启需要人工布置场景的调试或采图任务。
@@ -115,7 +115,7 @@ MaaPetit 仅声明一个名为 `petit_windows` 的 Win32 控制器：
 
 | 名称 | 中文标签 | 定义文件 | 分组 | 默认勾选 | 入口节点 `entry` | 执行脚本与特殊属性 | 关联选项 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `start_game` | 启动游戏 | `tasks/StartGame.json` | `game_control` | `true` | `MaaPetit_StartGame` | `./python/python.exe ./agent/start_game.py`；`required: true`, `cancel_on_stop: true` | `StartGameProgram`, `StartGameTimeout` |
+| `start_game` | 启动游戏 | `tasks/StartGame.json` | `daily` | `true` | `MaaPetit_StartGame` | `./python/python.exe ./agent/start_game.py`；`required: true`, `cancel_on_stop: true` | `StartGameProgram`, `StartGameTimeout` |
 
 ### 正式任务与开发任务（`task`）
 
@@ -123,23 +123,23 @@ MaaPetit 仅声明一个名为 `petit_windows` 的 Win32 控制器：
 
 | 任务 `name` | 中文标签 | 定义文件 | 分组 | 默认勾选 | 开发者专属 | 入口节点 `entry` | 关联选项 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `claim_mail` | 领取飞件箱 | `tasks/Routine.json` | `routine` | `true` | 否 | `MaaPetit_ClaimMail` | `Mail_DeleteRead` |
-| `claim_events` | 活动中心签到与领奖 | `tasks/Routine.json` | `routine` | `true` | 否 | `MaaPetit_ClaimEvents` | 无 |
-| `claim_footprints` | 领取足迹手册 | `tasks/Routine.json` | `routine` | `true` | 否 | `MaaPetit_ClaimFootprints` | 无 |
-| `claim_encyclopedia` | 领取万象收藏 | `tasks/Routine.json` | `routine` | `true` | 否 | `MaaPetit_ClaimEncyclopedia` | 无 |
-| `claim_bazaar_daily` | 星空街市 · 每日交游领奖 | `tasks/Routine.json` | `routine` | `false` | 否 | `MaaPetit_ClaimBazaarDaily` | 无 |
-| `auto_navigate` | 自动寻路（前往星空街市 / 找友邻） | `tasks/Routine.json` | `routine` | `false` | 否 | `MaaPetit_AutoNavigate` | `Nav_Mode`, `Nav_CustomNpc` |
-| `redeem_codes` | 兑换码兑换 | `tasks/Routine.json` | `routine` | `false` | 否 | `MaaPetit_RedeemCodes` | `Redeem_UseBuiltin`, `Redeem_Codes` |
-| `fishing_spot` | 定点自动钓鱼 | `tasks/Fishing.json` | `periodic` | `true` | 否 | `MaaPetit_Fishing` | `Fishing_MaxCasts`, `Fishing_CustomStop`, `Fishing_CastHold`, `Fishing_AutoAim`, `Fishing_TargetQuality`, `Fishing_AutoEat`, `Fishing_RecordHarvest` |
-| `fishing_coastal` | 海岸巡逻自动钓鱼 | `tasks/Fishing.json` | `periodic` | `false` | 否 | `MaaPetit_CoastalFishing` | `CoastalFishing_MaxCatches`, `CoastalFishing_CustomStop`, `CoastalFishing_TargetQuality`, `CoastalFishing_AutoEat`, `CoastalFishing_RecordHarvest` |
-| `fishing_bazaar_bridge` | 星空街市绕桥自动钓鱼 | `tasks/Fishing.json` | `periodic` | `false` | 否 | `MaaPetit_BazaarBridgeFishing` | `BazaarFishing_MaxCatches`, `BazaarFishing_AvoidCompetition`, `BazaarFishing_AutoEat`, `BazaarFishing_RecordHarvest` |
-| `auto_cook` | 自动做菜 | `tasks/Cooking.json` | `periodic` | `false` | 否 | `MaaPetit_AutoCook` | `AutoCook_MaxQuality`, `AutoCook_MaxRounds` |
-| `close_game` | 关闭游戏 | `tasks/CloseGame.json` | `game_control` | `false` | 否 | `MaaPetit_CloseGame` | `CloseGame_Mode` |
+| `claim_mail` | 领取飞件箱 | `tasks/Routine.json` | `daily` | `true` | 否 | `MaaPetit_ClaimMail` | `Mail_DeleteRead` |
+| `claim_events` | 活动中心签到与领奖 | `tasks/Routine.json` | `daily` | `true` | 否 | `MaaPetit_ClaimEvents` | 无 |
+| `claim_footprints` | 领取足迹手册 | `tasks/Routine.json` | `daily` | `true` | 否 | `MaaPetit_ClaimFootprints` | 无 |
+| `claim_encyclopedia` | 领取万象收藏 | `tasks/Routine.json` | `daily` | `true` | 否 | `MaaPetit_ClaimEncyclopedia` | 无 |
+| `claim_bazaar_daily` | 星空街市 · 每日交游领奖 | `tasks/Routine.json` | `daily` | `false` | 否 | `MaaPetit_ClaimBazaarDaily` | 无 |
+| `auto_navigate` | 寻路 | `tasks/Cooking.json` | `gameplay` | `false` | 否 | `MaaPetit_AutoNavigate` | `Nav_Mode`, `Nav_CustomNpc` |
+| `redeem_codes` | 兑换码兑换 | `tasks/Routine.json` | `daily` | `false` | 否 | `MaaPetit_RedeemCodes` | `Redeem_UseBuiltin`, `Redeem_Codes` |
+| `fishing_spot` | 定点自动钓鱼 | `tasks/Fishing.json` | `gameplay` | `true` | 否 | `MaaPetit_Fishing` | `Fishing_MaxCasts`, `Fishing_CustomStop`, `Fishing_CastHold`, `Fishing_AutoAim`, `Fishing_TargetQuality`, `Fishing_AutoEat`, `Fishing_RecordHarvest` |
+| `fishing_coastal` | 海岸巡逻自动钓鱼 | `tasks/Fishing.json` | `gameplay` | `false` | 否 | `MaaPetit_CoastalFishing` | `CoastalFishing_MaxCatches`, `CoastalFishing_CustomStop`, `CoastalFishing_TargetQuality`, `CoastalFishing_AutoEat`, `CoastalFishing_RecordHarvest` |
+| `fishing_bazaar_bridge` | 星空街市绕桥自动钓鱼 | `tasks/Fishing.json` | `gameplay` | `false` | 否 | `MaaPetit_BazaarBridgeFishing` | `BazaarFishing_MaxCatches`, `BazaarFishing_AvoidCompetition`, `BazaarFishing_AutoEat`, `BazaarFishing_RecordHarvest` |
+| `auto_cook` | 自动做菜 | `tasks/Cooking.json` | `gameplay` | `false` | 否 | `MaaPetit_AutoCook` | `AutoCook_MaxQuality`, `AutoCook_MaxRounds` |
+| `close_game` | 关闭游戏 | `tasks/CloseGame.json` | `daily` | `false` | 否 | `MaaPetit_CloseGame` | `CloseGame_Mode` |
 | `coastal_patrol_test` | 海岸巡逻跑图测试（不钓鱼） | `tasks/Fishing.json` | `developer` | `false` | 是 | `MaaPetit_CoastalPatrolTest` | 无 |
 | `inspect_daily_ui` | 一键采图与 OCR 校准导出 | `tasks/Fishing.json` | `developer` | `false` | 是 | `MaaPetit_InspectUI` | `Inspect_Tag` |
-| `daily_routine` | 日常一条龙（开发中占位） | `tasks/Daily.json` | `daily` | `false` | 是 | `MaaPetit_DailyRoutine` | `Daily_Modules`, `Daily_T1_Modules`, `Daily_T2_Modules`, `Daily_BuyStarAnchors`, `Daily_CropMarketMinRatio`, `Daily_StarExpressMaxOrders`, `Daily_ReturnHome`, `Daily_SkipCompletedToday`, `Daily_LittleCornerBrowseCount`, `Daily_DeleteReadMail`, `GameKey_Phone`, `GameKey_Map`, `GameKey_Backpack`, `GameKey_Interact` |
-| `crop_market_check` | 格连菜市查价与出货（开发中占位） | `tasks/Daily.json` | `daily` | `false` | 是 | `MaaPetit_CropMarket` | `Daily_CropMarketMinRatio`, `GameKey_Map`, `GameKey_Interact` |
-| `galactic_bazaar_daily` | 星空街市每日交游（开发中占位） | `tasks/Daily.json` | `daily` | `false` | 是 | `MaaPetit_GalacticBazaar` | `GameKey_Map`, `GameKey_Phone` |
+| `daily_routine` | 日常一条龙（开发中占位） | `tasks/Daily.json` | `experimental` | `false` | 是 | `MaaPetit_DailyRoutine` | `Daily_Modules`, `Daily_T1_Modules`, `Daily_T2_Modules`, `Daily_BuyStarAnchors`, `Daily_CropMarketMinRatio`, `Daily_StarExpressMaxOrders`, `Daily_ReturnHome`, `Daily_SkipCompletedToday`, `Daily_LittleCornerBrowseCount`, `Daily_DeleteReadMail`, `GameKey_Phone`, `GameKey_Map`, `GameKey_Backpack`, `GameKey_Interact` |
+| `crop_market_check` | 格连菜市查价与出货（开发中占位） | `tasks/Daily.json` | `experimental` | `false` | 是 | `MaaPetit_CropMarket` | `Daily_CropMarketMinRatio`, `GameKey_Map`, `GameKey_Interact` |
+| `galactic_bazaar_daily` | 星空街市每日交游（开发中占位） | `tasks/Daily.json` | `experimental` | `false` | 是 | `MaaPetit_GalacticBazaar` | `GameKey_Map`, `GameKey_Phone` |
 
 ## 内置预设全表
 

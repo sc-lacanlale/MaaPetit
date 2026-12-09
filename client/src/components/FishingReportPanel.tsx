@@ -134,7 +134,7 @@ export function RadiantBadge({ count }: { count?: number }) {
   return (
     <span
       title={count && count > 1 ? `焕彩个体 ×${count}` : '焕彩个体'}
-      className="inline-flex shrink-0 items-center rounded border border-fuchsia-400/40 bg-gradient-to-r from-fuchsia-500/18 via-sky-500/18 to-amber-400/18 px-1 py-0.5 text-[10px] font-bold leading-none text-fuchsia-700 dark:text-fuchsia-300"
+      className="inline-flex shrink-0 items-center rounded border border-warning/40 bg-warning/15 px-1 py-0.5 text-[10px] font-semibold leading-none text-warning"
     >
       {count && count > 1 ? `焕彩 ×${count}` : '焕彩'}
     </span>
@@ -997,7 +997,7 @@ export function FishingReportPanel({
                   (selectedDoc?.summary?.radiant_catches ?? 0) > 0) && (
                   <div className="flex items-center gap-1.5 text-[11px] tabular-nums">
                     {(selectedDoc?.summary?.radiant_catches ?? 0) > 0 && (
-                      <span className="inline-flex items-center gap-1 rounded-md border border-fuchsia-400/40 bg-gradient-to-r from-fuchsia-500/18 via-sky-500/18 to-amber-400/18 px-1.5 py-0.5 font-semibold text-fuchsia-700 dark:text-fuchsia-300">
+                      <span className="inline-flex items-center gap-1 rounded-md border border-warning/40 bg-warning/15 px-1.5 py-0.5 font-semibold text-warning">
                         焕彩 {selectedDoc!.summary!.radiant_catches!.toLocaleString('zh-CN')} 条
                       </span>
                     )}

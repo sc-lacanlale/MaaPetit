@@ -24,6 +24,7 @@ import {
   addTaskPanelResizeStep,
 } from '@/types/config';
 import { Tooltip } from './ui/Tooltip';
+import { PiIcon, piIconName } from './ui/PiIcon';
 import type { TaskItem, ActionConfig, GroupItem, PretaskItem } from '@/types/interface';
 import type { MxuSpecialTaskDefinition } from '@/types/specialTasks';
 import {
@@ -142,7 +143,14 @@ function TaskButton({
             new
           </span>
         )}
-        <Plus className={clsx('w-4 h-4 shrink-0', disabled ? 'text-text-muted' : 'text-accent')} />
+        {piIconName(task.icon) ? (
+          <PiIcon
+            name={task.icon}
+            className={clsx('w-4 h-4 shrink-0', disabled ? 'text-text-muted' : 'text-accent')}
+          />
+        ) : (
+          <Plus className={clsx('w-4 h-4 shrink-0', disabled ? 'text-text-muted' : 'text-accent')} />
+        )}
         <span className="min-w-0 flex-1 whitespace-normal [overflow-wrap:anywhere]">{label}</span>
         {count > 0 && (
           <span
@@ -642,6 +650,7 @@ export function AddTaskPanel() {
     onToggle: () => void,
     count?: number,
     contentId?: string,
+    icon?: string,
   ) => {
     return (
       <button
@@ -649,14 +658,15 @@ export function AddTaskPanel() {
         onClick={onToggle}
         aria-expanded={expanded}
         aria-controls={contentId}
-        className="flex items-center gap-1.5 w-full py-1 text-left group"
+        className="flex items-center gap-1.5 w-full py-1.5 text-left group"
       >
         {expanded ? (
           <ChevronDown className="w-3.5 h-3.5 text-text-muted group-hover:text-text-secondary transition-colors" />
         ) : (
           <ChevronRight className="w-3.5 h-3.5 text-text-muted group-hover:text-text-secondary transition-colors" />
         )}
-        <span className="text-xs font-medium text-text-secondary group-hover:text-text-primary transition-colors">
+        <PiIcon name={icon} className="w-3.5 h-3.5 text-text-secondary" />
+        <span className="text-xs font-semibold tracking-wide text-text-secondary group-hover:text-text-primary transition-colors">
           {label}
         </span>
         {count !== undefined && <span className="text-[10px] text-text-muted">({count})</span>}
@@ -685,6 +695,7 @@ export function AddTaskPanel() {
           () => toggleGroup(group.name),
           totalCount,
           contentId,
+          group.icon,
         )}
         {expanded && (
           <div id={contentId} className="mt-1">

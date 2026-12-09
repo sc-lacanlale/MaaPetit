@@ -634,7 +634,12 @@ def main():
     check_cache = sub.add_parser("check-client-cache", help="Validate a cached prebuilt desktop client")
     check_cache.add_argument("--dir", type=Path, required=True)
     release = sub.add_parser("package", help="Package a newly built executable with a clean runtime")
-    release.add_argument("--executable", type=Path, default=ROOT / "client/src-tauri/target/release/mxu.exe")
+    release.add_argument(
+        "--executable",
+        type=Path,
+        default=ROOT / "client/src-tauri/target/release/mxu.exe",
+        help="Desktop client to bundle as MaaPetit.exe. Defaults to the vendored MXU fork built by pnpm --dir client run build:app",
+    )
     release.add_argument("--installer", choices=("auto", "required", "skip"), default="auto")
     installer = sub.add_parser("installer", help="Build an NSIS installer from a portable ZIP or clean staged runtime")
     installer.add_argument("--input", type=Path, required=True)
