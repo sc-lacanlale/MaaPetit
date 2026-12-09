@@ -1,0 +1,207 @@
+{
+  "MaxEventCount": 400,
+  "FeetAudioMaxDistance": 10,
+  "AkAudioTickConfigs": [
+    {
+      "SqrDistance": 3.0,
+      "IntervalFrameCount": 0,
+      "Desc": "3米范围内每帧更新"
+    },
+    {
+      "SqrDistance": 10.0,
+      "IntervalFrameCount": 2,
+      "Desc": "10米范围内间隔2帧更新下"
+    },
+    {
+      "SqrDistance": 20.0,
+      "IntervalFrameCount": 5,
+      "Desc": "20范围内间隔5帧更新下"
+    },
+    {
+      "SqrDistance": 30.0,
+      "IntervalFrameCount": 10,
+      "Desc": "30范围内间隔10帧更新下，之外就不更新了"
+    }
+  ],
+  "audioSpatialEffectConfig": {
+    "MaxSpatialHandleCount": 20,
+    "ScanResolution": 2,
+    "DirectRayOnlyDistance": 10.0,
+    "ObstructionCullDistance": 15.0,
+    "EditModeObstructionCullDistance": 15.0
+  },
+  "AudioWaterfallConfig": {
+    "TopMediumSize": 5,
+    "TopSamllSize": 2,
+    "BottomLargeHeight": 3,
+    "BottomMediumHeight": 2,
+    "BottomSamllHeight": 1
+  },
+  "EmitterMaxDistanceConfig": {
+    "AndroidLow": 20.0,
+    "AndroidMid": 30.0,
+    "AndroidHigh": 0.0,
+    "iOSLow": 20.0,
+    "iOSMid": 30.0,
+    "iOSHigh": 0.0,
+    "PC": 0.0,
+    "Whitelist": [
+      1326211033,
+      4145155881,
+      2551823627,
+      3780980567,
+      214837563,
+      1524319244,
+      2185777832,
+      3306944377,
+      3326200767,
+      2681324575,
+      2984966366,
+      1246037440,
+      649610107,
+      1731511921,
+      2358734023,
+      3368798750,
+      2361897346,
+      4068007476,
+      3284075536,
+      857714256,
+      353900333,
+      150767999,
+      3268987331,
+      2607815590,
+      3333483313,
+      3995812308
+    ]
+  },
+  "EventPlayConditions": [
+    {
+      "enable": true,
+      "description": "移动平台 低品质 环境声音在BGM音量大于等于音效音量的时候不播放",
+      "allEvent": false,
+      "eventEntries": [
+        {
+          "originalEvent": 3438507348,
+          "replacementEvent": 0
+        },
+        {
+          "originalEvent": 2512176677,
+          "replacementEvent": 0
+        },
+        {
+          "originalEvent": 2465180718,
+          "replacementEvent": 0
+        }
+      ],
+      "condition": {
+        "$type": "miHoYo.HYG.DataSharing.ConfigVarLogicAnd, Assembly-CSharp",
+        "Override": false,
+        "OverrideValue": false,
+        "_operands": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBoolArray, Assembly-CSharp",
+          "Override": false,
+          "OverrideValue": false,
+          "_values": [
+            {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarLogicOr, Assembly-CSharp",
+              "Override": false,
+              "OverrideValue": false,
+              "_operands": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBoolArray, Assembly-CSharp",
+                "Override": false,
+                "OverrideValue": false,
+                "_values": [
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarIsTargetPlatform, Assembly-CSharp",
+                    "Override": false,
+                    "OverrideValue": false,
+                    "_platformEnum": 2
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarIsTargetPlatform, Assembly-CSharp",
+                    "Override": false,
+                    "OverrideValue": false,
+                    "_platformEnum": 1
+                  }
+                ]
+              }
+            },
+            {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarEqualToInt32, Assembly-CSharp",
+              "Override": false,
+              "OverrideValue": false,
+              "_lhs": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarGetAudioQuality, Assembly-CSharp",
+                "Override": false,
+                "OverrideValue": false
+              },
+              "_rhs": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+                "Override": false,
+                "OverrideValue": false,
+                "_value": 0
+              }
+            },
+            {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarGreaterThanOrEqualToInt32, Assembly-CSharp",
+              "Override": false,
+              "OverrideValue": false,
+              "_lhs": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarGetMusicVolume, Assembly-CSharp",
+                "Override": false,
+                "OverrideValue": false
+              },
+              "_rhs": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarGetSfxVolume, Assembly-CSharp",
+                "Override": false,
+                "OverrideValue": false
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "enable": true,
+      "description": "低质量播放环境声音替换",
+      "allEvent": false,
+      "eventEntries": [
+        {
+          "originalEvent": 3438507348,
+          "replacementEvent": 2937193550
+        },
+        {
+          "originalEvent": 2512176677,
+          "replacementEvent": 334579464
+        }
+      ],
+      "condition": {
+        "$type": "miHoYo.HYG.DataSharing.ConfigVarEqualToInt32, Assembly-CSharp",
+        "Override": false,
+        "OverrideValue": false,
+        "_lhs": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarGetAudioQuality, Assembly-CSharp",
+          "Override": false,
+          "OverrideValue": false
+        },
+        "_rhs": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+          "Override": false,
+          "OverrideValue": false,
+          "_value": 0
+        }
+      }
+    },
+    {
+      "enable": true,
+      "description": "距离限制",
+      "allEvent": true,
+      "eventEntries": [],
+      "condition": {
+        "$type": "miHoYo.HYG.DataSharing.ConfigVarIsEmitterWithinDistance, Assembly-CSharp",
+        "Override": false,
+        "OverrideValue": false
+      }
+    }
+  ]
+}

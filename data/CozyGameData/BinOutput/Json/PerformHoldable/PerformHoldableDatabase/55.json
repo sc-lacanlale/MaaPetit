@@ -1,0 +1,422 @@
+{
+  "id": 55,
+  "desc": "伞_日用伞",
+  "overrideUIMode": false,
+  "uiMode": -182313268,
+  "showNpcConfig": true,
+  "playerConfig": {
+    "abilitySet": null,
+    "stateMachineConfig": {
+      "stateMachineName": null,
+      "states": [
+        {
+          "stateName": "CloseIdle",
+          "isDefaultState": true,
+          "isIdleState": false,
+          "allowToolDestroy": false,
+          "enableUseTool": false,
+          "disableWalk": false,
+          "disableRun": false,
+          "disableSprint": false,
+          "overrideUIMode": true,
+          "uiMode": -239555913,
+          "enableSfxListening": false,
+          "sfxState": 0,
+          "actions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHATLAbilityActionConfig, Assembly-CSharp",
+              "customData": {
+                "ATLTag": {
+                  "TagId": 1702928273
+                },
+                "duration": -1.0,
+                "autoComplete": false,
+                "forceGotoIdle": false
+              }
+            }
+          ]
+        },
+        {
+          "stateName": "Open",
+          "isDefaultState": false,
+          "isIdleState": false,
+          "allowToolDestroy": false,
+          "enableUseTool": false,
+          "disableWalk": false,
+          "disableRun": false,
+          "disableSprint": false,
+          "overrideUIMode": true,
+          "uiMode": -182313268,
+          "enableSfxListening": false,
+          "sfxState": 0,
+          "actions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHATLAbilityActionConfig, Assembly-CSharp",
+              "customData": {
+                "ATLTag": {
+                  "TagId": 1446827754
+                },
+                "duration": -1.0,
+                "autoComplete": false,
+                "forceGotoIdle": true
+              }
+            }
+          ]
+        },
+        {
+          "stateName": "Close",
+          "isDefaultState": false,
+          "isIdleState": false,
+          "allowToolDestroy": false,
+          "enableUseTool": false,
+          "disableWalk": false,
+          "disableRun": false,
+          "disableSprint": false,
+          "overrideUIMode": true,
+          "uiMode": -182313268,
+          "enableSfxListening": true,
+          "sfxState": 1,
+          "actions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHATLAbilityActionConfig, Assembly-CSharp",
+              "customData": {
+                "ATLTag": {
+                  "TagId": 308227029
+                },
+                "duration": -1.0,
+                "autoComplete": false,
+                "forceGotoIdle": true
+              }
+            }
+          ]
+        },
+        {
+          "stateName": "OpenIdle",
+          "isDefaultState": false,
+          "isIdleState": true,
+          "allowToolDestroy": false,
+          "enableUseTool": false,
+          "disableWalk": false,
+          "disableRun": false,
+          "disableSprint": false,
+          "overrideUIMode": true,
+          "uiMode": 1043227912,
+          "enableSfxListening": true,
+          "sfxState": 0,
+          "actions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHATLAbilityActionConfig, Assembly-CSharp",
+              "customData": {
+                "ATLTag": {
+                  "TagId": 2138526841
+                },
+                "duration": -1.0,
+                "autoComplete": false,
+                "forceGotoIdle": false
+              }
+            }
+          ]
+        },
+        {
+          "stateName": "TPerform",
+          "isDefaultState": false,
+          "isIdleState": false,
+          "allowToolDestroy": false,
+          "enableUseTool": false,
+          "disableWalk": false,
+          "disableRun": false,
+          "disableSprint": false,
+          "overrideUIMode": true,
+          "uiMode": -182313268,
+          "enableSfxListening": false,
+          "sfxState": 0,
+          "actions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHATLAbilityActionConfig, Assembly-CSharp",
+              "customData": {
+                "ATLTag": {
+                  "TagId": 219882961
+                },
+                "duration": -1.0,
+                "autoComplete": false,
+                "forceGotoIdle": true
+              }
+            }
+          ]
+        }
+      ],
+      "stateAliases": [],
+      "transitions": [
+        {
+          "fromStateName": "CloseIdle",
+          "toStateName": "Open",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHTriggerEventCondition, Assembly-CSharp",
+              "triggerEventTag": {
+                "tag": {
+                  "TagId": 254805606
+                }
+              }
+            }
+          ],
+          "transitionActions": []
+        },
+        {
+          "fromStateName": "Open",
+          "toStateName": "OpenIdle",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHTriggerEventCondition, Assembly-CSharp",
+              "triggerEventTag": {
+                "tag": {
+                  "TagId": 672393849
+                }
+              }
+            }
+          ],
+          "transitionActions": []
+        },
+        {
+          "fromStateName": "OpenIdle",
+          "toStateName": "Close",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHTriggerEventCondition, Assembly-CSharp",
+              "triggerEventTag": {
+                "tag": {
+                  "TagId": 254805606
+                }
+              }
+            }
+          ],
+          "transitionActions": []
+        },
+        {
+          "fromStateName": "Close",
+          "toStateName": "CloseIdle",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHTriggerEventCondition, Assembly-CSharp",
+              "triggerEventTag": {
+                "tag": {
+                  "TagId": 672393849
+                }
+              }
+            }
+          ],
+          "transitionActions": []
+        },
+        {
+          "fromStateName": "OpenIdle",
+          "toStateName": "TPerform",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHTriggerEventCondition, Assembly-CSharp",
+              "triggerEventTag": {
+                "tag": {
+                  "TagId": 974422283
+                }
+              }
+            }
+          ],
+          "transitionActions": []
+        },
+        {
+          "fromStateName": "TPerform",
+          "toStateName": "OpenIdle",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHTriggerEventCondition, Assembly-CSharp",
+              "triggerEventTag": {
+                "tag": {
+                  "TagId": 672393849
+                }
+              }
+            }
+          ],
+          "transitionActions": []
+        }
+      ]
+    }
+  },
+  "npcConfig": {
+    "abilitySet": null,
+    "stateMachineConfig": {
+      "stateMachineName": null,
+      "states": [
+        {
+          "stateName": "Idle",
+          "isDefaultState": true,
+          "isIdleState": false,
+          "allowToolDestroy": false,
+          "enableUseTool": false,
+          "disableWalk": false,
+          "disableRun": false,
+          "disableSprint": false,
+          "overrideUIMode": false,
+          "uiMode": 0,
+          "enableSfxListening": false,
+          "sfxState": 0,
+          "actions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHATLAbilityActionConfig, Assembly-CSharp",
+              "customData": {
+                "ATLTag": {
+                  "TagId": 1702928273
+                },
+                "duration": -1.0,
+                "autoComplete": false,
+                "forceGotoIdle": false
+              }
+            }
+          ]
+        },
+        {
+          "stateName": "Start",
+          "isDefaultState": false,
+          "isIdleState": false,
+          "allowToolDestroy": false,
+          "enableUseTool": false,
+          "disableWalk": false,
+          "disableRun": false,
+          "disableSprint": false,
+          "overrideUIMode": false,
+          "uiMode": 0,
+          "enableSfxListening": false,
+          "sfxState": 0,
+          "actions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHATLAbilityActionConfig, Assembly-CSharp",
+              "customData": {
+                "ATLTag": {
+                  "TagId": 1446827754
+                },
+                "duration": -1.0,
+                "autoComplete": false,
+                "forceGotoIdle": false
+              }
+            }
+          ]
+        },
+        {
+          "stateName": "End",
+          "isDefaultState": false,
+          "isIdleState": false,
+          "allowToolDestroy": false,
+          "enableUseTool": false,
+          "disableWalk": false,
+          "disableRun": false,
+          "disableSprint": false,
+          "overrideUIMode": false,
+          "uiMode": 0,
+          "enableSfxListening": true,
+          "sfxState": 1,
+          "actions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHATLAbilityActionConfig, Assembly-CSharp",
+              "customData": {
+                "ATLTag": {
+                  "TagId": 308227029
+                },
+                "duration": -1.0,
+                "autoComplete": false,
+                "forceGotoIdle": false
+              }
+            }
+          ]
+        },
+        {
+          "stateName": "Loop",
+          "isDefaultState": false,
+          "isIdleState": true,
+          "allowToolDestroy": false,
+          "enableUseTool": false,
+          "disableWalk": false,
+          "disableRun": false,
+          "disableSprint": false,
+          "overrideUIMode": false,
+          "uiMode": 0,
+          "enableSfxListening": true,
+          "sfxState": 0,
+          "actions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHATLAbilityActionConfig, Assembly-CSharp",
+              "customData": {
+                "ATLTag": {
+                  "TagId": 2138526841
+                },
+                "duration": -1.0,
+                "autoComplete": false,
+                "forceGotoIdle": false
+              }
+            }
+          ]
+        }
+      ],
+      "stateAliases": [],
+      "transitions": [
+        {
+          "fromStateName": "Idle",
+          "toStateName": "Start",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHTriggerEventCondition, Assembly-CSharp",
+              "triggerEventTag": {
+                "tag": {
+                  "TagId": 254805606
+                }
+              }
+            }
+          ],
+          "transitionActions": []
+        },
+        {
+          "fromStateName": "Start",
+          "toStateName": "Loop",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHTriggerEventCondition, Assembly-CSharp",
+              "triggerEventTag": {
+                "tag": {
+                  "TagId": 672393849
+                }
+              }
+            }
+          ],
+          "transitionActions": []
+        },
+        {
+          "fromStateName": "End",
+          "toStateName": "Idle",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHTriggerEventCondition, Assembly-CSharp",
+              "triggerEventTag": {
+                "tag": {
+                  "TagId": 672393849
+                }
+              }
+            }
+          ],
+          "transitionActions": []
+        },
+        {
+          "fromStateName": "Loop",
+          "toStateName": "End",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHTriggerEventCondition, Assembly-CSharp",
+              "triggerEventTag": {
+                "tag": {
+                  "TagId": 1991222515
+                }
+              }
+            }
+          ],
+          "transitionActions": []
+        }
+      ]
+    }
+  }
+}

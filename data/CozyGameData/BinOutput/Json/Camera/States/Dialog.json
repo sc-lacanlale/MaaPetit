@@ -1,0 +1,207 @@
+{
+  "cameraType": 2,
+  "name": "Dialog",
+  "Desc": null,
+  "stateTag": {
+    "_id": 72086951
+  },
+  "modules": [
+    {
+      "$type": "miHoYo.HYG.HYGCamera.HYGCameraInitModuleList, Assembly-CSharp",
+      "configs": [
+        {
+          "$type": "miHoYo.HYG.HYGCamera.HYGCameraFOVConfig, Assembly-CSharp",
+          "fov": 30.0
+        },
+        {
+          "$type": "miHoYo.HYG.HYGCamera.HYGCameraLookAtOffsetConfig, Assembly-CSharp",
+          "lookAtOffset": {
+            "x": 0.0,
+            "y": 0.4,
+            "z": 0.0
+          }
+        }
+      ],
+      "applyOnceEnter": false
+    },
+    {
+      "$type": "miHoYo.HYG.HYGCamera.HYGCameraUpdateWithTransposer, Assembly-CSharp",
+      "followTransposers": [
+        {
+          "$type": "miHoYo.HYG.HYGCamera.HYGCameraTargetFollow, Assembly-CSharp",
+          "usePosition": false,
+          "useRotation": false
+        }
+      ],
+      "lookAtTransposers": [
+        {
+          "$type": "miHoYo.HYG.HYGCamera.HYGCameraSimpleFollow, Assembly-CSharp",
+          "followPosition": true,
+          "followRotation": true
+        }
+      ],
+      "activeWhenEnable": true
+    },
+    {
+      "$type": "miHoYo.HYG.HYGCamera.HYGCameraDialogControl, Assembly-CSharp",
+      "ditherRadius": 0.27,
+      "ditherLengthModify": 0.1,
+      "cutBlendDegree": 100.0,
+      "dialogCamPositionCategorys": [
+        {
+          "querys": [
+            {
+              "$type": "miHoYo.HYG.HYGCamera.HYGCameraDialogControl+PlayerAndNpcCornerQuery, Assembly-CSharp",
+              "armLength": 3.0,
+              "armHeight": 1.0,
+              "priorityAngle": 45.0
+            }
+          ],
+          "scorings": [
+            {
+              "$type": "miHoYo.HYG.HYGCamera.HYGCameraDialogControl+RaycastLayerScoring, Assembly-CSharp",
+              "layerMask": {
+                "value": 16640
+              },
+              "baseScore": 30.0,
+              "inverseScore": true,
+              "enableFailedScoring": true,
+              "failedScore": 20.0
+            },
+            {
+              "$type": "miHoYo.HYG.HYGCamera.HYGCameraDialogControl+FacingNpcScoring, Assembly-CSharp",
+              "baseScore": 100.0
+            },
+            {
+              "$type": "miHoYo.HYG.HYGCamera.HYGCameraDialogControl+RaycastLayerScoring, Assembly-CSharp",
+              "layerMask": {
+                "value": 67109377
+              },
+              "baseScore": 30.0,
+              "inverseScore": true,
+              "enableFailedScoring": false,
+              "failedScore": 20.0
+            },
+            {
+              "$type": "miHoYo.HYG.HYGCamera.HYGCameraDialogControl+DiffAngleScoring, Assembly-CSharp",
+              "baseScore": 20.0,
+              "maxAngle": 180.0,
+              "inverseScore": false
+            }
+          ],
+          "useHighScorePoint": true,
+          "minSatisfyScore": 20.0
+        },
+        {
+          "querys": [
+            {
+              "$type": "miHoYo.HYG.HYGCamera.HYGCameraDialogControl+RotationInfoQuery, Assembly-CSharp",
+              "armLength": 3.0,
+              "armHeight": 1.1,
+              "startAngle": 0.0,
+              "deltaAngle": 50.0,
+              "totalStep": 12
+            }
+          ],
+          "scorings": [
+            {
+              "$type": "miHoYo.HYG.HYGCamera.HYGCameraDialogControl+RaycastLayerScoring, Assembly-CSharp",
+              "layerMask": {
+                "value": 768
+              },
+              "baseScore": 30.0,
+              "inverseScore": false,
+              "enableFailedScoring": true,
+              "failedScore": 20.0
+            }
+          ],
+          "useHighScorePoint": false,
+          "minSatisfyScore": 0.0
+        }
+      ],
+      "ditherWhiteListConfigIds": [
+        151008,
+        150077,
+        151009
+      ]
+    },
+    {
+      "$type": "miHoYo.HYG.HYGCamera.HYGCameraSceneDOF, Assembly-CSharp",
+      "defaultSetting": {
+        "setting": {
+          "FStop": 2.0,
+          "focusRangeBackward": 7.0,
+          "focusRangeForward": 3.0,
+          "foregroundAmount": 1.0,
+          "backgroundAmount": 1.0,
+          "focalOffset": 0.0,
+          "dynamicFocal": true,
+          "blurCenter": {
+            "x": 0.5,
+            "y": 0.55
+          },
+          "blurScale": {
+            "x": 1.0,
+            "y": 0.55
+          },
+          "blurIntensity": 0.0,
+          "blurSmoothness": 0.0,
+          "focusDistance": 0.0
+        },
+        "useFreelookRigSetting": false,
+        "freelookSetting": null,
+        "lerpWithStateBlend": false,
+        "blendCurve": {
+          "$type": "UnityEngine.AnimationCurve, UnityEngine.CoreModule",
+          "keys": {
+            "$type": "UnityEngine.Keyframe[], UnityEngine.CoreModule",
+            "$values": [
+              {
+                "$type": "UnityEngine.Keyframe, UnityEngine.CoreModule",
+                "time": 0.0,
+                "value": 0.0,
+                "inTangent": 0.0,
+                "outTangent": 1.0,
+                "inWeight": 0.0,
+                "outWeight": 0.0,
+                "weightedMode": 0,
+                "tangentMode": 0
+              },
+              {
+                "$type": "UnityEngine.Keyframe, UnityEngine.CoreModule",
+                "time": 1.0,
+                "value": 1.0,
+                "inTangent": 1.0,
+                "outTangent": 0.0,
+                "inWeight": 0.0,
+                "outWeight": 0.0,
+                "weightedMode": 0,
+                "tangentMode": 0
+              }
+            ]
+          },
+          "length": 2,
+          "preWrapMode": 8,
+          "postWrapMode": 8
+        },
+        "zeroOnMobile": true
+      },
+      "sceneSettings": {}
+    },
+    {
+      "$type": "miHoYo.HYG.HYGCamera.HYGCameraShakeModule, Assembly-CSharp"
+    }
+  ],
+  "useProtect": true,
+  "protectCenterMode": 0,
+  "useWholeDither": true,
+  "usePartialUnifyDither": true,
+  "sphereCenterType": 1,
+  "overrideSphereIntensity": false,
+  "sphereIntensity": 0.0,
+  "shouldOverrideDitherTime": false,
+  "ditherTime": 0.0,
+  "deferSphereToggle": false,
+  "lodFollowPlayer": true,
+  "useExternalVCam": false
+}

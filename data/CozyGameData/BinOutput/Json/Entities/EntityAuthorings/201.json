@@ -1,0 +1,205 @@
+{
+  "id": 201,
+  "desc": "NPC",
+  "authoringData": {
+    "$type": "miHoYo.HYG.Entities.EICNpcAuthoring, Assembly-CSharp",
+    "stateTagRelationshipsId": 1,
+    "defaultBeginInteractionAbility": {
+      "_value": "GA_Interaction_DefaultBegin"
+    },
+    "defaultEndInteractionAbility": {
+      "_value": "GA_Interaction_DefaultEnd"
+    },
+    "OwnAbilities": {
+      "_abilities": [
+        {
+          "_value": "NpcNavigation"
+        },
+        {
+          "_value": "GA_PlayATL_Npc"
+        },
+        {
+          "_value": "PickAbility"
+        },
+        {
+          "_value": "GA_ShovelOnce"
+        },
+        {
+          "_value": "GA_PlayExtraATL_Npc"
+        },
+        {
+          "_value": "CrossMove"
+        },
+        {
+          "_value": "CrossRightMove"
+        },
+        {
+          "_value": "GA_DynamicBehaviors_ByHoldables"
+        },
+        {
+          "_value": "JumpBarDoTask"
+        }
+      ]
+    },
+    "ShowPerformanceCondition": {
+      "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedLogicAnd, Assembly-CSharp",
+      "_operands": [
+        {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarLogicNot, Assembly-CSharp",
+          "_operand": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarIsStarSeaBuddy, Assembly-CSharp",
+            "_npcId": {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+            }
+          }
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarLogicNot, Assembly-CSharp",
+          "_operand": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedLogicAnd, Assembly-CSharp",
+            "_operands": [
+              {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarLogicNot, Assembly-CSharp",
+                "_operand": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarIsLocalPlayerWorldOwner, Assembly-CSharp"
+                }
+              },
+              {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarIsNpcInWorldIncident, Assembly-CSharp",
+                "_entityGuid": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarLogicNot, Assembly-CSharp",
+          "_operand": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarIsNpcOccupyTypeEquals, Assembly-CSharp",
+            "_guid": {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+            },
+            "_occupyType": 9
+          }
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarLogicNot, Assembly-CSharp",
+          "_operand": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarNpcInSpecialInteractionAbility, Assembly-CSharp",
+            "_guid": {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+            }
+          }
+        }
+      ]
+    },
+    "introductionSelector": [
+      {
+        "content": {
+          "effects": [],
+          "textId": "NPC_NoConnect_Choice"
+        },
+        "id": 0,
+        "conditionWrapper": {
+          "desc": null,
+          "condition": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedLogicAnd, Assembly-CSharp",
+            "_operands": [
+              {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarEqualToUInt32, Assembly-CSharp",
+                "_lhs": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                },
+                "_rhs": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.UInt32, mscorlib]], Assembly-CSharp",
+                  "_value": 16
+                }
+              },
+              {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarLogicNot, Assembly-CSharp",
+                "_operand": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckTaskState_IgnoreConfigVar, Assembly-CSharp",
+                  "_taskID": 13004,
+                  "_targetState": 2
+                }
+              }
+            ]
+          }
+        },
+        "isExclusive": true,
+        "exclusivePossibility": 100,
+        "useConfigVarWeight": false,
+        "weight": 1.0,
+        "configVarWeight": null,
+        "record": false,
+        "memoryStrKey": null,
+        "memoryKey": 0,
+        "deltaWeight": 0.0
+      },
+      {
+        "content": {
+          "effects": [],
+          "textId": "NPC_NoConnect_Choice"
+        },
+        "id": 0,
+        "conditionWrapper": {
+          "desc": null,
+          "condition": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedLogicAnd, Assembly-CSharp",
+            "_operands": [
+              {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarEqualToInt32, Assembly-CSharp",
+                "_lhs": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCIdentityType, Assembly-CSharp",
+                  "_npcId": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                  }
+                },
+                "_rhs": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+                  "_value": 2
+                }
+              },
+              {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedLogicAnd, Assembly-CSharp",
+                "_operands": [
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarLogicNot, Assembly-CSharp",
+                    "_operand": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarNpcIsObtained, Assembly-CSharp",
+                      "_npcId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      }
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarLogicNot, Assembly-CSharp",
+                    "_operand": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetMemoryBoolValue, Assembly-CSharp",
+                      "memoryType": 0,
+                      "memoryKey": 15685,
+                      "callerConfigId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "GetCurrSceneNpcMemory": true
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "isExclusive": true,
+        "exclusivePossibility": 100,
+        "useConfigVarWeight": false,
+        "weight": 1.0,
+        "configVarWeight": null,
+        "record": false,
+        "memoryStrKey": null,
+        "memoryKey": 0,
+        "deltaWeight": 0.0
+      }
+    ]
+  }
+}

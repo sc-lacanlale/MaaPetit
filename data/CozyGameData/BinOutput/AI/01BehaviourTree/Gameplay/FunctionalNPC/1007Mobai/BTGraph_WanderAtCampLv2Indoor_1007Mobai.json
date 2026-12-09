@@ -1,0 +1,1331 @@
+{
+  "$type": "miHoYo.HYG.AI.BT.BehaviourTreeGraph, Assembly-CSharp",
+  "redirectData": null,
+  "blackboardConfigs": {
+    "$type": "miHoYo.HYG.DataSharing.BlackboardConfigPicker, Assembly-CSharp",
+    "paraKeys": null,
+    "configs": {
+      "$type": "System.Collections.Generic.List`1[[miHoYo.JsonPicker`1[[miHoYo.HYG.DataSharing.SingleBlackboardConfig, Assembly-CSharp]], Assembly-CSharp]], mscorlib",
+      "$values": [
+        {
+          "$type": "miHoYo.JsonPicker`1[[miHoYo.HYG.DataSharing.SingleBlackboardConfig, Assembly-CSharp]], Assembly-CSharp",
+          "_assetGuid": "b73547993126f8c4c89574926aa81215",
+          "_assetPath": "Data/AI/02Blackboard/_Modular/Random/BB_RandomSeed.json"
+        }
+      ]
+    },
+    "noSharingKeys": {
+      "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.BlackboardConfigData, Assembly-CSharp]], mscorlib",
+      "$values": [
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardConfigData, Assembly-CSharp",
+          "isStatic": false,
+          "mustNoSharing": true,
+          "showName": "TempTarget",
+          "DataType": 6,
+          "sharingStrategy": 1,
+          "category": null,
+          "nameHistory": {
+            "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+            "$values": [
+              "instance-b8b1328e-11a9-4cb4-b436-c12e7d0cf7a4"
+            ]
+          }
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardConfigData, Assembly-CSharp",
+          "isStatic": false,
+          "mustNoSharing": true,
+          "showName": "StandPos",
+          "DataType": 11,
+          "sharingStrategy": 1,
+          "defaultValue": {
+            "$type": "miHoYo.HYG.DataSharing.UnionDefaultVector3, Assembly-CSharp",
+            "_value": {
+              "x": 6.33287954,
+              "y": 1.09184611,
+              "z": 11.3633327
+            }
+          },
+          "category": null,
+          "nameHistory": {
+            "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+            "$values": [
+              "instance-03ca9692-4cce-493f-af8e-263d13fd48a6"
+            ]
+          }
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardConfigData, Assembly-CSharp",
+          "isStatic": false,
+          "mustNoSharing": true,
+          "showName": "StandRot",
+          "DataType": 11,
+          "sharingStrategy": 1,
+          "defaultValue": {
+            "$type": "miHoYo.HYG.DataSharing.UnionDefaultVector3, Assembly-CSharp",
+            "_value": {
+              "x": 0.0,
+              "y": -158.203,
+              "z": 0.0
+            }
+          },
+          "category": null,
+          "nameHistory": {
+            "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+            "$values": [
+              "instance-a546cba9-d83d-4288-ab4e-d223e468c1d8"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "NewNodesPlaceholder": {
+    "$type": "miHoYo.HYG.AI.BT.CfgBTBehaviourTreeNode[], Assembly-CSharp",
+    "$values": [
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSubGraphNode, Assembly-CSharp",
+        "SubGraphInitializer": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": [
+              {
+                "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                "key": {
+                  "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                  "keyName": "TargetPosition-dcc082f862ed96a438214fd5ad221607-0"
+                },
+                "value": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardVector3, Assembly-CSharp",
+                  "_key": {
+                    "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                    "keyName": "instance-03ca9692-4cce-493f-af8e-263d13fd48a6"
+                  },
+                  "targetGuid": null
+                }
+              },
+              {
+                "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                "key": {
+                  "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                  "keyName": "MoveCmdType-dcc082f862ed96a438214fd5ad221607-0"
+                },
+                "value": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarConvertEnumToInt32, Assembly-CSharp",
+                  "_arg": 2,
+                  "_argEnumType": "miHoYo.HYG.Entities.NewMoveCmdType"
+                }
+              },
+              {
+                "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                "key": {
+                  "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                  "keyName": "RotationMode-dcc082f862ed96a438214fd5ad221607-0"
+                },
+                "value": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarConvertEnumToInt32, Assembly-CSharp",
+                  "_arg": 1,
+                  "_argEnumType": "miHoYo.HYG.AI.BT.LookForwardMode"
+                }
+              },
+              {
+                "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                "key": {
+                  "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                  "keyName": "TargetRotation-dcc082f862ed96a438214fd5ad221607-0"
+                },
+                "value": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardVector3, Assembly-CSharp",
+                  "_key": {
+                    "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                    "keyName": "instance-a546cba9-d83d-4288-ab4e-d223e468c1d8"
+                  },
+                  "targetGuid": null
+                }
+              }
+            ]
+          },
+          "_assetGuid": "639c29b833af79f43a808ee993bb6f51",
+          "_assetPath": "Data/AI/01BehaviourTree/_Modular/Navigation/BTAction_NaviToPosAndRotate.json"
+        },
+        "index": 0,
+        "parentIndex": 28,
+        "Guid": "f25db1ca-60a0-4494-8799-c94ead486ab0"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSequencerNode, Assembly-CSharp",
+        "_Children": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            30,
+            17,
+            13
+          ]
+        },
+        "index": 1,
+        "parentIndex": -1,
+        "Guid": "8c79545f-f2f1-4d06-aa78-586b15132a9d"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSubGraphNode, Assembly-CSharp",
+        "SubGraphInitializer": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          },
+          "_assetGuid": "f7bc61cc2a8c4f11bb43da3d5f11cd02",
+          "_assetPath": "Data/AI/BehaviourTree/AtomTree/Atom_ResetAll.json"
+        },
+        "index": 2,
+        "parentIndex": 28,
+        "Guid": "f398c551-39e8-419a-a485-be89b3ae6d78"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSubGraphNode, Assembly-CSharp",
+        "SubGraphInitializer": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          },
+          "_assetGuid": "e22bf0b116b88e74bb76035432215ef8",
+          "_assetPath": "Data/AI/01BehaviourTree/Gameplay/FunctionalNPC/IdleBehavior/BTState_Idle_1007Mobai.json"
+        },
+        "index": 3,
+        "parentIndex": 11,
+        "Guid": "8338ec51-69b2-4d24-bc4e-d900a5de4059"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTRandomWeightSelectorNode, Assembly-CSharp",
+        "Weights": null,
+        "_Children": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            5,
+            6,
+            19,
+            22,
+            25
+          ]
+        },
+        "index": 4,
+        "parentIndex": 14,
+        "Guid": "8b1cb68f-4af8-447e-9bb3-70a91f2bbdc7"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSequencerNode, Assembly-CSharp",
+        "_Children": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            7,
+            8
+          ]
+        },
+        "index": 5,
+        "parentIndex": 4,
+        "Guid": "8be31440-3c07-4790-8344-5476cdd7680a"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSequencerNode, Assembly-CSharp",
+        "_Children": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            10,
+            9
+          ]
+        },
+        "index": 6,
+        "parentIndex": 4,
+        "Guid": "259c6009-1378-4977-b25a-0bf33127e6d3"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSetBlackboardNode, Assembly-CSharp",
+        "targetKey": {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+          "keyName": "instance-03ca9692-4cce-493f-af8e-263d13fd48a6"
+        },
+        "value": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[UnityEngine.Vector3, UnityEngine.CoreModule]], Assembly-CSharp",
+          "_value": {
+            "x": -3.596881,
+            "y": -19.98688,
+            "z": 3.496617
+          }
+        },
+        "index": 7,
+        "parentIndex": 5,
+        "Guid": "51aab07c-c27b-42de-b1b0-eaf9e9bfc306"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSetBlackboardNode, Assembly-CSharp",
+        "targetKey": {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+          "keyName": "instance-a546cba9-d83d-4288-ab4e-d223e468c1d8"
+        },
+        "value": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[UnityEngine.Vector3, UnityEngine.CoreModule]], Assembly-CSharp",
+          "_value": {
+            "x": 0.0,
+            "y": 0.6,
+            "z": 0.0
+          }
+        },
+        "index": 8,
+        "parentIndex": 5,
+        "Guid": "76d79c9b-3b72-4402-b033-652f6af8cfaa"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSetBlackboardNode, Assembly-CSharp",
+        "targetKey": {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+          "keyName": "instance-a546cba9-d83d-4288-ab4e-d223e468c1d8"
+        },
+        "value": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[UnityEngine.Vector3, UnityEngine.CoreModule]], Assembly-CSharp",
+          "_value": {
+            "x": 0.0,
+            "y": 94.5,
+            "z": 0.0
+          }
+        },
+        "index": 9,
+        "parentIndex": 6,
+        "Guid": "d8ce90e9-9d11-4406-a932-65d5b55d6ced"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSetBlackboardNode, Assembly-CSharp",
+        "targetKey": {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+          "keyName": "instance-03ca9692-4cce-493f-af8e-263d13fd48a6"
+        },
+        "value": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[UnityEngine.Vector3, UnityEngine.CoreModule]], Assembly-CSharp",
+          "_value": {
+            "x": -3.240804,
+            "y": -19.98688,
+            "z": 2.226806
+          }
+        },
+        "index": 10,
+        "parentIndex": 6,
+        "Guid": "5f9cd83d-b02d-4131-bf0e-b6bfdc4bfbe1"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTParallelNode, Assembly-CSharp",
+        "FinishMode": 0,
+        "_Children": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            12,
+            3
+          ]
+        },
+        "index": 11,
+        "parentIndex": 28,
+        "Guid": "ffcb4d5e-4152-4800-8386-a5a3cf5da871"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTWaitNode, Assembly-CSharp",
+        "WaitTime": 0.0,
+        "IsRandom": true,
+        "MinWaitTime": 4.0,
+        "MaxWaitTime": 12.0,
+        "index": 12,
+        "parentIndex": 11,
+        "Guid": "5f5db417-d5ff-4fb7-9f1f-544a4e9606a6"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTRandomWeightSelectorNode, Assembly-CSharp",
+        "Weights": null,
+        "_Children": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            16,
+            33,
+            14
+          ]
+        },
+        "index": 13,
+        "parentIndex": 1,
+        "Guid": "a3eb1436-acc6-4d12-83bb-026a65ed396c"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSequencerNode, Assembly-CSharp",
+        "_Children": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            4,
+            29
+          ]
+        },
+        "index": 14,
+        "parentIndex": 13,
+        "Guid": "d35a0aa0-ac5e-48c7-8c80-2cafca1880a9"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSubGraphNode, Assembly-CSharp",
+        "SubGraphInitializer": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          },
+          "_assetGuid": "c6cb3922bd6badf41bad1c6414eb6084",
+          "_assetPath": "Data/AI/01BehaviourTree/Gameplay/FunctionalNPC/BTAction_UnifiedInteractUseTeapot_1007Mobai.json"
+        },
+        "index": 15,
+        "parentIndex": 16,
+        "Guid": "ce69fd0a-66b0-4fe3-9bb1-1d3d65ed6846"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTCoolDownNode, Assembly-CSharp",
+        "coolDownVar": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Single, mscorlib]], Assembly-CSharp",
+          "_value": 22.0
+        },
+        "_Child": 15,
+        "index": 16,
+        "parentIndex": 13,
+        "Guid": "e0961885-8e55-4150-a361-86b308656910"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSetBlackboardNode, Assembly-CSharp",
+        "targetKey": {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+          "keyName": "RandomSeed-b73547993126f8c4c89574926aa81215-0"
+        },
+        "value": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarRandomFloat, Assembly-CSharp",
+          "_minInclusive": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Single, mscorlib]], Assembly-CSharp",
+            "_value": 0.0
+          },
+          "_maxInclusive": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Single, mscorlib]], Assembly-CSharp",
+            "_value": 1.0
+          }
+        },
+        "index": 17,
+        "parentIndex": 1,
+        "Guid": "ec6b2d56-0ac2-460c-a1db-86c3429adf2c"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSubGraphNode, Assembly-CSharp",
+        "SubGraphInitializer": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          },
+          "_assetGuid": "4ac643020c9e4d2438fab7486c2c079e",
+          "_assetPath": "Data/AI/01BehaviourTree/Gameplay/FunctionalNPC/1007Mobai/BTGraph_RestAtChairIndoors_1007Mobai.json"
+        },
+        "index": 18,
+        "parentIndex": 33,
+        "Guid": "ef1fc5c4-1691-4750-b149-14c96ae7231d"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSequencerNode, Assembly-CSharp",
+        "_Children": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            20,
+            21
+          ]
+        },
+        "index": 19,
+        "parentIndex": 4,
+        "Guid": "0eb04fb8-5a4c-4a06-af51-17e1723e8980"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSetBlackboardNode, Assembly-CSharp",
+        "targetKey": {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+          "keyName": "instance-03ca9692-4cce-493f-af8e-263d13fd48a6"
+        },
+        "value": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarGalaxyAnchorPointData, Assembly-CSharp",
+          "sceneId": 10030,
+          "galaxyPositionInfo": {
+            "$type": "miHoYo.HYG.GalaxyPositionInfo, Assembly-CSharp",
+            "isEnableMultiGalaxy": false,
+            "defGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 2590267237
+            },
+            "hexiaGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 0
+            },
+            "taffehGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 0
+            },
+            "pashahGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 0
+            },
+            "norvanyaGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 0
+            }
+          },
+          "dataType": 0
+        },
+        "index": 20,
+        "parentIndex": 19,
+        "Guid": "2f1d9b08-212d-4fdf-a0e9-4c8c88612ca2"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSetBlackboardNode, Assembly-CSharp",
+        "targetKey": {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+          "keyName": "instance-a546cba9-d83d-4288-ab4e-d223e468c1d8"
+        },
+        "value": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarGalaxyAnchorPointData, Assembly-CSharp",
+          "sceneId": 10030,
+          "galaxyPositionInfo": {
+            "$type": "miHoYo.HYG.GalaxyPositionInfo, Assembly-CSharp",
+            "isEnableMultiGalaxy": false,
+            "defGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 2590267237
+            },
+            "hexiaGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 0
+            },
+            "taffehGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 0
+            },
+            "pashahGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 0
+            },
+            "norvanyaGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 0
+            }
+          },
+          "dataType": 1
+        },
+        "index": 21,
+        "parentIndex": 19,
+        "Guid": "0b854b00-667b-495f-babb-854ede9529f6"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSequencerNode, Assembly-CSharp",
+        "_Children": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            23,
+            24
+          ]
+        },
+        "index": 22,
+        "parentIndex": 4,
+        "Guid": "86a2a8ff-4b47-413a-8a37-c9b501434826"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSetBlackboardNode, Assembly-CSharp",
+        "targetKey": {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+          "keyName": "instance-03ca9692-4cce-493f-af8e-263d13fd48a6"
+        },
+        "value": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarGalaxyAnchorPointData, Assembly-CSharp",
+          "sceneId": 10030,
+          "galaxyPositionInfo": {
+            "$type": "miHoYo.HYG.GalaxyPositionInfo, Assembly-CSharp",
+            "isEnableMultiGalaxy": false,
+            "defGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 2590653452
+            },
+            "hexiaGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 0
+            },
+            "taffehGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 0
+            },
+            "pashahGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 0
+            },
+            "norvanyaGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 0
+            }
+          },
+          "dataType": 0
+        },
+        "index": 23,
+        "parentIndex": 22,
+        "Guid": "88eeafce-1567-4afd-a18b-d7f1864b2745"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSetBlackboardNode, Assembly-CSharp",
+        "targetKey": {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+          "keyName": "instance-a546cba9-d83d-4288-ab4e-d223e468c1d8"
+        },
+        "value": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarGalaxyAnchorPointData, Assembly-CSharp",
+          "sceneId": 10030,
+          "galaxyPositionInfo": {
+            "$type": "miHoYo.HYG.GalaxyPositionInfo, Assembly-CSharp",
+            "isEnableMultiGalaxy": false,
+            "defGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 2590653452
+            },
+            "hexiaGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 0
+            },
+            "taffehGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 0
+            },
+            "pashahGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 0
+            },
+            "norvanyaGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 0
+            }
+          },
+          "dataType": 1
+        },
+        "index": 24,
+        "parentIndex": 22,
+        "Guid": "364564bb-5f4f-4d2b-87d1-d209a776f367"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSequencerNode, Assembly-CSharp",
+        "_Children": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            26,
+            27
+          ]
+        },
+        "index": 25,
+        "parentIndex": 4,
+        "Guid": "eaba501a-ebb7-4d63-bdde-32288cabc371"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSetBlackboardNode, Assembly-CSharp",
+        "targetKey": {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+          "keyName": "instance-03ca9692-4cce-493f-af8e-263d13fd48a6"
+        },
+        "value": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarGalaxyAnchorPointData, Assembly-CSharp",
+          "sceneId": 10030,
+          "galaxyPositionInfo": {
+            "$type": "miHoYo.HYG.GalaxyPositionInfo, Assembly-CSharp",
+            "isEnableMultiGalaxy": false,
+            "defGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 2590998418
+            },
+            "hexiaGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 0
+            },
+            "taffehGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 0
+            },
+            "pashahGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 0
+            },
+            "norvanyaGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 0
+            }
+          },
+          "dataType": 0
+        },
+        "index": 26,
+        "parentIndex": 25,
+        "Guid": "c79e8bc7-d426-4ba3-9c35-5db7936d93de"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSetBlackboardNode, Assembly-CSharp",
+        "targetKey": {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+          "keyName": "instance-a546cba9-d83d-4288-ab4e-d223e468c1d8"
+        },
+        "value": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarGalaxyAnchorPointData, Assembly-CSharp",
+          "sceneId": 10030,
+          "galaxyPositionInfo": {
+            "$type": "miHoYo.HYG.GalaxyPositionInfo, Assembly-CSharp",
+            "isEnableMultiGalaxy": false,
+            "defGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 2590998418
+            },
+            "hexiaGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 0
+            },
+            "taffehGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 0
+            },
+            "pashahGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 0
+            },
+            "norvanyaGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 0
+            }
+          },
+          "dataType": 1
+        },
+        "index": 27,
+        "parentIndex": 25,
+        "Guid": "8b4de739-022d-4945-a7be-6bdad765bb17"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSequencerNode, Assembly-CSharp",
+        "_Children": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            2,
+            0,
+            11
+          ]
+        },
+        "index": 28,
+        "parentIndex": 29,
+        "Guid": "36017ab1-f2f9-4bcb-a736-caedbab8c676"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTRestartOnResumeNode, Assembly-CSharp",
+        "_Child": 28,
+        "index": 29,
+        "parentIndex": 14,
+        "Guid": "2536ae78-46f3-4372-93c7-4ea934752463"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSelectorNode, Assembly-CSharp",
+        "_Children": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            31,
+            32
+          ]
+        },
+        "index": 30,
+        "parentIndex": 1,
+        "Guid": "8cc5aee7-d2d8-47cf-8d2f-933c573ef80c"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTCommonConditionNode, Assembly-CSharp",
+        "ConditionGraph": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarLogicNot, Assembly-CSharp",
+          "_operand": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPostureMatches, Assembly-CSharp",
+            "_entityGuid": {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+            },
+            "_filters": 2
+          }
+        },
+        "index": 31,
+        "parentIndex": 30,
+        "Guid": "7cc2da99-f7e8-4c66-8237-e65bb4823df6"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTWaitNode, Assembly-CSharp",
+        "WaitTime": 0.0,
+        "IsRandom": true,
+        "MinWaitTime": 2.0,
+        "MaxWaitTime": 4.0,
+        "index": 32,
+        "parentIndex": 30,
+        "Guid": "2ef00834-1b9c-4003-9a5b-1c7521fa3f33"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSequencerNode, Assembly-CSharp",
+        "_Children": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            18,
+            36
+          ]
+        },
+        "index": 33,
+        "parentIndex": 13,
+        "Guid": "62450b2f-9a0c-44df-869c-570bd5973fe4"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSubGraphNode, Assembly-CSharp",
+        "SubGraphInitializer": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          },
+          "_assetGuid": "51b9ab3b92924ec4eaee94005357b9c0",
+          "_assetPath": "Data/AI/01BehaviourTree/_Atom/Atom_ResetPosture.json"
+        },
+        "index": 34,
+        "parentIndex": 37,
+        "Guid": "01804cf1-520e-46dd-b0b7-e579c5b594a4"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSubGraphNode, Assembly-CSharp",
+        "SubGraphInitializer": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": [
+              {
+                "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                "key": {
+                  "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                  "keyName": "instance-6902f98c-110d-45be-90e0-b73fa65a9e63"
+                },
+                "value": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarGetATLTag, Assembly-CSharp",
+                  "atlTagId": 473087052
+                }
+              },
+              {
+                "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                "key": {
+                  "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                  "keyName": "instance-66356b41-ae44-4277-8d32-1c9c8680e36a"
+                },
+                "value": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarRandomFloat, Assembly-CSharp",
+                  "_minInclusive": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Single, mscorlib]], Assembly-CSharp",
+                    "_value": 5.0
+                  },
+                  "_maxInclusive": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Single, mscorlib]], Assembly-CSharp",
+                    "_value": 8.0
+                  }
+                }
+              },
+              {
+                "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                "key": {
+                  "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                  "keyName": "instance-6b1d6d89-6f07-489a-89a5-f47f19d78e4d"
+                },
+                "value": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBool, Assembly-CSharp",
+                  "_value": false
+                }
+              }
+            ]
+          },
+          "_assetGuid": "f5e4f668f1cf4886862bdb8c9bf7a7ff",
+          "_assetPath": "Data/AI/01BehaviourTree/_Atom/Atom_PlayATL.json"
+        },
+        "index": 35,
+        "parentIndex": 37,
+        "Guid": "30293dd5-0868-4dfc-b314-7fb053f9df9c"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTRandomWeightSelectorNode, Assembly-CSharp",
+        "Weights": null,
+        "_Children": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            37,
+            38
+          ]
+        },
+        "index": 36,
+        "parentIndex": 33,
+        "Guid": "830d662a-bda7-42cd-9263-88030c53c0e1"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSequencerNode, Assembly-CSharp",
+        "_Children": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            34,
+            35
+          ]
+        },
+        "index": 37,
+        "parentIndex": 36,
+        "Guid": "6da0a0d3-e4d1-4b2e-a664-2560f6674089"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTCustomResultNode, Assembly-CSharp",
+        "result": 0,
+        "index": 38,
+        "parentIndex": 36,
+        "Guid": "a1693fad-e27e-40f8-a251-6c78aa9edc21"
+      }
+    ]
+  },
+  "containers": null,
+  "rootIndex": 1,
+  "nodesHash": -1220692423,
+  "editorData": {
+    "$type": "miHoYo.HYG.JsonGraph.GraphEditorData, Assembly-CSharp",
+    "danglingIndexes": {
+      "$type": "System.Int32[], mscorlib",
+      "$values": []
+    },
+    "nodeInfos": {
+      "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp]], mscorlib",
+      "$values": [
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 1209.6001,
+            "y": 4527.6
+          },
+          "guid": "f25db1ca-60a0-4494-8799-c94ead486ab0",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 0.0,
+            "y": 982.6094
+          },
+          "guid": "8c79545f-f2f1-4d06-aa78-586b15132a9d",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 1209.6001,
+            "y": 4380.2
+          },
+          "guid": "f398c551-39e8-419a-a485-be89b3ae6d78",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 1449.6001,
+            "y": 4826.8
+          },
+          "guid": "8338ec51-69b2-4d24-bc4e-d900a5de4059",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 720.000061,
+            "y": 2520.375
+          },
+          "guid": "8b1cb68f-4af8-447e-9bb3-70a91f2bbdc7",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 960.000061,
+            "y": 1243.54993
+          },
+          "guid": "8be31440-3c07-4790-8344-5476cdd7680a",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 960.000061,
+            "y": 1795.75
+          },
+          "guid": "259c6009-1378-4977-b25a-0bf33127e6d3",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 1200.00012,
+            "y": 1064.8
+          },
+          "guid": "51aab07c-c27b-42de-b1b0-eaf9e9bfc306",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 1200.00012,
+            "y": 1340.8999
+          },
+          "guid": "76d79c9b-3b72-4402-b033-652f6af8cfaa",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 1200.00012,
+            "y": 1893.1
+          },
+          "guid": "d8ce90e9-9d11-4406-a932-65d5b55d6ced",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 1200.00012,
+            "y": 1617.0
+          },
+          "guid": "5f9cd83d-b02d-4131-bf0e-b6bfdc4bfbe1",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 1209.6001,
+            "y": 4744.3
+          },
+          "guid": "ffcb4d5e-4152-4800-8386-a5a3cf5da871",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 1449.6001,
+            "y": 4675.0
+          },
+          "guid": "5f5db417-d5ff-4fb7-9f1f-544a4e9606a6",
+          "comment": null,
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 240.000015,
+            "y": 1883.2688
+          },
+          "guid": "a3eb1436-acc6-4d12-83bb-026a65ed396c",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 480.000031,
+            "y": 3519.0376
+          },
+          "guid": "d35a0aa0-ac5e-48c7-8c80-2cafca1880a9",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 729.600037,
+            "y": 303.600037
+          },
+          "guid": "ce69fd0a-66b0-4fe3-9bb1-1d3d65ed6846",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 480.000031,
+            "y": 332.2
+          },
+          "guid": "e0961885-8e55-4150-a361-86b308656910",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 240.000015,
+            "y": 210.1
+          },
+          "guid": "ec6b2d56-0ac2-460c-a1db-86c3429adf2c",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 720.000061,
+            "y": 504.900024
+          },
+          "guid": "ef1fc5c4-1691-4750-b149-14c96ae7231d",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 960.000061,
+            "y": 2454.65
+          },
+          "guid": "0eb04fb8-5a4c-4a06-af51-17e1723e8980",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 1200.00012,
+            "y": 2169.2
+          },
+          "guid": "2f1d9b08-212d-4fdf-a0e9-4c8c88612ca2",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 1200.00012,
+            "y": 2552.0
+          },
+          "guid": "0b854b00-667b-495f-babb-854ede9529f6",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 960.000061,
+            "y": 3218.05
+          },
+          "guid": "86a2a8ff-4b47-413a-8a37-c9b501434826",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 1200.00012,
+            "y": 2934.8
+          },
+          "guid": "88eeafce-1567-4afd-a18b-d7f1864b2745",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 1200.00012,
+            "y": 3317.6
+          },
+          "guid": "364564bb-5f4f-4d2b-87d1-d209a776f367",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 960.000061,
+            "y": 3966.6
+          },
+          "guid": "eaba501a-ebb7-4d63-bdde-32288cabc371",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 1200.00012,
+            "y": 3701.5
+          },
+          "guid": "c79e8bc7-d426-4ba3-9c35-5db7936d93de",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 1200.00012,
+            "y": 4043.6
+          },
+          "guid": "8b4de739-022d-4945-a7be-6bdad765bb17",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 969.6001,
+            "y": 4562.25
+          },
+          "guid": "36017ab1-f2f9-4bcb-a736-caedbab8c676",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 720.000061,
+            "y": 4588.1
+          },
+          "guid": "2536ae78-46f3-4372-93c7-4ea934752463",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 240.000015,
+            "y": 24.75
+          },
+          "guid": "8cc5aee7-d2d8-47cf-8d2f-933c573ef80c",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 480.000031,
+            "y": 0.0
+          },
+          "guid": "7cc2da99-f7e8-4c66-8237-e65bb4823df6",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 480.000031,
+            "y": 122.100006
+          },
+          "guid": "2ef00834-1b9c-4003-9a5b-1c7521fa3f33",
+          "comment": null,
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 480.000031,
+            "y": 652.575
+          },
+          "guid": "62450b2f-9a0c-44df-869c-570bd5973fe4",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 1200.00012,
+            "y": 642.3999
+          },
+          "guid": "01804cf1-520e-46dd-b0b7-e579c5b594a4",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 1200.00012,
+            "y": 764.5
+          },
+          "guid": "30293dd5-0868-4dfc-b314-7fb053f9df9c",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 720.000061,
+            "y": 743.050049
+          },
+          "guid": "830d662a-bda7-42cd-9263-88030c53c0e1",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 960.000061,
+            "y": 673.2
+          },
+          "guid": "6da0a0d3-e4d1-4b2e-a664-2560f6674089",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 960.000061,
+            "y": 898.7
+          },
+          "guid": "a1693fad-e27e-40f8-a251-6c78aa9edc21",
+          "comment": null,
+          "locked": false,
+          "collapse": false
+        }
+      ]
+    },
+    "comment": null
+  },
+  "path": "Assets/MoleRes/Rel/SRes/Data/AI/01BehaviourTree/Gameplay/FunctionalNPC/1007Mobai/BTGraph_WanderAtCampLv2Indoor_1007Mobai.json",
+  "errors": null,
+  "nodeErrors": null
+}

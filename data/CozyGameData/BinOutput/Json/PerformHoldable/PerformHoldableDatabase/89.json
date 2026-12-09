@@ -1,0 +1,420 @@
+{
+  "id": 89,
+  "desc": "烹饪_奇迹菜",
+  "overrideUIMode": true,
+  "uiMode": 1392143253,
+  "showNpcConfig": false,
+  "playerConfig": {
+    "abilitySet": null,
+    "stateMachineConfig": {
+      "stateMachineName": null,
+      "states": [
+        {
+          "stateName": "Idle",
+          "isDefaultState": true,
+          "isIdleState": false,
+          "allowToolDestroy": true,
+          "enableUseTool": false,
+          "disableWalk": false,
+          "disableRun": false,
+          "disableSprint": true,
+          "overrideUIMode": false,
+          "uiMode": 0,
+          "enableSfxListening": false,
+          "sfxState": 0,
+          "actions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHATLAbilityActionConfig, Assembly-CSharp",
+              "customData": {
+                "ATLTag": {
+                  "TagId": 1517945746
+                },
+                "duration": -1.0,
+                "autoComplete": false,
+                "forceGotoIdle": false
+              }
+            }
+          ]
+        },
+        {
+          "stateName": "Confirm",
+          "isDefaultState": false,
+          "isIdleState": true,
+          "allowToolDestroy": false,
+          "enableUseTool": false,
+          "disableWalk": false,
+          "disableRun": false,
+          "disableSprint": false,
+          "overrideUIMode": false,
+          "uiMode": 0,
+          "enableSfxListening": false,
+          "sfxState": 0,
+          "actions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHATLAbilityActionConfig, Assembly-CSharp",
+              "customData": {
+                "ATLTag": {
+                  "TagId": 1517945746
+                },
+                "duration": -1.0,
+                "autoComplete": false,
+                "forceGotoIdle": false
+              }
+            },
+            {
+              "$type": "miHoYo.HYG.Entities.PHATLGeneralAbilityActionConfig, Assembly-CSharp",
+              "abilitySet": {
+                "_abilities": [
+                  {
+                    "_value": "ConfirmEatFoodAbility"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "stateName": "Eat",
+          "isDefaultState": false,
+          "isIdleState": false,
+          "allowToolDestroy": false,
+          "enableUseTool": false,
+          "disableWalk": false,
+          "disableRun": false,
+          "disableSprint": false,
+          "overrideUIMode": false,
+          "uiMode": 0,
+          "enableSfxListening": false,
+          "sfxState": 0,
+          "actions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHATLAbilityActionConfig, Assembly-CSharp",
+              "customData": {
+                "ATLTag": {
+                  "TagId": 672840793
+                },
+                "duration": -1.0,
+                "autoComplete": true,
+                "forceGotoIdle": true
+              }
+            }
+          ]
+        },
+        {
+          "stateName": "EatFinish",
+          "isDefaultState": false,
+          "isIdleState": true,
+          "allowToolDestroy": false,
+          "enableUseTool": false,
+          "disableWalk": false,
+          "disableRun": false,
+          "disableSprint": false,
+          "overrideUIMode": false,
+          "uiMode": 0,
+          "enableSfxListening": false,
+          "sfxState": 0,
+          "actions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHATLGeneralAbilityActionConfig, Assembly-CSharp",
+              "abilitySet": {
+                "_abilities": [
+                  {
+                    "_value": "SimpleEatFoodAbility"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "stateName": "Share",
+          "isDefaultState": false,
+          "isIdleState": false,
+          "allowToolDestroy": false,
+          "enableUseTool": false,
+          "disableWalk": true,
+          "disableRun": true,
+          "disableSprint": true,
+          "overrideUIMode": true,
+          "uiMode": 1100897946,
+          "enableSfxListening": false,
+          "sfxState": 0,
+          "actions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHReactionActionV2Config, Assembly-CSharp",
+              "reactionHoldableConfigId": 23
+            }
+          ]
+        },
+        {
+          "stateName": "ShareCancel",
+          "isDefaultState": false,
+          "isIdleState": false,
+          "allowToolDestroy": false,
+          "enableUseTool": false,
+          "disableWalk": true,
+          "disableRun": true,
+          "disableSprint": true,
+          "overrideUIMode": true,
+          "uiMode": 1100897946,
+          "enableSfxListening": false,
+          "sfxState": 0,
+          "actions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHATLAbilityActionConfig, Assembly-CSharp",
+              "customData": {
+                "ATLTag": {
+                  "TagId": 844218441
+                },
+                "duration": -1.0,
+                "autoComplete": false,
+                "forceGotoIdle": false
+              }
+            }
+          ]
+        }
+      ],
+      "stateAliases": [],
+      "transitions": [
+        {
+          "fromStateName": "Idle",
+          "toStateName": "Confirm",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHTriggerEventCondition, Assembly-CSharp",
+              "triggerEventTag": {
+                "tag": {
+                  "TagId": 254805606
+                }
+              }
+            }
+          ],
+          "transitionActions": []
+        },
+        {
+          "fromStateName": "Confirm",
+          "toStateName": "Eat",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHTriggerEventCondition, Assembly-CSharp",
+              "triggerEventTag": {
+                "tag": {
+                  "TagId": 1310678489
+                }
+              }
+            }
+          ],
+          "transitionActions": []
+        },
+        {
+          "fromStateName": "Confirm",
+          "toStateName": "Idle",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHTriggerEventCondition, Assembly-CSharp",
+              "triggerEventTag": {
+                "tag": {
+                  "TagId": 981693574
+                }
+              }
+            }
+          ],
+          "transitionActions": []
+        },
+        {
+          "fromStateName": "Eat",
+          "toStateName": "EatFinish",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHTriggerEventCondition, Assembly-CSharp",
+              "triggerEventTag": {
+                "tag": {
+                  "TagId": 672393849
+                }
+              }
+            }
+          ],
+          "transitionActions": []
+        },
+        {
+          "fromStateName": "Idle",
+          "toStateName": "Share",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHTriggerEventCondition, Assembly-CSharp",
+              "triggerEventTag": {
+                "tag": {
+                  "TagId": 974422283
+                }
+              }
+            }
+          ],
+          "transitionActions": []
+        },
+        {
+          "fromStateName": "Share",
+          "toStateName": "ShareCancel",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHTriggerEventCondition, Assembly-CSharp",
+              "triggerEventTag": {
+                "tag": {
+                  "TagId": 192972179
+                }
+              }
+            },
+            {
+              "$type": "miHoYo.HYG.Entities.PHReactionHoldableStageCondition, Assembly-CSharp",
+              "stage": 1
+            }
+          ],
+          "transitionActions": []
+        },
+        {
+          "fromStateName": "Share",
+          "toStateName": "Idle",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHTriggerEventCondition, Assembly-CSharp",
+              "triggerEventTag": {
+                "tag": {
+                  "TagId": 1210905103
+                }
+              }
+            }
+          ],
+          "transitionActions": []
+        },
+        {
+          "fromStateName": "Share",
+          "toStateName": "ShareCancel",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHTriggerEventCondition, Assembly-CSharp",
+              "triggerEventTag": {
+                "tag": {
+                  "TagId": 974422283
+                }
+              }
+            },
+            {
+              "$type": "miHoYo.HYG.Entities.PHReactionHoldableStageCondition, Assembly-CSharp",
+              "stage": 1
+            }
+          ],
+          "transitionActions": []
+        },
+        {
+          "fromStateName": "ShareCancel",
+          "toStateName": "Idle",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHTriggerEventCondition, Assembly-CSharp",
+              "triggerEventTag": {
+                "tag": {
+                  "TagId": 672393849
+                }
+              }
+            }
+          ],
+          "transitionActions": []
+        }
+      ]
+    }
+  },
+  "npcConfig": {
+    "abilitySet": null,
+    "stateMachineConfig": {
+      "stateMachineName": null,
+      "states": [
+        {
+          "stateName": "Idle",
+          "isDefaultState": true,
+          "isIdleState": false,
+          "allowToolDestroy": false,
+          "enableUseTool": false,
+          "disableWalk": false,
+          "disableRun": false,
+          "disableSprint": false,
+          "overrideUIMode": false,
+          "uiMode": 0,
+          "enableSfxListening": false,
+          "sfxState": 0,
+          "actions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHATLAbilityActionConfig, Assembly-CSharp",
+              "customData": {
+                "ATLTag": {
+                  "TagId": 1517945746
+                },
+                "duration": -1.0,
+                "autoComplete": false,
+                "forceGotoIdle": false
+              }
+            }
+          ]
+        },
+        {
+          "stateName": "Use",
+          "isDefaultState": false,
+          "isIdleState": false,
+          "allowToolDestroy": false,
+          "enableUseTool": false,
+          "disableWalk": false,
+          "disableRun": false,
+          "disableSprint": false,
+          "overrideUIMode": false,
+          "uiMode": 0,
+          "enableSfxListening": false,
+          "sfxState": 0,
+          "actions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHATLAbilityActionConfig, Assembly-CSharp",
+              "customData": {
+                "ATLTag": {
+                  "TagId": 672840793
+                },
+                "duration": -1.0,
+                "autoComplete": false,
+                "forceGotoIdle": false
+              }
+            }
+          ]
+        }
+      ],
+      "stateAliases": [],
+      "transitions": [
+        {
+          "fromStateName": "Idle",
+          "toStateName": "Use",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHTriggerEventCondition, Assembly-CSharp",
+              "triggerEventTag": {
+                "tag": {
+                  "TagId": 254805606
+                }
+              }
+            }
+          ],
+          "transitionActions": []
+        },
+        {
+          "fromStateName": "Use",
+          "toStateName": "Idle",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHTriggerEventCondition, Assembly-CSharp",
+              "triggerEventTag": {
+                "tag": {
+                  "TagId": 672393849
+                }
+              }
+            }
+          ],
+          "transitionActions": []
+        }
+      ]
+    }
+  }
+}

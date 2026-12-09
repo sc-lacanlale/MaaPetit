@@ -1,0 +1,462 @@
+{
+  "$type": "miHoYo.HYG.PointQueryConfig, Assembly-CSharp",
+  "desc": "查附近赶海区的动作选点版；用于“选择动作与位置”。NpcEntity、AtlTag由节点自动传入，保留原区域范围和筛选条件，按动作选点总分评分。Random默认开启：从合格点评分前50%（向上取整）随机取1点；关闭时取最高分点。最多处理300个候选，全部筛选评分后选择。Center必填；Range默认8米（上限10米），环形采样默认4圈、每圈8点，开启环内随机角度偏移；Interval为旧参数，环形查询不再使用。",
+  "ignoreGadget": {
+    "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Boolean, mscorlib]], Assembly-CSharp",
+    "_value": false
+  },
+  "canStand": {
+    "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Boolean, mscorlib]], Assembly-CSharp",
+    "_value": true
+  },
+  "notInHighCostArea": {
+    "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Boolean, mscorlib]], Assembly-CSharp",
+    "_value": false
+  },
+  "checkCanNav": {
+    "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Boolean, mscorlib]], Assembly-CSharp",
+    "_value": true
+  },
+  "canUseFlyTool": true,
+  "canUseCross": true,
+  "queryPos": {
+    "$type": "miHoYo.HYG.QueryPos, Assembly-CSharp",
+    "center": {
+      "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardVector3, Assembly-CSharp",
+      "_key": {
+        "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+        "keyName": "instance-50ef0d36-b1c0-4c1f-ac00-87a044dcf7a8"
+      },
+      "targetGuid": null
+    },
+    "forward": null,
+    "offset": {
+      "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Single, mscorlib]], Assembly-CSharp",
+      "_value": 0.0
+    }
+  },
+  "source": {
+    "$type": "miHoYo.HYG.PointQuery.RingPointQuery, Assembly-CSharp",
+    "radius": {
+      "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardFloat, Assembly-CSharp",
+      "_key": {
+        "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+        "keyName": "instance-e83a5fef-d39f-4893-a543-7532087f214b"
+      },
+      "targetGuid": null
+    },
+    "innerRadius": {
+      "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Single, mscorlib]], Assembly-CSharp",
+      "_value": 0.0
+    },
+    "radialDensity": {
+      "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.UInt32, mscorlib]], Assembly-CSharp",
+      "_value": 4
+    },
+    "circumferentialDensity": {
+      "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.UInt32, mscorlib]], Assembly-CSharp",
+      "_value": 8
+    },
+    "isRandomOffsetWithinTheRing": {
+      "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Boolean, mscorlib]], Assembly-CSharp",
+      "_value": true
+    }
+  },
+  "maxProcessCount": {
+    "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Int32, mscorlib]], Assembly-CSharp",
+    "_value": 300
+  },
+  "maxSuccessCount": {
+    "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Int32, mscorlib]], Assembly-CSharp",
+    "_value": 300
+  },
+  "ignoreAllCondition": {
+    "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Boolean, mscorlib]], Assembly-CSharp",
+    "_value": false
+  },
+  "conditions": {
+    "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+    "$values": [
+      {
+        "$type": "miHoYo.HYG.DataSharing.ConfigVarIsEntityValid, Assembly-CSharp",
+        "_entityGuid": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardUInt64, Assembly-CSharp",
+          "_key": {
+            "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+            "keyName": "instance-4c00e417-cf46-4146-be59-06c182040e62"
+          },
+          "targetGuid": null
+        }
+      },
+      {
+        "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckActionSpaceAtPoint, Assembly-CSharp",
+        "entityGuid": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardUInt64, Assembly-CSharp",
+          "_key": {
+            "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+            "keyName": "instance-4c00e417-cf46-4146-be59-06c182040e62"
+          },
+          "targetGuid": null
+        },
+        "point": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarGetQueryPoint, Assembly-CSharp"
+        },
+        "atlTag": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardGameplayTag, Assembly-CSharp",
+          "_key": {
+            "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+            "keyName": "instance-0b5aabb6-c8bd-412b-ac8e-111c8aa7fcd7"
+          },
+          "targetGuid": null
+        }
+      },
+      {
+        "$type": "miHoYo.HYG.DataSharing.ConfigVarHasAnyTerrainTag, Assembly-CSharp",
+        "_worldPos": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarGetFixedQueryPoint, Assembly-CSharp"
+        },
+        "_tags": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.BlockTerrainTag, Assembly-CSharp]], mscorlib",
+          "$values": [
+            0
+          ]
+        }
+      },
+      {
+        "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedLogicOr, Assembly-CSharp",
+        "_operands": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardBool, Assembly-CSharp",
+              "_key": {
+                "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                "keyName": "instance-22a3edd7-ac2c-45dd-846f-fa2b6c24d3ef"
+              },
+              "targetGuid": null
+            },
+            {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarLogicNot, Assembly-CSharp",
+              "_operand": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarHasTerrainTag, Assembly-CSharp",
+                "_worldPos": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarGetFixedQueryPoint, Assembly-CSharp"
+                },
+                "_tag": 4
+              }
+            }
+          ]
+        }
+      },
+      {
+        "$type": "miHoYo.HYG.DataSharing.ConfigVarNpcCanStandOnPoint, Assembly-CSharp",
+        "_queryPoint": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarGetFixedQueryPoint, Assembly-CSharp"
+        },
+        "_otherNpcDis": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedFloat, Assembly-CSharp",
+          "_value": 0.6
+        }
+      },
+      {
+        "$type": "miHoYo.HYG.DataSharing.ConfigVarGreaterThanOrEqualToFloat, Assembly-CSharp",
+        "_lhs": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarGetDistanceToClosestEdgeV2, Assembly-CSharp",
+          "_position": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarGetFixedQueryPoint, Assembly-CSharp"
+          },
+          "_threshold": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedFloat, Assembly-CSharp",
+            "_value": 0.9
+          }
+        },
+        "_rhs": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedFloat, Assembly-CSharp",
+          "_value": 0.9
+        }
+      }
+    ]
+  },
+  "multiScores": {
+    "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Single, mscorlib]], Assembly-CSharp]], mscorlib",
+    "$values": [
+      {
+        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNpcActionPointScore, Assembly-CSharp",
+        "entityGuid": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardUInt64, Assembly-CSharp",
+          "_key": {
+            "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+            "keyName": "instance-4c00e417-cf46-4146-be59-06c182040e62"
+          },
+          "targetGuid": null
+        },
+        "atlTag": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardGameplayTag, Assembly-CSharp",
+          "_key": {
+            "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+            "keyName": "instance-0b5aabb6-c8bd-412b-ac8e-111c8aa7fcd7"
+          },
+          "targetGuid": null
+        },
+        "point": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarGetQueryPoint, Assembly-CSharp"
+        }
+      }
+    ]
+  },
+  "addScores": {
+    "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Single, mscorlib]], Assembly-CSharp]], mscorlib",
+    "$values": []
+  },
+  "reverseScore": {
+    "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Boolean, mscorlib]], Assembly-CSharp",
+    "_value": false
+  },
+  "strategy": 1,
+  "selector": {
+    "$type": "miHoYo.HYG.QuerySelector, Assembly-CSharp",
+    "selectorType": 2,
+    "count": {
+      "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Int32, mscorlib]], Assembly-CSharp",
+      "_value": 1
+    },
+    "percent": {
+      "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Single, mscorlib]], Assembly-CSharp",
+      "_value": 0.5
+    },
+    "randomCvar": {
+      "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardBool, Assembly-CSharp",
+      "_key": {
+        "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+        "keyName": "instance-07ab2d4d-17fa-4566-8957-2371d843064d"
+      },
+      "targetGuid": null
+    }
+  },
+  "next": {
+    "$type": "miHoYo.JsonPicker`1[[miHoYo.HYG.QueryConfig`1[[UnityEngine.Vector3, UnityEngine.CoreModule]], Assembly-CSharp]], Assembly-CSharp",
+    "_assetGuid": null,
+    "_assetPath": null
+  },
+  "path": "Assets/MoleRes/Rel/SRes/Data/Query/PQS/00AI/Daily/Remaster/AreaBlock/PQS_DailyAreaBlock_NearbySeaCatchingAreaActionPoint.json",
+  "keysHash": -205865299,
+  "bbConfig": {
+    "$type": "miHoYo.HYG.DataSharing.BlackboardConfigPicker, Assembly-CSharp",
+    "paraKeys": {
+      "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.BlackboardSelectKeyParameterSetting, Assembly-CSharp]], mscorlib",
+      "$values": [
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKeyParameterSetting, Assembly-CSharp",
+          "key": {
+            "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+            "keyName": "instance-4c00e417-cf46-4146-be59-06c182040e62"
+          },
+          "allowNull": false,
+          "var": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+          }
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKeyParameterSetting, Assembly-CSharp",
+          "key": {
+            "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+            "keyName": "instance-0b5aabb6-c8bd-412b-ac8e-111c8aa7fcd7"
+          },
+          "allowNull": false,
+          "var": null
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKeyParameterSetting, Assembly-CSharp",
+          "key": {
+            "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+            "keyName": "instance-50ef0d36-b1c0-4c1f-ac00-87a044dcf7a8"
+          },
+          "var": null,
+          "allowNull": false
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKeyParameterSetting, Assembly-CSharp",
+          "key": {
+            "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+            "keyName": "instance-e83a5fef-d39f-4893-a543-7532087f214b"
+          },
+          "var": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Single, mscorlib]], Assembly-CSharp",
+            "_value": 8.0
+          },
+          "allowNull": true
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKeyParameterSetting, Assembly-CSharp",
+          "key": {
+            "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+            "keyName": "instance-e9a7438f-f6a1-4b44-8260-50ddafcc8cf8"
+          },
+          "var": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Single, mscorlib]], Assembly-CSharp",
+            "_value": 0.5
+          },
+          "allowNull": true
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKeyParameterSetting, Assembly-CSharp",
+          "key": {
+            "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+            "keyName": "instance-22a3edd7-ac2c-45dd-846f-fa2b6c24d3ef"
+          },
+          "var": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Boolean, mscorlib]], Assembly-CSharp",
+            "_value": false
+          },
+          "allowNull": true
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKeyParameterSetting, Assembly-CSharp",
+          "key": {
+            "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+            "keyName": "instance-07ab2d4d-17fa-4566-8957-2371d843064d"
+          },
+          "var": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Boolean, mscorlib]], Assembly-CSharp",
+            "_value": true
+          },
+          "allowNull": true
+        }
+      ]
+    },
+    "configs": null,
+    "noSharingKeys": {
+      "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.BlackboardConfigData, Assembly-CSharp]], mscorlib",
+      "$values": [
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardConfigData, Assembly-CSharp",
+          "isStatic": false,
+          "mustNoSharing": true,
+          "showName": "NpcEntity",
+          "DataType": 6,
+          "sharingStrategy": 1,
+          "category": null,
+          "comment": "执行NPC EntityGuid；调用PQS时也应以该NPC作为查询Owner",
+          "nameHistory": {
+            "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+            "$values": [
+              "instance-4c00e417-cf46-4146-be59-06c182040e62"
+            ]
+          }
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardConfigData, Assembly-CSharp",
+          "isStatic": false,
+          "mustNoSharing": true,
+          "showName": "AtlTag",
+          "DataType": 3,
+          "sharingStrategy": 1,
+          "category": null,
+          "comment": "当前抽中的动作ATL Tag；由BT动态传入",
+          "nameHistory": {
+            "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+            "$values": [
+              "instance-0b5aabb6-c8bd-412b-ac8e-111c8aa7fcd7"
+            ]
+          }
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardConfigData, Assembly-CSharp",
+          "isStatic": false,
+          "mustNoSharing": true,
+          "showName": "Center",
+          "DataType": 11,
+          "sharingStrategy": 1,
+          "category": null,
+          "nameHistory": {
+            "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+            "$values": [
+              "instance-50ef0d36-b1c0-4c1f-ac00-87a044dcf7a8"
+            ]
+          },
+          "comment": "搜索中心，必填；通常配置当前NPC位置或目标区域中心"
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardConfigData, Assembly-CSharp",
+          "isStatic": false,
+          "mustNoSharing": true,
+          "showName": "Range",
+          "DataType": 4,
+          "sharingStrategy": 1,
+          "category": null,
+          "nameHistory": {
+            "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+            "$values": [
+              "instance-e83a5fef-d39f-4893-a543-7532087f214b"
+            ]
+          },
+          "defaultValue": {
+            "$type": "miHoYo.HYG.DataSharing.UnionDefaultFloat, Assembly-CSharp",
+            "_value": 8.0
+          },
+          "comment": "环形查询最外圈半径"
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardConfigData, Assembly-CSharp",
+          "isStatic": false,
+          "mustNoSharing": true,
+          "showName": "Interval",
+          "DataType": 4,
+          "sharingStrategy": 1,
+          "category": null,
+          "nameHistory": {
+            "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+            "$values": [
+              "instance-e9a7438f-f6a1-4b44-8260-50ddafcc8cf8"
+            ]
+          },
+          "defaultValue": {
+            "$type": "miHoYo.HYG.DataSharing.UnionDefaultFloat, Assembly-CSharp",
+            "_value": 0.5
+          },
+          "comment": "旧查询点间隔参数；保留兼容已有传参，环形查询不再使用"
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardConfigData, Assembly-CSharp",
+          "isStatic": false,
+          "mustNoSharing": true,
+          "showName": "IncludeCliff",
+          "DataType": 1,
+          "sharingStrategy": 1,
+          "category": null,
+          "nameHistory": {
+            "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+            "$values": [
+              "instance-22a3edd7-ac2c-45dd-846f-fa2b6c24d3ef"
+            ]
+          },
+          "defaultValue": {
+            "$type": "miHoYo.HYG.DataSharing.UnionDefaultBool, Assembly-CSharp",
+            "_value": false
+          },
+          "comment": "是否包含悬崖点"
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardConfigData, Assembly-CSharp",
+          "isStatic": false,
+          "mustNoSharing": true,
+          "showName": "Random",
+          "DataType": 1,
+          "sharingStrategy": 1,
+          "category": null,
+          "nameHistory": {
+            "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+            "$values": [
+              "instance-07ab2d4d-17fa-4566-8957-2371d843064d"
+            ]
+          },
+          "defaultValue": {
+            "$type": "miHoYo.HYG.DataSharing.UnionDefaultBool, Assembly-CSharp",
+            "_value": true
+          },
+          "comment": "开启：合格点评分前50%内随机取1点；关闭：取最高分点。默认开启"
+        }
+      ]
+    }
+  }
+}

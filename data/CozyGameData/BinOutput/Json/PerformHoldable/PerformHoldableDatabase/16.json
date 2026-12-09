@@ -1,0 +1,102 @@
+{
+  "id": 16,
+  "desc": "服装_手杖 ",
+  "overrideUIMode": false,
+  "uiMode": 0,
+  "showNpcConfig": true,
+  "playerConfig": {
+    "abilitySet": null,
+    "stateMachineConfig": {
+      "stateMachineName": null,
+      "states": [
+        {
+          "stateName": "idle",
+          "isDefaultState": true,
+          "isIdleState": false,
+          "allowToolDestroy": false,
+          "enableUseTool": false,
+          "disableWalk": false,
+          "disableRun": false,
+          "disableSprint": false,
+          "overrideUIMode": false,
+          "uiMode": 0,
+          "actions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHATLAbilityActionConfig, Assembly-CSharp",
+              "customData": {
+                "ATLTag": {
+                  "TagId": 2040837166
+                },
+                "duration": -1.0,
+                "autoComplete": false,
+                "ignoreForceGotoIdle": false,
+                "forceGotoIdle": false,
+                "transitionToSelf": true
+              }
+            }
+          ]
+        },
+        {
+          "stateName": "Use",
+          "isDefaultState": false,
+          "isIdleState": false,
+          "allowToolDestroy": false,
+          "enableUseTool": false,
+          "disableWalk": false,
+          "disableRun": false,
+          "disableSprint": false,
+          "overrideUIMode": false,
+          "uiMode": 0,
+          "actions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHATLAbilityActionConfig, Assembly-CSharp",
+              "customData": {
+                "ATLTag": {
+                  "TagId": 1556549075
+                },
+                "duration": -1.0,
+                "autoComplete": false,
+                "ignoreForceGotoIdle": false,
+                "forceGotoIdle": true,
+                "transitionToSelf": true
+              }
+            }
+          ]
+        }
+      ],
+      "transitions": [
+        {
+          "fromStateName": "idle",
+          "toStateName": "Use",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHTriggerEventCondition, Assembly-CSharp",
+              "triggerEventTag": {
+                "tag": {
+                  "TagId": 254805606
+                }
+              }
+            }
+          ],
+          "transitionActions": []
+        },
+        {
+          "fromStateName": "Use",
+          "toStateName": "idle",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHTriggerEventCondition, Assembly-CSharp",
+              "triggerEventTag": {
+                "tag": {
+                  "TagId": 672393849
+                }
+              }
+            }
+          ],
+          "transitionActions": []
+        }
+      ]
+    }
+  },
+  "npcConfig": null
+}

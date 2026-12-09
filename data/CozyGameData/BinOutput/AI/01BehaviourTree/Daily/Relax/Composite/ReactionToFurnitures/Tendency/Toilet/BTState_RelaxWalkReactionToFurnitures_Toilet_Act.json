@@ -1,0 +1,144 @@
+{
+  "$type": "miHoYo.HYG.AI.BT.BehaviourTreeGraph, Assembly-CSharp",
+  "redirectData": null,
+  "blackboardConfigs": {
+    "$type": "miHoYo.HYG.DataSharing.BlackboardConfigPicker, Assembly-CSharp",
+    "paraKeys": null,
+    "configs": {
+      "$type": "System.Collections.Generic.List`1[[miHoYo.JsonPicker`1[[miHoYo.HYG.DataSharing.SingleBlackboardConfig, Assembly-CSharp]], Assembly-CSharp]], mscorlib",
+      "$values": [
+        {
+          "$type": "miHoYo.JsonPicker`1[[miHoYo.HYG.DataSharing.SingleBlackboardConfig, Assembly-CSharp]], Assembly-CSharp",
+          "_assetGuid": "93139255a94385146b165be2e9fac154",
+          "_assetPath": "Data/AI/02Blackboard/Daily/Relax/BB_RelaxWalk_v2.json"
+        }
+      ]
+    },
+    "noSharingKeys": null
+  },
+  "NewNodesPlaceholder": {
+    "$type": "miHoYo.HYG.AI.BT.CfgBTBehaviourTreeNode[], Assembly-CSharp",
+    "$values": [
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSequencerNode, Assembly-CSharp",
+        "_Children": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            1,
+            2
+          ]
+        },
+        "index": 0,
+        "parentIndex": -1,
+        "Guid": "d8e9b87c-3c9f-4765-854c-4f76d6ba868d"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTCommonConditionNode, Assembly-CSharp",
+        "ConditionGraph": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarLogicAnd, Assembly-CSharp",
+          "_operands": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBoolArray, Assembly-CSharp",
+            "_values": {
+              "$type": "miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]][], Assembly-CSharp",
+              "$values": [
+                {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarIsEntityValid, Assembly-CSharp",
+                  "_entityGuid": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardUInt64, Assembly-CSharp",
+                    "_key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "ReactionTarget-93139255a94385146b165be2e9fac154-0"
+                    },
+                    "targetGuid": null
+                  }
+                },
+                {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarEqualToString, Assembly-CSharp",
+                  "_lhs": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedString, Assembly-CSharp",
+                    "_value": "male"
+                  },
+                  "_rhs": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarGetCfgValue`3[[System.String, mscorlib],[miHoYo.HYG.ExcelData.BNpcCfg, Assembly-Common],[System.UInt32, mscorlib]], Assembly-CSharp",
+                    "mainKey": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetConfigId, Assembly-CSharp",
+                      "_guid": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+                      }
+                    },
+                    "key": "gender"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "index": 1,
+        "parentIndex": 0,
+        "Guid": "5030b47f-b278-41c9-a4cb-1d96e43d67d8"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTWaitNode, Assembly-CSharp",
+        "WaitTime": 45.0,
+        "IsRandom": false,
+        "MinWaitTime": 45.0,
+        "MaxWaitTime": 45.0,
+        "index": 2,
+        "parentIndex": 0,
+        "Guid": "0d91e627-6dc6-4d33-9613-c996fb925c9a"
+      }
+    ]
+  },
+  "containers": null,
+  "rootIndex": 0,
+  "nodesHash": -593346663,
+  "editorData": {
+    "$type": "miHoYo.HYG.JsonGraph.GraphEditorData, Assembly-CSharp",
+    "danglingIndexes": {
+      "$type": "System.Int32[], mscorlib",
+      "$values": []
+    },
+    "nodeInfos": {
+      "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp]], mscorlib",
+      "$values": [
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -2304.0,
+            "y": 0.0
+          },
+          "guid": "d8e9b87c-3c9f-4765-854c-4f76d6ba868d",
+          "comment": "Toilet Act",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -1920.0,
+            "y": -1200.0
+          },
+          "guid": "5030b47f-b278-41c9-a4cb-1d96e43d67d8",
+          "comment": "检查动作资格",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -1920.0,
+            "y": 0.0
+          },
+          "guid": "0d91e627-6dc6-4d33-9613-c996fb925c9a",
+          "comment": "交互后停留 45–45秒",
+          "locked": false,
+          "collapse": false
+        }
+      ]
+    },
+    "comment": null
+  },
+  "path": "Assets/MoleRes/Rel/SRes/Data/AI/01BehaviourTree/Daily/Relax/Composite/ReactionToFurnitures/Tendency/Toilet/BTState_RelaxWalkReactionToFurnitures_Toilet_Act.json",
+  "errors": null,
+  "nodeErrors": null
+}

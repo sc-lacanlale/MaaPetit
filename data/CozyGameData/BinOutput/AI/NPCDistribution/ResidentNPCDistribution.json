@@ -1,0 +1,734 @@
+{
+  "$type": "miHoYo.HYG.AI.NPCDistributionConfig, Assembly-CSharp",
+  "blackboardConfigs": {
+    "$type": "miHoYo.HYG.DataSharing.BlackboardConfigPicker, Assembly-CSharp",
+    "paraKeys": null,
+    "configs": null,
+    "noSharingKeys": null
+  },
+  "distributions": {
+    "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.AI.NPCDistribution, Assembly-CSharp]], mscorlib",
+    "$values": [
+      {
+        "$type": "miHoYo.HYG.AI.NPCDistribution, Assembly-CSharp",
+        "description": "深夜（该睡觉了）",
+        "enabled": true,
+        "predicate": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedLogicOr, Assembly-CSharp",
+          "_operands": {
+            "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+            "$values": [
+              {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarIsOnTimePeriodNow, Assembly-CSharp",
+                "_isEquals": null,
+                "_flags": 64
+              },
+              {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarIsOnTimePeriodNow, Assembly-CSharp",
+                "_isEquals": null,
+                "_flags": 128
+              },
+              {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarIsOnTimePeriodNow, Assembly-CSharp",
+                "_isEquals": null,
+                "_flags": 256
+              }
+            ]
+          }
+        },
+        "distributionRules": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.AI.NPCDistributionRule, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.AI.NPCDistributionRule, Assembly-CSharp",
+              "sceneRule": {
+                "$type": "miHoYo.HYG.AI.SelectSceneByType, Assembly-CSharp",
+                "sceneType": 1,
+                "ignoreSceneInstanceId": false
+              },
+              "isNumer": false,
+              "value": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+                "_value": 100
+              },
+              "condition": null,
+              "considerations": {
+                "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Consideration, Assembly-CSharp]], mscorlib",
+                "$values": [
+                  {
+                    "$type": "miHoYo.HYG.ConsiderationConstant, Assembly-CSharp",
+                    "description": null,
+                    "conditions": null,
+                    "configVarInput": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedFloat, Assembly-CSharp",
+                      "_value": 1.0
+                    },
+                    "configVarRank": null
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "$type": "miHoYo.HYG.AI.NPCDistribution, Assembly-CSharp",
+        "description": "雨天傍晚",
+        "enabled": true,
+        "predicate": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedLogicAnd, Assembly-CSharp",
+          "_operands": {
+            "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+            "$values": [
+              {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedLogicOr, Assembly-CSharp",
+                "_operands": {
+                  "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+                  "$values": [
+                    {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarIsOnTimePeriodNow, Assembly-CSharp",
+                      "_isEquals": null,
+                      "_flags": 32
+                    }
+                  ]
+                }
+              },
+              {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckCurrentWeather, Assembly-CSharp",
+                "_belong": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Boolean, mscorlib]], Assembly-CSharp",
+                  "_value": true
+                },
+                "_weathers": {
+                  "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.EWeather, Assembly-CSharp]], mscorlib",
+                  "$values": [
+                    30,
+                    31,
+                    32
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "distributionRules": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.AI.NPCDistributionRule, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.AI.NPCDistributionRule, Assembly-CSharp",
+              "sceneRule": {
+                "$type": "miHoYo.HYG.AI.SelectSceneByType, Assembly-CSharp",
+                "sceneType": 1,
+                "ignoreSceneInstanceId": false
+              },
+              "isNumer": false,
+              "value": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+                "_value": 80
+              },
+              "condition": null,
+              "considerations": {
+                "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Consideration, Assembly-CSharp]], mscorlib",
+                "$values": [
+                  {
+                    "$type": "miHoYo.HYG.ConsiderationConstant, Assembly-CSharp",
+                    "description": null,
+                    "conditions": null,
+                    "configVarInput": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Single, mscorlib]], Assembly-CSharp",
+                      "_value": 1.0
+                    },
+                    "configVarRank": null
+                  },
+                  {
+                    "$type": "miHoYo.HYG.ConsiderationConstant, Assembly-CSharp",
+                    "description": null,
+                    "conditions": {
+                      "$type": "miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]][], Assembly-CSharp",
+                      "$values": [
+                        {
+                          "$type": "miHoYo.HYG.DataSharing.ConfigVarEqualToUInt32, Assembly-CSharp",
+                          "_lhs": {
+                            "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                          },
+                          "_rhs": {
+                            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.UInt32, mscorlib]], Assembly-CSharp",
+                            "_value": 1015
+                          }
+                        }
+                      ]
+                    },
+                    "configVarInput": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarRandomFloat, Assembly-CSharp",
+                      "_minInclusive": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Single, mscorlib]], Assembly-CSharp",
+                        "_value": 0.9
+                      },
+                      "_maxInclusive": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Single, mscorlib]], Assembly-CSharp",
+                        "_value": 1.2
+                      }
+                    },
+                    "configVarRank": null
+                  }
+                ]
+              }
+            },
+            {
+              "$type": "miHoYo.HYG.AI.NPCDistributionRule, Assembly-CSharp",
+              "sceneRule": {
+                "$type": "miHoYo.HYG.AI.SelectSceneByType, Assembly-CSharp",
+                "sceneType": 0,
+                "ignoreSceneInstanceId": false
+              },
+              "isNumer": false,
+              "value": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+                "_value": 100
+              },
+              "condition": null,
+              "considerations": {
+                "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Consideration, Assembly-CSharp]], mscorlib",
+                "$values": [
+                  {
+                    "$type": "miHoYo.HYG.ConsiderationConstant, Assembly-CSharp",
+                    "description": null,
+                    "conditions": null,
+                    "configVarInput": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Single, mscorlib]], Assembly-CSharp",
+                      "_value": 1.0
+                    },
+                    "configVarRank": null
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "$type": "miHoYo.HYG.AI.NPCDistribution, Assembly-CSharp",
+        "description": "无雨天傍晚",
+        "enabled": true,
+        "predicate": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedLogicAnd, Assembly-CSharp",
+          "_operands": {
+            "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+            "$values": [
+              {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedLogicOr, Assembly-CSharp",
+                "_operands": {
+                  "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+                  "$values": [
+                    {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarIsOnTimePeriodNow, Assembly-CSharp",
+                      "_isEquals": null,
+                      "_flags": 32
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "distributionRules": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.AI.NPCDistributionRule, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.AI.NPCDistributionRule, Assembly-CSharp",
+              "sceneRule": {
+                "$type": "miHoYo.HYG.AI.SelectSceneByType, Assembly-CSharp",
+                "sceneType": 1,
+                "ignoreSceneInstanceId": false
+              },
+              "isNumer": false,
+              "value": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+                "_value": 30
+              },
+              "condition": null,
+              "considerations": {
+                "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Consideration, Assembly-CSharp]], mscorlib",
+                "$values": [
+                  {
+                    "$type": "miHoYo.HYG.ConsiderationConstant, Assembly-CSharp",
+                    "description": null,
+                    "conditions": null,
+                    "configVarInput": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedFloat, Assembly-CSharp",
+                      "_value": 1.0
+                    },
+                    "configVarRank": null
+                  }
+                ]
+              }
+            },
+            {
+              "$type": "miHoYo.HYG.AI.NPCDistributionRule, Assembly-CSharp",
+              "sceneRule": {
+                "$type": "miHoYo.HYG.AI.SelectSceneByType, Assembly-CSharp",
+                "sceneType": 0,
+                "ignoreSceneInstanceId": false
+              },
+              "isNumer": false,
+              "value": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+                "_value": 100
+              },
+              "condition": null,
+              "considerations": {
+                "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Consideration, Assembly-CSharp]], mscorlib",
+                "$values": [
+                  {
+                    "$type": "miHoYo.HYG.ConsiderationConstant, Assembly-CSharp",
+                    "description": null,
+                    "conditions": null,
+                    "configVarInput": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Single, mscorlib]], Assembly-CSharp",
+                      "_value": 1.0
+                    },
+                    "configVarRank": null
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "$type": "miHoYo.HYG.AI.NPCDistribution, Assembly-CSharp",
+        "description": "下雨天（只可能是白天了）",
+        "enabled": true,
+        "predicate": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedLogicOr, Assembly-CSharp",
+          "_operands": {
+            "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+            "$values": [
+              {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckCurrentWeather, Assembly-CSharp",
+                "_belong": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Boolean, mscorlib]], Assembly-CSharp",
+                  "_value": true
+                },
+                "_weathers": {
+                  "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.EWeather, Assembly-CSharp]], mscorlib",
+                  "$values": [
+                    30,
+                    31,
+                    32
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "distributionRules": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.AI.NPCDistributionRule, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.AI.NPCDistributionRule, Assembly-CSharp",
+              "sceneRule": {
+                "$type": "miHoYo.HYG.AI.SelectSceneByType, Assembly-CSharp",
+                "sceneType": 1,
+                "ignoreSceneInstanceId": false
+              },
+              "isNumer": false,
+              "value": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+                "_value": 15
+              },
+              "condition": null,
+              "considerations": {
+                "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Consideration, Assembly-CSharp]], mscorlib",
+                "$values": [
+                  {
+                    "$type": "miHoYo.HYG.ConsiderationConstant, Assembly-CSharp",
+                    "description": null,
+                    "conditions": null,
+                    "configVarInput": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedFloat, Assembly-CSharp",
+                      "_value": 1.0
+                    },
+                    "configVarRank": null
+                  }
+                ]
+              }
+            },
+            {
+              "$type": "miHoYo.HYG.AI.NPCDistributionRule, Assembly-CSharp",
+              "sceneRule": {
+                "$type": "miHoYo.HYG.AI.SelectSceneByConfigVar, Assembly-CSharp",
+                "configVar": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarTernaryOperatorUInt32, Assembly-CSharp",
+                  "_a": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarIsGelianShopCompleted, Assembly-CSharp"
+                  },
+                  "_b": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.UInt32, mscorlib]], Assembly-CSharp",
+                    "_value": 9
+                  },
+                  "_c": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.UInt32, mscorlib]], Assembly-CSharp",
+                    "_value": 2
+                  }
+                },
+                "ignoreSceneInstanceId": false
+              },
+              "isNumer": false,
+              "value": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+                "_value": 17
+              },
+              "condition": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarIsGelianShopCompleted, Assembly-CSharp"
+              },
+              "considerations": {
+                "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Consideration, Assembly-CSharp]], mscorlib",
+                "$values": [
+                  {
+                    "$type": "miHoYo.HYG.ConsiderationConstant, Assembly-CSharp",
+                    "description": null,
+                    "conditions": null,
+                    "configVarInput": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedFloat, Assembly-CSharp",
+                      "_value": 1.0
+                    },
+                    "configVarRank": null
+                  }
+                ]
+              }
+            },
+            {
+              "$type": "miHoYo.HYG.AI.NPCDistributionRule, Assembly-CSharp",
+              "sceneRule": {
+                "$type": "miHoYo.HYG.AI.SelectSceneByConfigVar, Assembly-CSharp",
+                "configVar": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarTernaryOperatorUInt32, Assembly-CSharp",
+                  "_a": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarIsOmniGalleryCompleted, Assembly-CSharp"
+                  },
+                  "_b": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.UInt32, mscorlib]], Assembly-CSharp",
+                    "_value": 10008
+                  },
+                  "_c": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.UInt32, mscorlib]], Assembly-CSharp",
+                    "_value": 2
+                  }
+                },
+                "ignoreSceneInstanceId": false
+              },
+              "isNumer": false,
+              "value": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+                "_value": 20
+              },
+              "condition": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarIsOmniGalleryCompleted, Assembly-CSharp"
+              },
+              "considerations": {
+                "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Consideration, Assembly-CSharp]], mscorlib",
+                "$values": [
+                  {
+                    "$type": "miHoYo.HYG.ConsiderationConstant, Assembly-CSharp",
+                    "description": null,
+                    "conditions": null,
+                    "configVarInput": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedFloat, Assembly-CSharp",
+                      "_value": 1.0
+                    },
+                    "configVarRank": null
+                  }
+                ]
+              }
+            },
+            {
+              "$type": "miHoYo.HYG.AI.NPCDistributionRule, Assembly-CSharp",
+              "sceneRule": {
+                "$type": "miHoYo.HYG.AI.SelectSceneByType, Assembly-CSharp",
+                "sceneType": 0,
+                "ignoreSceneInstanceId": false
+              },
+              "isNumer": false,
+              "value": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+                "_value": 100
+              },
+              "condition": null,
+              "considerations": {
+                "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Consideration, Assembly-CSharp]], mscorlib",
+                "$values": [
+                  {
+                    "$type": "miHoYo.HYG.ConsiderationConstant, Assembly-CSharp",
+                    "description": null,
+                    "conditions": null,
+                    "configVarInput": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Single, mscorlib]], Assembly-CSharp",
+                      "_value": 1.0
+                    },
+                    "configVarRank": null
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "$type": "miHoYo.HYG.AI.NPCDistribution, Assembly-CSharp",
+        "description": "下雪天（出来玩！）| 极光等特殊天气",
+        "enabled": true,
+        "predicate": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedLogicOr, Assembly-CSharp",
+          "_operands": {
+            "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+            "$values": [
+              {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckCurrentWeather, Assembly-CSharp",
+                "_belong": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Boolean, mscorlib]], Assembly-CSharp",
+                  "_value": true
+                },
+                "_weathers": {
+                  "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.EWeather, Assembly-CSharp]], mscorlib",
+                  "$values": [
+                    40,
+                    41,
+                    102,
+                    104,
+                    105,
+                    100,
+                    101
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "distributionRules": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.AI.NPCDistributionRule, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.AI.NPCDistributionRule, Assembly-CSharp",
+              "sceneRule": {
+                "$type": "miHoYo.HYG.AI.SelectSceneByType, Assembly-CSharp",
+                "sceneType": 0,
+                "ignoreSceneInstanceId": false
+              },
+              "isNumer": false,
+              "value": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+                "_value": 80
+              },
+              "condition": null,
+              "considerations": {
+                "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Consideration, Assembly-CSharp]], mscorlib",
+                "$values": [
+                  {
+                    "$type": "miHoYo.HYG.ConsiderationConstant, Assembly-CSharp",
+                    "description": null,
+                    "conditions": null,
+                    "configVarInput": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Single, mscorlib]], Assembly-CSharp",
+                      "_value": 1.0
+                    },
+                    "configVarRank": null
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "$type": "miHoYo.HYG.AI.NPCDistribution, Assembly-CSharp",
+        "description": "保底(至少两个人在外面，其他人再按概率）",
+        "enabled": true,
+        "predicate": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBool, Assembly-CSharp",
+          "_value": true
+        },
+        "distributionRules": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.AI.NPCDistributionRule, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.AI.NPCDistributionRule, Assembly-CSharp",
+              "sceneRule": {
+                "$type": "miHoYo.HYG.AI.SelectSceneByType, Assembly-CSharp",
+                "sceneType": 0,
+                "ignoreSceneInstanceId": false
+              },
+              "isNumer": true,
+              "value": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+                "_value": 2
+              },
+              "condition": null,
+              "considerations": {
+                "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Consideration, Assembly-CSharp]], mscorlib",
+                "$values": [
+                  {
+                    "$type": "miHoYo.HYG.ConsiderationConstant, Assembly-CSharp",
+                    "description": null,
+                    "conditions": null,
+                    "configVarInput": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Single, mscorlib]], Assembly-CSharp",
+                      "_value": 1.0
+                    },
+                    "configVarRank": null
+                  }
+                ]
+              }
+            },
+            {
+              "$type": "miHoYo.HYG.AI.NPCDistributionRule, Assembly-CSharp",
+              "sceneRule": {
+                "$type": "miHoYo.HYG.AI.SelectSceneByType, Assembly-CSharp",
+                "sceneType": 1,
+                "ignoreSceneInstanceId": false
+              },
+              "isNumer": false,
+              "value": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+                "_value": 10
+              },
+              "condition": null,
+              "considerations": {
+                "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Consideration, Assembly-CSharp]], mscorlib",
+                "$values": [
+                  {
+                    "$type": "miHoYo.HYG.ConsiderationConstant, Assembly-CSharp",
+                    "description": null,
+                    "conditions": null,
+                    "configVarInput": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedFloat, Assembly-CSharp",
+                      "_value": 1.0
+                    },
+                    "configVarRank": null
+                  }
+                ]
+              }
+            },
+            {
+              "$type": "miHoYo.HYG.AI.NPCDistributionRule, Assembly-CSharp",
+              "sceneRule": {
+                "$type": "miHoYo.HYG.AI.SelectSceneByConfigVar, Assembly-CSharp",
+                "configVar": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarTernaryOperatorUInt32, Assembly-CSharp",
+                  "_a": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarIsGelianShopCompleted, Assembly-CSharp"
+                  },
+                  "_b": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.UInt32, mscorlib]], Assembly-CSharp",
+                    "_value": 9
+                  },
+                  "_c": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.UInt32, mscorlib]], Assembly-CSharp",
+                    "_value": 2
+                  }
+                },
+                "ignoreSceneInstanceId": false
+              },
+              "isNumer": false,
+              "value": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+                "_value": 11
+              },
+              "condition": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarIsGelianShopCompleted, Assembly-CSharp"
+              },
+              "considerations": {
+                "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Consideration, Assembly-CSharp]], mscorlib",
+                "$values": [
+                  {
+                    "$type": "miHoYo.HYG.ConsiderationConstant, Assembly-CSharp",
+                    "description": null,
+                    "conditions": null,
+                    "configVarInput": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedFloat, Assembly-CSharp",
+                      "_value": 1.0
+                    },
+                    "configVarRank": null
+                  }
+                ]
+              }
+            },
+            {
+              "$type": "miHoYo.HYG.AI.NPCDistributionRule, Assembly-CSharp",
+              "sceneRule": {
+                "$type": "miHoYo.HYG.AI.SelectSceneByConfigVar, Assembly-CSharp",
+                "configVar": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarTernaryOperatorUInt32, Assembly-CSharp",
+                  "_a": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarIsOmniGalleryCompleted, Assembly-CSharp"
+                  },
+                  "_b": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.UInt32, mscorlib]], Assembly-CSharp",
+                    "_value": 10008
+                  },
+                  "_c": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.UInt32, mscorlib]], Assembly-CSharp",
+                    "_value": 2
+                  }
+                },
+                "ignoreSceneInstanceId": false
+              },
+              "isNumer": false,
+              "value": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+                "_value": 12
+              },
+              "condition": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarIsOmniGalleryCompleted, Assembly-CSharp"
+              },
+              "considerations": {
+                "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Consideration, Assembly-CSharp]], mscorlib",
+                "$values": [
+                  {
+                    "$type": "miHoYo.HYG.ConsiderationConstant, Assembly-CSharp",
+                    "description": null,
+                    "conditions": null,
+                    "configVarInput": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedFloat, Assembly-CSharp",
+                      "_value": 1.0
+                    },
+                    "configVarRank": null
+                  }
+                ]
+              }
+            },
+            {
+              "$type": "miHoYo.HYG.AI.NPCDistributionRule, Assembly-CSharp",
+              "sceneRule": {
+                "$type": "miHoYo.HYG.AI.SelectSceneByType, Assembly-CSharp",
+                "sceneType": 0,
+                "ignoreSceneInstanceId": false
+              },
+              "isNumer": false,
+              "value": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+                "_value": 100
+              },
+              "condition": null,
+              "considerations": {
+                "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Consideration, Assembly-CSharp]], mscorlib",
+                "$values": [
+                  {
+                    "$type": "miHoYo.HYG.ConsiderationConstant, Assembly-CSharp",
+                    "description": null,
+                    "conditions": null,
+                    "configVarInput": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Single, mscorlib]], Assembly-CSharp",
+                      "_value": 1.0
+                    },
+                    "configVarRank": null
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

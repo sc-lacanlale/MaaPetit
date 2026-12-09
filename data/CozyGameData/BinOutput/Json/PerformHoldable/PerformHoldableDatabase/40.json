@@ -1,0 +1,102 @@
+{
+  "id": 40,
+  "desc": "比波兔",
+  "overrideUIMode": true,
+  "uiMode": -531261136,
+  "showNpcConfig": false,
+  "playerConfig": {
+    "abilitySet": null,
+    "stateMachineConfig": {
+      "stateMachineName": null,
+      "states": [
+        {
+          "stateName": "默认",
+          "isDefaultState": true,
+          "isIdleState": false,
+          "allowToolDestroy": false,
+          "enableUseTool": false,
+          "disableWalk": false,
+          "disableRun": false,
+          "disableSprint": false,
+          "overrideUIMode": false,
+          "uiMode": 0,
+          "actions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHATLAbilityActionConfig, Assembly-CSharp",
+              "customData": {
+                "ATLTag": {
+                  "TagId": 147735682
+                },
+                "duration": -1.0,
+                "autoComplete": false,
+                "ignoreForceGotoIdle": false,
+                "forceGotoIdle": false,
+                "transitionToSelf": true
+              }
+            }
+          ]
+        },
+        {
+          "stateName": "挤压",
+          "isDefaultState": false,
+          "isIdleState": false,
+          "allowToolDestroy": false,
+          "enableUseTool": false,
+          "disableWalk": false,
+          "disableRun": false,
+          "disableSprint": false,
+          "overrideUIMode": false,
+          "uiMode": 0,
+          "actions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHATLAbilityActionConfig, Assembly-CSharp",
+              "customData": {
+                "ATLTag": {
+                  "TagId": 2048301902
+                },
+                "duration": -1.0,
+                "autoComplete": false,
+                "ignoreForceGotoIdle": false,
+                "forceGotoIdle": true,
+                "transitionToSelf": true
+              }
+            }
+          ]
+        }
+      ],
+      "transitions": [
+        {
+          "fromStateName": "默认",
+          "toStateName": "挤压",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHTriggerEventCondition, Assembly-CSharp",
+              "triggerEventTag": {
+                "tag": {
+                  "TagId": 254805606
+                }
+              }
+            }
+          ],
+          "transitionActions": []
+        },
+        {
+          "fromStateName": "挤压",
+          "toStateName": "默认",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHTriggerEventCondition, Assembly-CSharp",
+              "triggerEventTag": {
+                "tag": {
+                  "TagId": 672393849
+                }
+              }
+            }
+          ],
+          "transitionActions": []
+        }
+      ]
+    }
+  },
+  "npcConfig": null
+}

@@ -1,0 +1,2178 @@
+{
+  "$type": "miHoYo.HYG.AI.UtilityAIConfig, Assembly-CSharp",
+  "description": "访客通用GoalList",
+  "blackboardConfigs": {
+    "$type": "miHoYo.HYG.DataSharing.BlackboardConfigPicker, Assembly-CSharp",
+    "paraKeys": null,
+    "configs": {
+      "$type": "System.Collections.Generic.List`1[[miHoYo.JsonPicker`1[[miHoYo.HYG.DataSharing.SingleBlackboardConfig, Assembly-CSharp]], Assembly-CSharp]], mscorlib",
+      "$values": [
+        {
+          "$type": "miHoYo.JsonPicker`1[[miHoYo.HYG.DataSharing.SingleBlackboardConfig, Assembly-CSharp]], Assembly-CSharp",
+          "_assetGuid": "b73547993126f8c4c89574926aa81215",
+          "_assetPath": "Data/AI/02Blackboard/_Modular/Random/BB_RandomSeed.json"
+        }
+      ]
+    },
+    "noSharingKeys": null
+  },
+  "goalList": {
+    "$type": "System.Collections.Generic.List`1[[GoalData, Assembly-CSharp]], mscorlib",
+    "$values": [
+      {
+        "$type": "GoalData, Assembly-CSharp",
+        "goalId": 200000024,
+        "goalName": "散步",
+        "enabled": true,
+        "goalType": 0,
+        "behaviourTreeInitializer": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": [
+              {
+                "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                "key": {
+                  "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                  "keyName": "instance-8f410a3b-5a68-4d7a-bc1c-1b61758fddda"
+                },
+                "value": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedFloat, Assembly-CSharp",
+                  "_value": 600.0
+                }
+              }
+            ]
+          },
+          "_assetGuid": "b1d23870d7424277817c650a6d2fddc7",
+          "_assetPath": "Data/AI/01BehaviourTree/Daily/Relax/Deprecated/Outdoor/BTState_UltimateSmoothRelax.json"
+        },
+        "useSequencerBT": false,
+        "sequencerBTInitializers": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp]], mscorlib",
+          "$values": []
+        },
+        "abilityPicker": {
+          "$type": "miHoYo.HYG.GameplayAbilities.GameplayAbilityPicker, Assembly-CSharp",
+          "abilityName": {
+            "$type": "miHoYo.HYG.GameplayAbilities.GameplayAbilityName, Assembly-CSharp",
+            "_value": null
+          },
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          }
+        },
+        "initScriptBt": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          },
+          "_assetGuid": null,
+          "_assetPath": null
+        },
+        "predicates": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckSceneBySceneType, Assembly-CSharp",
+              "_callerGUID": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+              },
+              "_isEqual": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBool, Assembly-CSharp",
+                "_value": true
+              },
+              "_sceneType": 0
+            }
+          ]
+        },
+        "considerations": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Consideration, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.ConsiderationConstant, Assembly-CSharp",
+              "description": "偏好值",
+              "conditions": {
+                "$type": "miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]][], Assembly-CSharp",
+                "$values": [
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarLogicNot, Assembly-CSharp",
+                    "_operand": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckGoalStateIsActive, Assembly-CSharp",
+                      "_callerGUID": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+                      },
+                      "_targetGoalId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetCalculatingGoalId, Assembly-CSharp",
+                        "_callerGuid": null
+                      }
+                    }
+                  }
+                ]
+              },
+              "configVarInput": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedFloat, Assembly-CSharp",
+                "_value": 50.0
+              },
+              "configVarRank": null
+            },
+            {
+              "$type": "miHoYo.HYG.ConsiderationLinear, Assembly-CSharp",
+              "curveM": 1.2E-08,
+              "curveB": 0.0,
+              "curveC": 0.0,
+              "description": "兴趣恢复",
+              "conditions": {
+                "$type": "miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]][], Assembly-CSharp",
+                "$values": [
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarLogicNot, Assembly-CSharp",
+                    "_operand": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckGoalStateIsActive, Assembly-CSharp",
+                      "_callerGUID": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+                      },
+                      "_targetGoalId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetCalculatingGoalId, Assembly-CSharp",
+                        "_callerGuid": null
+                      }
+                    }
+                  }
+                ]
+              },
+              "configVarInput": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarGetDurationSinceTimestamp, Assembly-CSharp",
+                "_timestamp": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarGetMemoryUlongValue, Assembly-CSharp",
+                  "memoryType": 0,
+                  "memoryKey": 15613,
+                  "callerConfigId": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                  },
+                  "GetCurrSceneNpcMemory": true
+                }
+              },
+              "configVarRank": null
+            },
+            {
+              "$type": "miHoYo.HYG.ConsiderationLogistic, Assembly-CSharp",
+              "curveM": 10.0,
+              "curveK": 10.0,
+              "curveB": 1E-07,
+              "curveC": -7.0,
+              "description": "内驱力",
+              "conditions": {
+                "$type": "miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]][], Assembly-CSharp",
+                "$values": [
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckGoalStateIsActive, Assembly-CSharp",
+                    "_callerGUID": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+                    },
+                    "_targetGoalId": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetCalculatingGoalId, Assembly-CSharp",
+                      "_callerGuid": null
+                    }
+                  }
+                ]
+              },
+              "configVarInput": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarMultiplyFloat, Assembly-CSharp",
+                "_lhs": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedFloat, Assembly-CSharp",
+                  "_value": 1.2E-05
+                },
+                "_rhs": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarMultiplyFloat, Assembly-CSharp",
+                  "_lhs": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedFloat, Assembly-CSharp",
+                    "_value": 96.0
+                  },
+                  "_rhs": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarGetDurationSinceTimestamp, Assembly-CSharp",
+                    "_timestamp": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetMemoryUlongValue, Assembly-CSharp",
+                      "memoryType": 0,
+                      "memoryKey": 202,
+                      "callerConfigId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "GetCurrSceneNpcMemory": true
+                    }
+                  }
+                }
+              },
+              "configVarRank": null
+            }
+          ]
+        },
+        "directSetPosWhenEnter": false,
+        "initPosRule": null,
+        "initSceneRule": null,
+        "startTimeStampKey": "202",
+        "endTimeStampKey": "15613"
+      },
+      {
+        "$type": "GoalData, Assembly-CSharp",
+        "goalId": 200000026,
+        "goalName": "看书",
+        "enabled": true,
+        "goalType": 0,
+        "behaviourTreeInitializer": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          },
+          "_assetGuid": "568ac4401359d2947b5396427d0f956c",
+          "_assetPath": "Data/AI/BehaviourTree/BTv3_RefreshNew/BTG/BTGraph_ReadingBook_v3.json"
+        },
+        "useSequencerBT": false,
+        "sequencerBTInitializers": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp]], mscorlib",
+          "$values": []
+        },
+        "abilityPicker": {
+          "$type": "miHoYo.HYG.GameplayAbilities.GameplayAbilityPicker, Assembly-CSharp",
+          "abilityName": {
+            "$type": "miHoYo.HYG.GameplayAbilities.GameplayAbilityName, Assembly-CSharp",
+            "_value": null
+          },
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          }
+        },
+        "initScriptBt": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          },
+          "_assetGuid": null,
+          "_assetPath": null
+        },
+        "predicates": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckSceneBySceneType, Assembly-CSharp",
+              "_callerGUID": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+              },
+              "_isEqual": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBool, Assembly-CSharp",
+                "_value": true
+              },
+              "_sceneType": 0
+            }
+          ]
+        },
+        "considerations": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Consideration, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.ConsiderationFromTemplate, Assembly-CSharp",
+              "asset": {
+                "$type": "miHoYo.JsonPicker`1[[miHoYo.HYG.ConsiderationTemplateConfig, Assembly-CSharp]], Assembly-CSharp",
+                "_assetGuid": "e9e237fb574f4e55883bf9a686d56db7",
+                "_assetPath": "Data/AI/ConsiderationTemplates/DailyConsiderationsTemplate.json"
+              },
+              "bbParams": {
+                "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+                "parameters": [
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-90767474-0147-4c5a-953a-4d417b32a4c4"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCMotiveValue, Assembly-CSharp",
+                      "_configId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "_groupType": 2,
+                      "_goalType": "看书",
+                      "_goalIndex": 2
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-b672dd89-c7d4-4b75-bbf6-cf238278d98c"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCMotiveValue, Assembly-CSharp",
+                      "_configId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "_groupType": 3,
+                      "_goalType": "看书",
+                      "_goalIndex": 2
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-408f830e-55e9-4314-a0f8-c3128e5d84cf"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCMotiveValue, Assembly-CSharp",
+                      "_configId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "_groupType": 0,
+                      "_goalType": "看书",
+                      "_goalIndex": 2
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-f4fda47a-b3fc-4412-949b-23c0f20b730a"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCMotiveValue, Assembly-CSharp",
+                      "_configId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "_groupType": 0,
+                      "_goalType": "看书",
+                      "_goalIndex": 2
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-2b1491d0-9d7e-4d09-8416-d6e55cef6cbf"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetMemoryUlongValue, Assembly-CSharp",
+                      "memoryType": 0,
+                      "memoryKey": 15419,
+                      "callerConfigId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "GetCurrSceneNpcMemory": true
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-0bca6d4a-3114-41fe-b8d6-0b8525b5fa7c"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetMemoryUlongValue, Assembly-CSharp",
+                      "memoryType": 0,
+                      "memoryKey": 15590,
+                      "callerConfigId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "GetCurrSceneNpcMemory": true
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-b7c9a7a0-52c3-43ff-8649-999931de57e0"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardFloat, Assembly-CSharp",
+                      "_key": {
+                        "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                        "keyName": "RandomSeed-b73547993126f8c4c89574926aa81215-0"
+                      },
+                      "targetGuid": null
+                    }
+                  }
+                ]
+              },
+              "description": null,
+              "conditions": null,
+              "configVarInput": null,
+              "configVarRank": null
+            }
+          ]
+        },
+        "directSetPosWhenEnter": false,
+        "initPosRule": null,
+        "initSceneRule": null,
+        "startTimeStampKey": "15419",
+        "endTimeStampKey": "15590"
+      },
+      {
+        "$type": "GoalData, Assembly-CSharp",
+        "goalId": 200000027,
+        "goalName": "吃吃喝喝",
+        "enabled": true,
+        "goalType": 0,
+        "behaviourTreeInitializer": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          },
+          "_assetGuid": "7ac2d0ec341923c4c809b0b0beb294fa",
+          "_assetPath": "Data/AI/BehaviourTree/BTv3_RefreshNew/BTG/BTGraph_EatAndDrink_v3.json"
+        },
+        "useSequencerBT": false,
+        "sequencerBTInitializers": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp]], mscorlib",
+          "$values": []
+        },
+        "abilityPicker": {
+          "$type": "miHoYo.HYG.GameplayAbilities.GameplayAbilityPicker, Assembly-CSharp",
+          "abilityName": {
+            "$type": "miHoYo.HYG.GameplayAbilities.GameplayAbilityName, Assembly-CSharp",
+            "_value": null
+          },
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          }
+        },
+        "initScriptBt": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          },
+          "_assetGuid": null,
+          "_assetPath": null
+        },
+        "predicates": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckSceneBySceneType, Assembly-CSharp",
+              "_callerGUID": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+              },
+              "_isEqual": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBool, Assembly-CSharp",
+                "_value": true
+              },
+              "_sceneType": 0
+            }
+          ]
+        },
+        "considerations": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Consideration, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.ConsiderationFromTemplate, Assembly-CSharp",
+              "asset": {
+                "$type": "miHoYo.JsonPicker`1[[miHoYo.HYG.ConsiderationTemplateConfig, Assembly-CSharp]], Assembly-CSharp",
+                "_assetGuid": "e9e237fb574f4e55883bf9a686d56db7",
+                "_assetPath": "Data/AI/ConsiderationTemplates/DailyConsiderationsTemplate.json"
+              },
+              "bbParams": {
+                "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+                "parameters": [
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-90767474-0147-4c5a-953a-4d417b32a4c4"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCMotiveValue, Assembly-CSharp",
+                      "_configId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "_groupType": 2,
+                      "_goalType": "吃吃喝喝",
+                      "_goalIndex": 3
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-b672dd89-c7d4-4b75-bbf6-cf238278d98c"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCMotiveValue, Assembly-CSharp",
+                      "_configId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "_groupType": 3,
+                      "_goalType": "吃吃喝喝",
+                      "_goalIndex": 3
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-408f830e-55e9-4314-a0f8-c3128e5d84cf"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCMotiveValue, Assembly-CSharp",
+                      "_configId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "_groupType": 0,
+                      "_goalType": "吃吃喝喝",
+                      "_goalIndex": 3
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-f4fda47a-b3fc-4412-949b-23c0f20b730a"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCMotiveValue, Assembly-CSharp",
+                      "_configId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "_groupType": 0,
+                      "_goalType": "吃吃喝喝",
+                      "_goalIndex": 3
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-2b1491d0-9d7e-4d09-8416-d6e55cef6cbf"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetMemoryUlongValue, Assembly-CSharp",
+                      "memoryType": 0,
+                      "memoryKey": 15424,
+                      "callerConfigId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "GetCurrSceneNpcMemory": true
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-0bca6d4a-3114-41fe-b8d6-0b8525b5fa7c"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetMemoryUlongValue, Assembly-CSharp",
+                      "memoryType": 0,
+                      "memoryKey": 15591,
+                      "callerConfigId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "GetCurrSceneNpcMemory": true
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-b7c9a7a0-52c3-43ff-8649-999931de57e0"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardFloat, Assembly-CSharp",
+                      "_key": {
+                        "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                        "keyName": "RandomSeed-b73547993126f8c4c89574926aa81215-0"
+                      },
+                      "targetGuid": null
+                    }
+                  }
+                ]
+              },
+              "description": null,
+              "conditions": null,
+              "configVarInput": null,
+              "configVarRank": null
+            }
+          ]
+        },
+        "directSetPosWhenEnter": false,
+        "initPosRule": null,
+        "initSceneRule": null,
+        "startTimeStampKey": "15424",
+        "endTimeStampKey": "15591"
+      },
+      {
+        "$type": "GoalData, Assembly-CSharp",
+        "goalId": 200000028,
+        "goalName": "浇花",
+        "enabled": false,
+        "goalType": 0,
+        "behaviourTreeInitializer": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          },
+          "_assetGuid": "977f8b7e4fc476d4482fab6fab4c58f8",
+          "_assetPath": "Data/AI/BehaviourTree/BTv3_RefreshNew/BTG/BTGraph_Watering_v3.json"
+        },
+        "useSequencerBT": false,
+        "sequencerBTInitializers": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp]], mscorlib",
+          "$values": []
+        },
+        "abilityPicker": {
+          "$type": "miHoYo.HYG.GameplayAbilities.GameplayAbilityPicker, Assembly-CSharp",
+          "abilityName": {
+            "$type": "miHoYo.HYG.GameplayAbilities.GameplayAbilityName, Assembly-CSharp",
+            "_value": null
+          },
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          }
+        },
+        "initScriptBt": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          },
+          "_assetGuid": null,
+          "_assetPath": null
+        },
+        "predicates": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckSceneBySceneType, Assembly-CSharp",
+              "_callerGUID": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+              },
+              "_isEqual": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBool, Assembly-CSharp",
+                "_value": true
+              },
+              "_sceneType": 0
+            },
+            {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarPlayerHasItem, Assembly-CSharp",
+              "_itemConfigId": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.UInt32, mscorlib]], Assembly-CSharp",
+                "_value": 20012
+              }
+            }
+          ]
+        },
+        "considerations": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Consideration, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.ConsiderationConstant, Assembly-CSharp",
+              "description": "偏好值",
+              "conditions": {
+                "$type": "miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]][], Assembly-CSharp",
+                "$values": [
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarLogicNot, Assembly-CSharp",
+                    "_operand": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckGoalStateIsActive, Assembly-CSharp",
+                      "_callerGUID": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+                      },
+                      "_targetGoalId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetCalculatingGoalId, Assembly-CSharp",
+                        "_callerGuid": null
+                      }
+                    }
+                  }
+                ]
+              },
+              "configVarInput": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNpcPreference, Assembly-CSharp",
+                "configId": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                },
+                "key": "behaviour011"
+              },
+              "configVarRank": null
+            },
+            {
+              "$type": "miHoYo.HYG.ConsiderationLinear, Assembly-CSharp",
+              "curveM": 1.2E-08,
+              "curveB": 0.0,
+              "curveC": 0.0,
+              "description": "兴趣恢复",
+              "conditions": {
+                "$type": "miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]][], Assembly-CSharp",
+                "$values": [
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarLogicNot, Assembly-CSharp",
+                    "_operand": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckGoalStateIsActive, Assembly-CSharp",
+                      "_callerGUID": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+                      },
+                      "_targetGoalId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetCalculatingGoalId, Assembly-CSharp",
+                        "_callerGuid": null
+                      }
+                    }
+                  }
+                ]
+              },
+              "configVarInput": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarGetDurationSinceTimestamp, Assembly-CSharp",
+                "_timestamp": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarGetMemoryUlongValue, Assembly-CSharp",
+                  "memoryType": 0,
+                  "memoryKey": 15425,
+                  "callerConfigId": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                  },
+                  "GetCurrSceneNpcMemory": true
+                }
+              },
+              "configVarRank": null
+            },
+            {
+              "$type": "miHoYo.HYG.ConsiderationLogistic, Assembly-CSharp",
+              "curveM": 10.0,
+              "curveK": 10.0,
+              "curveB": 1E-07,
+              "curveC": -7.0,
+              "description": "内驱力",
+              "conditions": {
+                "$type": "miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]][], Assembly-CSharp",
+                "$values": [
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckGoalStateIsActive, Assembly-CSharp",
+                    "_callerGUID": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+                    },
+                    "_targetGoalId": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetCalculatingGoalId, Assembly-CSharp",
+                      "_callerGuid": null
+                    }
+                  }
+                ]
+              },
+              "configVarInput": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarMultiplyFloat, Assembly-CSharp",
+                "_lhs": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedFloat, Assembly-CSharp",
+                  "_value": 1.2E-05
+                },
+                "_rhs": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarMultiplyFloat, Assembly-CSharp",
+                  "_lhs": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNpcInnerDrive, Assembly-CSharp",
+                    "configId": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                    },
+                    "key": "behaviour011"
+                  },
+                  "_rhs": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarGetDurationSinceTimestamp, Assembly-CSharp",
+                    "_timestamp": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetMemoryUlongValue, Assembly-CSharp",
+                      "memoryType": 0,
+                      "memoryKey": 15425,
+                      "callerConfigId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "GetCurrSceneNpcMemory": true
+                    }
+                  }
+                }
+              },
+              "configVarRank": null
+            }
+          ]
+        },
+        "directSetPosWhenEnter": false,
+        "initPosRule": null,
+        "initSceneRule": null,
+        "startTimeStampKey": "15425",
+        "endTimeStampKey": "15425"
+      },
+      {
+        "$type": "GoalData, Assembly-CSharp",
+        "goalId": 200000031,
+        "goalName": "观察（自然系） ",
+        "enabled": true,
+        "goalType": 0,
+        "behaviourTreeInitializer": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          },
+          "_assetGuid": "818e19b0080d7054ab9573b9a6fded2d",
+          "_assetPath": "Data/AI/BehaviourTree/BTv3_RefreshNew/BTG/BTGraph_ObserveEnvironment_v3.json"
+        },
+        "useSequencerBT": false,
+        "sequencerBTInitializers": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp]], mscorlib",
+          "$values": []
+        },
+        "abilityPicker": {
+          "$type": "miHoYo.HYG.GameplayAbilities.GameplayAbilityPicker, Assembly-CSharp",
+          "abilityName": {
+            "$type": "miHoYo.HYG.GameplayAbilities.GameplayAbilityName, Assembly-CSharp",
+            "_value": null
+          },
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          }
+        },
+        "initScriptBt": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          },
+          "_assetGuid": null,
+          "_assetPath": null
+        },
+        "predicates": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckSceneBySceneType, Assembly-CSharp",
+              "_callerGUID": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+              },
+              "_isEqual": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBool, Assembly-CSharp",
+                "_value": true
+              },
+              "_sceneType": 0
+            }
+          ]
+        },
+        "considerations": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Consideration, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.ConsiderationFromTemplate, Assembly-CSharp",
+              "asset": {
+                "$type": "miHoYo.JsonPicker`1[[miHoYo.HYG.ConsiderationTemplateConfig, Assembly-CSharp]], Assembly-CSharp",
+                "_assetGuid": "e9e237fb574f4e55883bf9a686d56db7",
+                "_assetPath": "Data/AI/ConsiderationTemplates/DailyConsiderationsTemplate.json"
+              },
+              "bbParams": {
+                "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+                "parameters": [
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-90767474-0147-4c5a-953a-4d417b32a4c4"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCMotiveValue, Assembly-CSharp",
+                      "_configId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "_groupType": 2,
+                      "_goalType": "观察（自然系）",
+                      "_goalIndex": 7
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-b672dd89-c7d4-4b75-bbf6-cf238278d98c"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCMotiveValue, Assembly-CSharp",
+                      "_configId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "_groupType": 3,
+                      "_goalType": "观察（自然系）",
+                      "_goalIndex": 7
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-408f830e-55e9-4314-a0f8-c3128e5d84cf"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCMotiveValue, Assembly-CSharp",
+                      "_configId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "_groupType": 0,
+                      "_goalType": "观察（自然系）",
+                      "_goalIndex": 7
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-f4fda47a-b3fc-4412-949b-23c0f20b730a"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCMotiveValue, Assembly-CSharp",
+                      "_configId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "_groupType": 0,
+                      "_goalType": "观察（自然系）",
+                      "_goalIndex": 7
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-2b1491d0-9d7e-4d09-8416-d6e55cef6cbf"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetMemoryUlongValue, Assembly-CSharp",
+                      "memoryType": 0,
+                      "memoryKey": 15428,
+                      "callerConfigId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "GetCurrSceneNpcMemory": true
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-0bca6d4a-3114-41fe-b8d6-0b8525b5fa7c"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetMemoryUlongValue, Assembly-CSharp",
+                      "memoryType": 0,
+                      "memoryKey": 15595,
+                      "callerConfigId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "GetCurrSceneNpcMemory": true
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-b7c9a7a0-52c3-43ff-8649-999931de57e0"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardFloat, Assembly-CSharp",
+                      "_key": {
+                        "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                        "keyName": "RandomSeed-b73547993126f8c4c89574926aa81215-0"
+                      },
+                      "targetGuid": null
+                    }
+                  }
+                ]
+              },
+              "description": null,
+              "conditions": null,
+              "configVarInput": null,
+              "configVarRank": null
+            }
+          ]
+        },
+        "directSetPosWhenEnter": false,
+        "initPosRule": null,
+        "initSceneRule": null,
+        "startTimeStampKey": "15428",
+        "endTimeStampKey": "15595"
+      },
+      {
+        "$type": "GoalData, Assembly-CSharp",
+        "goalId": 200000032,
+        "goalName": "观察（家具系） ",
+        "enabled": true,
+        "goalType": 0,
+        "behaviourTreeInitializer": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          },
+          "_assetGuid": "791d20e06ce5dab40a6c3a7cfd7a251b",
+          "_assetPath": "Data/AI/BehaviourTree/BTv3_RefreshNew/BTG/BTGraph_ObserveFurniture_v3.json"
+        },
+        "useSequencerBT": false,
+        "sequencerBTInitializers": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp]], mscorlib",
+          "$values": []
+        },
+        "abilityPicker": {
+          "$type": "miHoYo.HYG.GameplayAbilities.GameplayAbilityPicker, Assembly-CSharp",
+          "abilityName": {
+            "$type": "miHoYo.HYG.GameplayAbilities.GameplayAbilityName, Assembly-CSharp",
+            "_value": null
+          },
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          }
+        },
+        "initScriptBt": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          },
+          "_assetGuid": null,
+          "_assetPath": null
+        },
+        "predicates": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckSceneBySceneType, Assembly-CSharp",
+              "_callerGUID": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+              },
+              "_isEqual": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBool, Assembly-CSharp",
+                "_value": true
+              },
+              "_sceneType": 0
+            }
+          ]
+        },
+        "considerations": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Consideration, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.ConsiderationFromTemplate, Assembly-CSharp",
+              "asset": {
+                "$type": "miHoYo.JsonPicker`1[[miHoYo.HYG.ConsiderationTemplateConfig, Assembly-CSharp]], Assembly-CSharp",
+                "_assetGuid": "e9e237fb574f4e55883bf9a686d56db7",
+                "_assetPath": "Data/AI/ConsiderationTemplates/DailyConsiderationsTemplate.json"
+              },
+              "bbParams": {
+                "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+                "parameters": [
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-90767474-0147-4c5a-953a-4d417b32a4c4"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCMotiveValue, Assembly-CSharp",
+                      "_configId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "_groupType": 2,
+                      "_goalType": "观察（家具系）",
+                      "_goalIndex": 8
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-b672dd89-c7d4-4b75-bbf6-cf238278d98c"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCMotiveValue, Assembly-CSharp",
+                      "_configId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "_groupType": 3,
+                      "_goalType": "观察（家具系）",
+                      "_goalIndex": 8
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-408f830e-55e9-4314-a0f8-c3128e5d84cf"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCMotiveValue, Assembly-CSharp",
+                      "_configId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "_groupType": 0,
+                      "_goalType": "观察（家具系）",
+                      "_goalIndex": 8
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-f4fda47a-b3fc-4412-949b-23c0f20b730a"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCMotiveValue, Assembly-CSharp",
+                      "_configId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "_groupType": 0,
+                      "_goalType": "观察（家具系）",
+                      "_goalIndex": 8
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-2b1491d0-9d7e-4d09-8416-d6e55cef6cbf"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetMemoryUlongValue, Assembly-CSharp",
+                      "memoryType": 0,
+                      "memoryKey": 15429,
+                      "callerConfigId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "GetCurrSceneNpcMemory": true
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-0bca6d4a-3114-41fe-b8d6-0b8525b5fa7c"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetMemoryUlongValue, Assembly-CSharp",
+                      "memoryType": 0,
+                      "memoryKey": 15596,
+                      "callerConfigId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "GetCurrSceneNpcMemory": true
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-b7c9a7a0-52c3-43ff-8649-999931de57e0"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardFloat, Assembly-CSharp",
+                      "_key": {
+                        "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                        "keyName": "RandomSeed-b73547993126f8c4c89574926aa81215-0"
+                      },
+                      "targetGuid": null
+                    }
+                  }
+                ]
+              },
+              "description": null,
+              "conditions": null,
+              "configVarInput": null,
+              "configVarRank": null
+            }
+          ]
+        },
+        "directSetPosWhenEnter": false,
+        "initPosRule": null,
+        "initSceneRule": null,
+        "startTimeStampKey": "15429",
+        "endTimeStampKey": "15596"
+      },
+      {
+        "$type": "GoalData, Assembly-CSharp",
+        "goalId": 200000033,
+        "goalName": "拍照（自然系） （合进其他Goal了",
+        "enabled": false,
+        "goalType": 0,
+        "behaviourTreeInitializer": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": [
+              {
+                "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                "key": {
+                  "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                  "keyName": "instance-602623fe-fab9-4931-b7e8-2bfc9d0a4556"
+                },
+                "value": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+                  "_value": 110
+                }
+              }
+            ]
+          },
+          "_assetGuid": "fddd166ba1e332b4185afedea8414ff2",
+          "_assetPath": "Data/AI/BehaviourTree/Test/BTGraph_TempGoal.json"
+        },
+        "useSequencerBT": false,
+        "sequencerBTInitializers": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp]], mscorlib",
+          "$values": []
+        },
+        "abilityPicker": {
+          "$type": "miHoYo.HYG.GameplayAbilities.GameplayAbilityPicker, Assembly-CSharp",
+          "abilityName": {
+            "$type": "miHoYo.HYG.GameplayAbilities.GameplayAbilityName, Assembly-CSharp",
+            "_value": null
+          },
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          }
+        },
+        "initScriptBt": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          },
+          "_assetGuid": null,
+          "_assetPath": null
+        },
+        "predicates": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckSceneBySceneType, Assembly-CSharp",
+              "_callerGUID": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+              },
+              "_isEqual": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBool, Assembly-CSharp",
+                "_value": true
+              },
+              "_sceneType": 0
+            }
+          ]
+        },
+        "considerations": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Consideration, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.ConsiderationConstant, Assembly-CSharp",
+              "description": "偏好值",
+              "conditions": {
+                "$type": "miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]][], Assembly-CSharp",
+                "$values": [
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarLogicNot, Assembly-CSharp",
+                    "_operand": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckGoalStateIsActive, Assembly-CSharp",
+                      "_callerGUID": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+                      },
+                      "_targetGoalId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetCalculatingGoalId, Assembly-CSharp",
+                        "_callerGuid": null
+                      }
+                    }
+                  }
+                ]
+              },
+              "configVarInput": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNpcPreference, Assembly-CSharp",
+                "configId": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                },
+                "key": "behaviour018"
+              },
+              "configVarRank": null
+            },
+            {
+              "$type": "miHoYo.HYG.ConsiderationLinear, Assembly-CSharp",
+              "curveM": 1.2E-08,
+              "curveB": 0.0,
+              "curveC": 0.0,
+              "description": "兴趣恢复",
+              "conditions": {
+                "$type": "miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]][], Assembly-CSharp",
+                "$values": [
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarLogicNot, Assembly-CSharp",
+                    "_operand": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckGoalStateIsActive, Assembly-CSharp",
+                      "_callerGUID": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+                      },
+                      "_targetGoalId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetCalculatingGoalId, Assembly-CSharp",
+                        "_callerGuid": null
+                      }
+                    }
+                  }
+                ]
+              },
+              "configVarInput": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarGetDurationSinceTimestamp, Assembly-CSharp",
+                "_timestamp": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarGetMemoryUlongValue, Assembly-CSharp",
+                  "memoryType": 0,
+                  "memoryKey": 15430,
+                  "callerConfigId": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                  },
+                  "GetCurrSceneNpcMemory": true
+                }
+              },
+              "configVarRank": null
+            },
+            {
+              "$type": "miHoYo.HYG.ConsiderationLogistic, Assembly-CSharp",
+              "curveM": 10.0,
+              "curveK": 10.0,
+              "curveB": 1E-07,
+              "curveC": -7.0,
+              "description": "内驱力",
+              "conditions": {
+                "$type": "miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]][], Assembly-CSharp",
+                "$values": [
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckGoalStateIsActive, Assembly-CSharp",
+                    "_callerGUID": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+                    },
+                    "_targetGoalId": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetCalculatingGoalId, Assembly-CSharp",
+                      "_callerGuid": null
+                    }
+                  }
+                ]
+              },
+              "configVarInput": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarMultiplyFloat, Assembly-CSharp",
+                "_lhs": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedFloat, Assembly-CSharp",
+                  "_value": 1.2E-05
+                },
+                "_rhs": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarMultiplyFloat, Assembly-CSharp",
+                  "_lhs": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNpcInnerDrive, Assembly-CSharp",
+                    "configId": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                    },
+                    "key": "behaviour018"
+                  },
+                  "_rhs": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarGetDurationSinceTimestamp, Assembly-CSharp",
+                    "_timestamp": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetMemoryUlongValue, Assembly-CSharp",
+                      "memoryType": 0,
+                      "memoryKey": 15430,
+                      "callerConfigId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "GetCurrSceneNpcMemory": true
+                    }
+                  }
+                }
+              },
+              "configVarRank": null
+            }
+          ]
+        },
+        "directSetPosWhenEnter": false,
+        "initPosRule": null,
+        "initSceneRule": null,
+        "startTimeStampKey": "15430",
+        "endTimeStampKey": "15430"
+      },
+      {
+        "$type": "GoalData, Assembly-CSharp",
+        "goalId": 200000034,
+        "goalName": "看风景",
+        "enabled": true,
+        "goalType": 0,
+        "behaviourTreeInitializer": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          },
+          "_assetGuid": "1e578e78d95c4e408c1faf307e293d08",
+          "_assetPath": "Data/AI/BehaviourTree/BTv3_RefreshNew/BTG/BTGraph_EnjoyTheScenery_v3.json"
+        },
+        "useSequencerBT": false,
+        "sequencerBTInitializers": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp]], mscorlib",
+          "$values": []
+        },
+        "abilityPicker": {
+          "$type": "miHoYo.HYG.GameplayAbilities.GameplayAbilityPicker, Assembly-CSharp",
+          "abilityName": {
+            "$type": "miHoYo.HYG.GameplayAbilities.GameplayAbilityName, Assembly-CSharp",
+            "_value": null
+          },
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          }
+        },
+        "initScriptBt": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          },
+          "_assetGuid": null,
+          "_assetPath": null
+        },
+        "predicates": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckSceneBySceneType, Assembly-CSharp",
+              "_callerGUID": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+              },
+              "_isEqual": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBool, Assembly-CSharp",
+                "_value": true
+              },
+              "_sceneType": 0
+            }
+          ]
+        },
+        "considerations": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Consideration, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.ConsiderationFromTemplate, Assembly-CSharp",
+              "asset": {
+                "$type": "miHoYo.JsonPicker`1[[miHoYo.HYG.ConsiderationTemplateConfig, Assembly-CSharp]], Assembly-CSharp",
+                "_assetGuid": "e9e237fb574f4e55883bf9a686d56db7",
+                "_assetPath": "Data/AI/ConsiderationTemplates/DailyConsiderationsTemplate.json"
+              },
+              "bbParams": {
+                "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+                "parameters": [
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-90767474-0147-4c5a-953a-4d417b32a4c4"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCMotiveValue, Assembly-CSharp",
+                      "_configId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "_groupType": 2,
+                      "_goalType": "看风景",
+                      "_goalIndex": 10
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-b672dd89-c7d4-4b75-bbf6-cf238278d98c"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCMotiveValue, Assembly-CSharp",
+                      "_configId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "_groupType": 3,
+                      "_goalType": "看风景",
+                      "_goalIndex": 10
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-408f830e-55e9-4314-a0f8-c3128e5d84cf"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCMotiveValue, Assembly-CSharp",
+                      "_configId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "_groupType": 0,
+                      "_goalType": "看风景",
+                      "_goalIndex": 10
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-f4fda47a-b3fc-4412-949b-23c0f20b730a"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCMotiveValue, Assembly-CSharp",
+                      "_configId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "_groupType": 0,
+                      "_goalType": "看风景",
+                      "_goalIndex": 10
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-2b1491d0-9d7e-4d09-8416-d6e55cef6cbf"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetMemoryUlongValue, Assembly-CSharp",
+                      "memoryType": 0,
+                      "memoryKey": 15431,
+                      "callerConfigId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "GetCurrSceneNpcMemory": true
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-0bca6d4a-3114-41fe-b8d6-0b8525b5fa7c"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetMemoryUlongValue, Assembly-CSharp",
+                      "memoryType": 0,
+                      "memoryKey": 15598,
+                      "callerConfigId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "GetCurrSceneNpcMemory": true
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-b7c9a7a0-52c3-43ff-8649-999931de57e0"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardFloat, Assembly-CSharp",
+                      "_key": {
+                        "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                        "keyName": "RandomSeed-b73547993126f8c4c89574926aa81215-0"
+                      },
+                      "targetGuid": null
+                    }
+                  }
+                ]
+              },
+              "description": null,
+              "conditions": null,
+              "configVarInput": null,
+              "configVarRank": null
+            }
+          ]
+        },
+        "directSetPosWhenEnter": false,
+        "initPosRule": null,
+        "initSceneRule": null,
+        "startTimeStampKey": "15431",
+        "endTimeStampKey": "15598"
+      },
+      {
+        "$type": "GoalData, Assembly-CSharp",
+        "goalId": 200000035,
+        "goalName": "看电视",
+        "enabled": true,
+        "goalType": 0,
+        "behaviourTreeInitializer": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          },
+          "_assetGuid": "1e14cf9551a842e4a16c1ad4a7248aab",
+          "_assetPath": "Data/AI/BehaviourTree/BTv3_RefreshNew/BTG/BTGraph_WatchTV_v3.json"
+        },
+        "useSequencerBT": false,
+        "sequencerBTInitializers": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp]], mscorlib",
+          "$values": []
+        },
+        "abilityPicker": {
+          "$type": "miHoYo.HYG.GameplayAbilities.GameplayAbilityPicker, Assembly-CSharp",
+          "abilityName": {
+            "$type": "miHoYo.HYG.GameplayAbilities.GameplayAbilityName, Assembly-CSharp",
+            "_value": null
+          },
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          }
+        },
+        "initScriptBt": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          },
+          "_assetGuid": null,
+          "_assetPath": null
+        },
+        "predicates": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckSceneBySceneType, Assembly-CSharp",
+              "_callerGUID": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+              },
+              "_isEqual": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBool, Assembly-CSharp",
+                "_value": true
+              },
+              "_sceneType": 0
+            }
+          ]
+        },
+        "considerations": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Consideration, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.ConsiderationFromTemplate, Assembly-CSharp",
+              "asset": {
+                "$type": "miHoYo.JsonPicker`1[[miHoYo.HYG.ConsiderationTemplateConfig, Assembly-CSharp]], Assembly-CSharp",
+                "_assetGuid": "e9e237fb574f4e55883bf9a686d56db7",
+                "_assetPath": "Data/AI/ConsiderationTemplates/DailyConsiderationsTemplate.json"
+              },
+              "bbParams": {
+                "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+                "parameters": [
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-90767474-0147-4c5a-953a-4d417b32a4c4"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCMotiveValue, Assembly-CSharp",
+                      "_configId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "_groupType": 2,
+                      "_goalType": "看电视",
+                      "_goalIndex": 11
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-b672dd89-c7d4-4b75-bbf6-cf238278d98c"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCMotiveValue, Assembly-CSharp",
+                      "_configId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "_groupType": 3,
+                      "_goalType": "看电视",
+                      "_goalIndex": 11
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-408f830e-55e9-4314-a0f8-c3128e5d84cf"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCMotiveValue, Assembly-CSharp",
+                      "_configId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "_groupType": 0,
+                      "_goalType": "看电视",
+                      "_goalIndex": 11
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-f4fda47a-b3fc-4412-949b-23c0f20b730a"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCMotiveValue, Assembly-CSharp",
+                      "_configId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "_groupType": 0,
+                      "_goalType": "看电视",
+                      "_goalIndex": 11
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-2b1491d0-9d7e-4d09-8416-d6e55cef6cbf"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetMemoryUlongValue, Assembly-CSharp",
+                      "memoryType": 0,
+                      "memoryKey": 15432,
+                      "callerConfigId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "GetCurrSceneNpcMemory": true
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-0bca6d4a-3114-41fe-b8d6-0b8525b5fa7c"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetMemoryUlongValue, Assembly-CSharp",
+                      "memoryType": 0,
+                      "memoryKey": 15599,
+                      "callerConfigId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "GetCurrSceneNpcMemory": true
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-b7c9a7a0-52c3-43ff-8649-999931de57e0"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardFloat, Assembly-CSharp",
+                      "_key": {
+                        "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                        "keyName": "RandomSeed-b73547993126f8c4c89574926aa81215-0"
+                      },
+                      "targetGuid": null
+                    }
+                  }
+                ]
+              },
+              "description": null,
+              "conditions": null,
+              "configVarInput": null,
+              "configVarRank": null
+            }
+          ]
+        },
+        "directSetPosWhenEnter": false,
+        "initPosRule": null,
+        "initSceneRule": null,
+        "startTimeStampKey": "15432",
+        "endTimeStampKey": "15599"
+      },
+      {
+        "$type": "GoalData, Assembly-CSharp",
+        "goalId": 200000036,
+        "goalName": "坐地上休息 ",
+        "enabled": true,
+        "goalType": 0,
+        "behaviourTreeInitializer": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          },
+          "_assetGuid": "58ea8f08d4fd46c2916b3a57aa7ee4f5",
+          "_assetPath": "Data/AI/BehaviourTree/BTv3_RefreshNew/BTG/BTGraph_SitRelax_v3.json"
+        },
+        "useSequencerBT": false,
+        "sequencerBTInitializers": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp]], mscorlib",
+          "$values": []
+        },
+        "abilityPicker": {
+          "$type": "miHoYo.HYG.GameplayAbilities.GameplayAbilityPicker, Assembly-CSharp",
+          "abilityName": {
+            "$type": "miHoYo.HYG.GameplayAbilities.GameplayAbilityName, Assembly-CSharp",
+            "_value": null
+          },
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          }
+        },
+        "initScriptBt": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          },
+          "_assetGuid": null,
+          "_assetPath": null
+        },
+        "predicates": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckSceneBySceneType, Assembly-CSharp",
+              "_callerGUID": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+              },
+              "_isEqual": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBool, Assembly-CSharp",
+                "_value": true
+              },
+              "_sceneType": 0
+            }
+          ]
+        },
+        "considerations": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Consideration, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.ConsiderationFromTemplate, Assembly-CSharp",
+              "asset": {
+                "$type": "miHoYo.JsonPicker`1[[miHoYo.HYG.ConsiderationTemplateConfig, Assembly-CSharp]], Assembly-CSharp",
+                "_assetGuid": "e9e237fb574f4e55883bf9a686d56db7",
+                "_assetPath": "Data/AI/ConsiderationTemplates/DailyConsiderationsTemplate.json"
+              },
+              "bbParams": {
+                "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+                "parameters": [
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-90767474-0147-4c5a-953a-4d417b32a4c4"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCMotiveValue, Assembly-CSharp",
+                      "_configId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "_groupType": 2,
+                      "_goalType": "坐着休息",
+                      "_goalIndex": 12
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-b672dd89-c7d4-4b75-bbf6-cf238278d98c"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCMotiveValue, Assembly-CSharp",
+                      "_configId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "_groupType": 3,
+                      "_goalType": "坐着休息",
+                      "_goalIndex": 12
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-408f830e-55e9-4314-a0f8-c3128e5d84cf"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCMotiveValue, Assembly-CSharp",
+                      "_configId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "_groupType": 0,
+                      "_goalType": "坐着休息",
+                      "_goalIndex": 12
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-f4fda47a-b3fc-4412-949b-23c0f20b730a"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNPCMotiveValue, Assembly-CSharp",
+                      "_configId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "_groupType": 0,
+                      "_goalType": "坐着休息",
+                      "_goalIndex": 12
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-2b1491d0-9d7e-4d09-8416-d6e55cef6cbf"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetMemoryUlongValue, Assembly-CSharp",
+                      "memoryType": 0,
+                      "memoryKey": 15433,
+                      "callerConfigId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "GetCurrSceneNpcMemory": true
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-0bca6d4a-3114-41fe-b8d6-0b8525b5fa7c"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetMemoryUlongValue, Assembly-CSharp",
+                      "memoryType": 0,
+                      "memoryKey": 15600,
+                      "callerConfigId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "GetCurrSceneNpcMemory": true
+                    }
+                  },
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                    "key": {
+                      "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                      "keyName": "instance-b7c9a7a0-52c3-43ff-8649-999931de57e0"
+                    },
+                    "value": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardFloat, Assembly-CSharp",
+                      "_key": {
+                        "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                        "keyName": "RandomSeed-b73547993126f8c4c89574926aa81215-0"
+                      },
+                      "targetGuid": null
+                    }
+                  }
+                ]
+              },
+              "description": null,
+              "conditions": null,
+              "configVarInput": null,
+              "configVarRank": null
+            }
+          ]
+        },
+        "directSetPosWhenEnter": false,
+        "initPosRule": null,
+        "initSceneRule": null,
+        "startTimeStampKey": "15433",
+        "endTimeStampKey": "15600"
+      },
+      {
+        "$type": "GoalData, Assembly-CSharp",
+        "goalId": 200000037,
+        "goalName": "打瞌睡（暂关",
+        "enabled": false,
+        "goalType": 0,
+        "behaviourTreeInitializer": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": [
+              {
+                "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                "key": {
+                  "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                  "keyName": "instance-602623fe-fab9-4931-b7e8-2bfc9d0a4556"
+                },
+                "value": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+                  "_value": 99
+                }
+              }
+            ]
+          },
+          "_assetGuid": "fddd166ba1e332b4185afedea8414ff2",
+          "_assetPath": "Data/AI/BehaviourTree/Test/BTGraph_TempGoal.json"
+        },
+        "useSequencerBT": false,
+        "sequencerBTInitializers": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp]], mscorlib",
+          "$values": []
+        },
+        "abilityPicker": {
+          "$type": "miHoYo.HYG.GameplayAbilities.GameplayAbilityPicker, Assembly-CSharp",
+          "abilityName": {
+            "$type": "miHoYo.HYG.GameplayAbilities.GameplayAbilityName, Assembly-CSharp",
+            "_value": null
+          },
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          }
+        },
+        "initScriptBt": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          },
+          "_assetGuid": null,
+          "_assetPath": null
+        },
+        "predicates": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckSceneBySceneType, Assembly-CSharp",
+              "_callerGUID": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+              },
+              "_isEqual": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBool, Assembly-CSharp",
+                "_value": true
+              },
+              "_sceneType": 0
+            }
+          ]
+        },
+        "considerations": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Consideration, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.ConsiderationConstant, Assembly-CSharp",
+              "description": "偏好值",
+              "conditions": {
+                "$type": "miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]][], Assembly-CSharp",
+                "$values": [
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarLogicNot, Assembly-CSharp",
+                    "_operand": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckGoalStateIsActive, Assembly-CSharp",
+                      "_callerGUID": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+                      },
+                      "_targetGoalId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetCalculatingGoalId, Assembly-CSharp",
+                        "_callerGuid": null
+                      }
+                    }
+                  }
+                ]
+              },
+              "configVarInput": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNpcPreference, Assembly-CSharp",
+                "configId": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                },
+                "key": "behaviourao"
+              },
+              "configVarRank": null
+            },
+            {
+              "$type": "miHoYo.HYG.ConsiderationLinear, Assembly-CSharp",
+              "curveM": 1.2E-08,
+              "curveB": 0.0,
+              "curveC": 0.0,
+              "description": "兴趣恢复",
+              "conditions": {
+                "$type": "miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]][], Assembly-CSharp",
+                "$values": [
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarLogicNot, Assembly-CSharp",
+                    "_operand": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckGoalStateIsActive, Assembly-CSharp",
+                      "_callerGUID": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+                      },
+                      "_targetGoalId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetCalculatingGoalId, Assembly-CSharp",
+                        "_callerGuid": null
+                      }
+                    }
+                  }
+                ]
+              },
+              "configVarInput": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarGetDurationSinceTimestamp, Assembly-CSharp",
+                "_timestamp": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarGetMemoryUlongValue, Assembly-CSharp",
+                  "memoryType": 0,
+                  "memoryKey": 15437,
+                  "callerConfigId": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                  },
+                  "GetCurrSceneNpcMemory": true
+                }
+              },
+              "configVarRank": null
+            },
+            {
+              "$type": "miHoYo.HYG.ConsiderationLogistic, Assembly-CSharp",
+              "curveM": 10.0,
+              "curveK": 10.0,
+              "curveB": 1E-07,
+              "curveC": -7.0,
+              "description": "内驱力",
+              "conditions": {
+                "$type": "miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]][], Assembly-CSharp",
+                "$values": [
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckGoalStateIsActive, Assembly-CSharp",
+                    "_callerGUID": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+                    },
+                    "_targetGoalId": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetCalculatingGoalId, Assembly-CSharp",
+                      "_callerGuid": null
+                    }
+                  }
+                ]
+              },
+              "configVarInput": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarMultiplyFloat, Assembly-CSharp",
+                "_lhs": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedFloat, Assembly-CSharp",
+                  "_value": 1.2E-05
+                },
+                "_rhs": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarMultiplyFloat, Assembly-CSharp",
+                  "_lhs": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNpcInnerDrive, Assembly-CSharp",
+                    "configId": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                    },
+                    "key": "behaviourao"
+                  },
+                  "_rhs": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarGetDurationSinceTimestamp, Assembly-CSharp",
+                    "_timestamp": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetMemoryUlongValue, Assembly-CSharp",
+                      "memoryType": 0,
+                      "memoryKey": 15437,
+                      "callerConfigId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerConfigIdEntity, Assembly-CSharp"
+                      },
+                      "GetCurrSceneNpcMemory": true
+                    }
+                  }
+                }
+              },
+              "configVarRank": null
+            }
+          ]
+        },
+        "directSetPosWhenEnter": false,
+        "initPosRule": null,
+        "initSceneRule": null,
+        "startTimeStampKey": "15437",
+        "endTimeStampKey": "15437"
+      }
+    ]
+  }
+}

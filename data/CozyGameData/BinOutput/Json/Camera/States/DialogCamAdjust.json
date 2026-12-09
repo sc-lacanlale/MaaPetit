@@ -1,0 +1,79 @@
+{
+  "cameraType": 3,
+  "name": "DialogCamAdjust",
+  "Desc": "对话调整机位：基于对话镜头叠加高度偏移/FOV/俯仰角，策划通过Cmd传参，禁止玩家操控",
+  "stateTag": {
+    "_id": 469382715
+  },
+  "modules": [
+    {
+      "$type": "miHoYo.HYG.HYGCamera.HYGCameraUpdateWithTransposer, Assembly-CSharp",
+      "followTransposers": [
+        {
+          "$type": "miHoYo.HYG.HYGCamera.HYGCameraTargetFollow, Assembly-CSharp",
+          "usePosition": true,
+          "useRotation": true
+        },
+        {
+          "$type": "miHoYo.HYG.HYGCamera.HYGCameraOffsetAdditive, Assembly-CSharp",
+          "baseWith": 0,
+          "forwardType": 0,
+          "offset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          }
+        }
+      ],
+      "lookAtTransposers": [
+        {
+          "$type": "miHoYo.HYG.HYGCamera.HYGCameraTargetFollow, Assembly-CSharp",
+          "usePosition": true,
+          "useRotation": false
+        }
+      ],
+      "activeWhenEnable": true
+    },
+    {
+      "$type": "miHoYo.HYG.HYGCamera.HYGCameraFOVControl, Assembly-CSharp",
+      "fovRange": {
+        "x": 15.0,
+        "y": 50.0
+      }
+    },
+    {
+      "$type": "miHoYo.HYG.HYGCamera.HYGCameraPhotoPOVControl, Assembly-CSharp",
+      "photographyType": 0,
+      "axisXSen": 0.4,
+      "axisYSen": 0.2,
+      "axisYAtt": 1.0,
+      "shouldClampX": false,
+      "axisXRange": {
+        "x": -180.0,
+        "y": 180.0
+      },
+      "shouldClampY": true,
+      "axisYRange": {
+        "x": -30.0,
+        "y": 30.0
+      },
+      "lockXAxis": true,
+      "lockYAxis": true,
+      "inverseXAxis": false,
+      "inverseYAxis": false,
+      "useLookatInitPOV": true
+    }
+  ],
+  "useProtect": true,
+  "protectCenterMode": 0,
+  "useWholeDither": true,
+  "usePartialUnifyDither": true,
+  "sphereCenterType": 1,
+  "overrideSphereIntensity": false,
+  "sphereIntensity": 0.0,
+  "shouldOverrideDitherTime": false,
+  "ditherTime": 0.0,
+  "deferSphereToggle": false,
+  "lodFollowPlayer": false,
+  "useExternalVCam": false
+}

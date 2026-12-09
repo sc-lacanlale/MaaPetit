@@ -1,0 +1,523 @@
+{
+  "$type": "miHoYo.HYG.AI.BT.BehaviourTreeGraph, Assembly-CSharp",
+  "redirectData": null,
+  "blackboardConfigs": {
+    "$type": "miHoYo.HYG.DataSharing.BlackboardConfigPicker, Assembly-CSharp",
+    "paraKeys": {
+      "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.BlackboardSelectKeyParameterSetting, Assembly-CSharp]], mscorlib",
+      "$values": [
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKeyParameterSetting, Assembly-CSharp",
+          "key": {
+            "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+            "keyName": "instance-e7c721c2-f701-4a56-9f63-2148e47fcad3"
+          },
+          "allowNull": false,
+          "var": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedGameplayTag, Assembly-CSharp",
+            "_value": {
+              "$type": "miHoYo.HYG.GameplayTags.GameplayTag, Assembly-CSharp",
+              "TagId": 30008
+            }
+          }
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKeyParameterSetting, Assembly-CSharp",
+          "key": {
+            "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+            "keyName": "instance-df83fd6e-fcf4-4d7e-9c57-d577b53655b4"
+          },
+          "allowNull": false,
+          "var": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Single, mscorlib]], Assembly-CSharp",
+            "_value": 7.0
+          }
+        }
+      ]
+    },
+    "configs": {
+      "$type": "System.Collections.Generic.List`1[[miHoYo.JsonPicker`1[[miHoYo.HYG.DataSharing.SingleBlackboardConfig, Assembly-CSharp]], Assembly-CSharp]], mscorlib",
+      "$values": []
+    },
+    "noSharingKeys": {
+      "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.BlackboardConfigData, Assembly-CSharp]], mscorlib",
+      "$values": [
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardConfigData, Assembly-CSharp",
+          "isStatic": false,
+          "mustNoSharing": true,
+          "showName": "TargetPos",
+          "DataType": 11,
+          "sharingStrategy": 1,
+          "category": null,
+          "comment": "目标家具交互位世界坐标的预留字段。当前模板的 EQS 与统一交互链路不直接读取或写入该值。",
+          "nameHistory": {
+            "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+            "$values": [
+              "instance-47871e2e-1b24-448b-913f-b253abee186f"
+            ]
+          }
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardConfigData, Assembly-CSharp",
+          "isStatic": false,
+          "mustNoSharing": true,
+          "showName": "TargetEntity",
+          "DataType": 6,
+          "sharingStrategy": 1,
+          "category": null,
+          "comment": "当前循环中从家具候选列表取出的目标家具实体 GUID。",
+          "nameHistory": {
+            "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+            "$values": [
+              "instance-0ea0d9ab-5975-4da9-a5d1-0a0b18388461"
+            ]
+          }
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardConfigData, Assembly-CSharp",
+          "isStatic": false,
+          "mustNoSharing": true,
+          "showName": "SlotId",
+          "DataType": 2,
+          "sharingStrategy": 1,
+          "category": null,
+          "comment": "目标家具的交互槽位 ID。当前模板未直接使用该值，保留供后续接入多槽位家具逻辑。",
+          "nameHistory": {
+            "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+            "$values": [
+              "instance-a2a2817e-f62a-4a64-aaba-7be2d50a4eee"
+            ]
+          }
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardConfigData, Assembly-CSharp",
+          "isStatic": false,
+          "mustNoSharing": true,
+          "showName": "GameplayTag",
+          "DataType": 3,
+          "sharingStrategy": 1,
+          "defaultValue": {
+            "$type": "miHoYo.HYG.DataSharing.UnionDefaultUInt32, Assembly-CSharp",
+            "_value": 0
+          },
+          "category": null,
+          "comment": "查找家具时使用的 GameplayTag。外部参数默认传入 TagId 30008；为 0 时会先写入默认家具标签 30001。",
+          "nameHistory": {
+            "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+            "$values": [
+              "instance-e7c721c2-f701-4a56-9f63-2148e47fcad3"
+            ]
+          }
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardConfigData, Assembly-CSharp",
+          "isStatic": false,
+          "mustNoSharing": true,
+          "showName": "CachedList",
+          "DataType": 133,
+          "sharingStrategy": 1,
+          "category": null,
+          "comment": "EQS 返回的附近家具实体候选列表；循环中依次 Pop 出一个实体用于交互。",
+          "nameHistory": {
+            "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+            "$values": [
+              "instance-3a3ccebd-fac9-4d58-b63b-16834db7a36e"
+            ]
+          }
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardConfigData, Assembly-CSharp",
+          "isStatic": false,
+          "mustNoSharing": true,
+          "showName": "Range",
+          "DataType": 4,
+          "sharingStrategy": 1,
+          "defaultValue": {
+            "$type": "miHoYo.HYG.DataSharing.UnionDefaultFloat, Assembly-CSharp",
+            "_value": 7.0
+          },
+          "category": null,
+          "comment": "查找附近家具的最大距离，单位为米。外部参数默认值为 7。",
+          "nameHistory": {
+            "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+            "$values": [
+              "instance-df83fd6e-fcf4-4d7e-9c57-d577b53655b4"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "NewNodesPlaceholder": {
+    "$type": "miHoYo.HYG.AI.BT.CfgBTBehaviourTreeNode[], Assembly-CSharp",
+    "$values": [
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSequencerNode, Assembly-CSharp",
+        "_Children": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            8,
+            9,
+            4
+          ]
+        },
+        "index": 0,
+        "parentIndex": -1,
+        "Guid": "47fce05c-c919-4396-ad59-c430e36fe0ae"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTEQSNode, Assembly-CSharp",
+        "queryConfig": {
+          "$type": "miHoYo.JsonPicker`1[[miHoYo.HYG.EntityQueryConfig, Assembly-CSharp]], Assembly-CSharp",
+          "_assetGuid": "ede8d2863f94e814eabf33a954dc0dbc",
+          "_assetPath": "Data/Query/EQS/00AI/_Modular/InteractTarget/EQS_FindNearestEntityWithTag.json"
+        },
+        "key": {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+          "keyName": "instance-3a3ccebd-fac9-4d58-b63b-16834db7a36e"
+        },
+        "bbParams": {
+          "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+          "parameters": [
+            {
+              "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+              "key": {
+                "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                "keyName": "instance-acc19941-e48f-4a80-86de-1f48fdb57b09"
+              },
+              "value": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardUInt32, Assembly-CSharp",
+                "_key": {
+                  "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                  "keyName": "instance-e7c721c2-f701-4a56-9f63-2148e47fcad3"
+                },
+                "targetGuid": null
+              }
+            },
+            {
+              "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+              "key": {
+                "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                "keyName": "instance-a7bc473c-f063-4f10-8857-6a95b5f3c066"
+              },
+              "value": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardFloat, Assembly-CSharp",
+                "_key": {
+                  "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                  "keyName": "instance-df83fd6e-fcf4-4d7e-9c57-d577b53655b4"
+                },
+                "targetGuid": null
+              }
+            },
+            {
+              "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+              "key": {
+                "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                "keyName": "instance-4fe1323d-05f7-4186-91d6-55502b739c9a"
+              },
+              "value": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Boolean, mscorlib]], Assembly-CSharp",
+                "_value": true
+              }
+            }
+          ]
+        },
+        "_Next": -1,
+        "index": 1,
+        "parentIndex": 9,
+        "Guid": "86aa4025-a1e4-4094-8816-6f9ea4b75837"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSubGraphNode, Assembly-CSharp",
+        "SubGraphInitializer": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          },
+          "_assetGuid": "51b9ab3b92924ec4eaee94005357b9c0",
+          "_assetPath": "Data/AI/01BehaviourTree/BehaviourTree/AtomTree/Atom_ResetPosture.json"
+        },
+        "index": 2,
+        "parentIndex": 5,
+        "Guid": "74d6a44a-691f-47d1-8bd4-1a9c41a9195b"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSubGraphNode, Assembly-CSharp",
+        "SubGraphInitializer": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": [
+              {
+                "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                "key": {
+                  "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                  "keyName": "Target-a383032b791d36b47bad78680cc9b682-0"
+                },
+                "value": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardUInt64, Assembly-CSharp",
+                  "_key": {
+                    "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                    "keyName": "instance-0ea0d9ab-5975-4da9-a5d1-0a0b18388461"
+                  },
+                  "targetGuid": null
+                }
+              },
+              {
+                "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                "key": {
+                  "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                  "keyName": "InteractTag-a383032b791d36b47bad78680cc9b682-0"
+                },
+                "value": null
+              },
+              {
+                "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                "key": {
+                  "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                  "keyName": "instance-975a9f53-4746-4846-92d5-eb37a0df7bb3"
+                },
+                "value": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarConvertEnumToInt32, Assembly-CSharp",
+                  "_arg": 2,
+                  "_argEnumType": "miHoYo.HYG.Entities.NewMoveCmdType"
+                }
+              }
+            ]
+          },
+          "_assetGuid": "4cb13557dc0530048b45c87211e2a6bc",
+          "_assetPath": "Data/AI/01BehaviourTree/_Atom/Atom_UnifiedInteract.json"
+        },
+        "index": 3,
+        "parentIndex": 5,
+        "Guid": "f6a81937-3cda-4a49-8a0e-9341a362557b"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTRepeatNode, Assembly-CSharp",
+        "RepeaterMode": 1,
+        "isDynamic": false,
+        "RepeatCount": 0,
+        "targetRepeatCount": null,
+        "RepeatLimit": -1,
+        "UntilResult": 1,
+        "_Child": 5,
+        "index": 4,
+        "parentIndex": 0,
+        "Guid": "b4e4141c-0824-4333-9ccd-6f0f076aa614"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSequencerNode, Assembly-CSharp",
+        "_Children": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            6,
+            2,
+            3
+          ]
+        },
+        "index": 5,
+        "parentIndex": 4,
+        "Guid": "342042e7-72a2-4310-b720-5fe5adaad1a8"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTPopFromArrayNode, Assembly-CSharp",
+        "SaveToBB": {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+          "keyName": "instance-0ea0d9ab-5975-4da9-a5d1-0a0b18388461"
+        },
+        "PopFromBB": {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+          "keyName": "instance-3a3ccebd-fac9-4d58-b63b-16834db7a36e"
+        },
+        "Index": null,
+        "index": 6,
+        "parentIndex": 5,
+        "Guid": "53e8899a-075c-482f-a48e-6dd7d080289b"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSetBlackboardNode, Assembly-CSharp",
+        "targetKey": {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+          "keyName": "instance-e7c721c2-f701-4a56-9f63-2148e47fcad3"
+        },
+        "value": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedGameplayTag, Assembly-CSharp",
+          "_value": {
+            "$type": "miHoYo.HYG.GameplayTags.GameplayTag, Assembly-CSharp",
+            "TagId": 30001
+          }
+        },
+        "index": 7,
+        "parentIndex": 8,
+        "Guid": "0ef5b4a6-05ae-40c1-8d3b-f1587f1f71b1"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSimpleIfElseNode, Assembly-CSharp",
+        "_condition": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarEqualToUInt32, Assembly-CSharp",
+          "_lhs": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardUInt32, Assembly-CSharp",
+            "_key": {
+              "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+              "keyName": "instance-e7c721c2-f701-4a56-9f63-2148e47fcad3"
+            },
+            "targetGuid": null
+          },
+          "_rhs": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.UInt32, mscorlib]], Assembly-CSharp",
+            "_value": 0
+          }
+        },
+        "_defaultRes": true,
+        "_True": 7,
+        "_False": -1,
+        "index": 8,
+        "parentIndex": 0,
+        "Guid": "e28bf82b-9823-4ac5-b778-414d6b509ee4"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSequencerNode, Assembly-CSharp",
+        "_Children": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            1
+          ]
+        },
+        "index": 9,
+        "parentIndex": 0,
+        "Guid": "62a484d5-bf2d-4ff2-a150-c10e122459eb"
+      }
+    ]
+  },
+  "containers": null,
+  "rootIndex": 0,
+  "nodesHash": -988934663,
+  "editorData": {
+    "$type": "miHoYo.HYG.JsonGraph.GraphEditorData, Assembly-CSharp",
+    "danglingIndexes": {
+      "$type": "System.Int32[], mscorlib",
+      "$values": []
+    },
+    "nodeInfos": {
+      "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp]], mscorlib",
+      "$values": [
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 0.0,
+            "y": 382.250031
+          },
+          "guid": "47fce05c-c919-4396-ad59-c430e36fe0ae",
+          "comment": "主流程：确定查询标签 → 查找附近家具 → 依次交互",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 480.000031,
+            "y": 238.15
+          },
+          "guid": "86aa4025-a1e4-4094-8816-6f9ea4b75837",
+          "comment": "按 GameplayTag 与 Range 查找附近家具，结果写入 CachedList",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 729.600037,
+            "y": 772.75
+          },
+          "guid": "74d6a44a-691f-47d1-8bd4-1a9c41a9195b",
+          "comment": "每次家具交互前重置角色姿态",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 729.600037,
+            "y": 914.65
+          },
+          "guid": "f6a81937-3cda-4a49-8a0e-9341a362557b",
+          "comment": "以走路模式对当前 TargetEntity 执行统一交互",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 240.000015,
+            "y": 729.850037
+          },
+          "guid": "b4e4141c-0824-4333-9ccd-6f0f076aa614",
+          "comment": "循环消费 CachedList；子流程失败时停止循环",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 489.600037,
+            "y": 757.350037
+          },
+          "guid": "342042e7-72a2-4310-b720-5fe5adaad1a8",
+          "comment": "取出一件家具 → 重置姿态 → 尝试交互",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 729.600037,
+            "y": 628.65
+          },
+          "guid": "53e8899a-075c-482f-a48e-6dd7d080289b",
+          "comment": "从候选列表 Pop 一件家具，并写入 TargetEntity",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 489.600037,
+            "y": 0.0
+          },
+          "guid": "0ef5b4a6-05ae-40c1-8d3b-f1587f1f71b1",
+          "comment": "当外部未传 GameplayTag（值为 0）时，写入默认家具标签 TagId 30001",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 240.000015,
+            "y": -20.3499985
+          },
+          "guid": "e28bf82b-9823-4ac5-b778-414d6b509ee4",
+          "comment": "检查是否需要使用默认家具标签",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 240.000015,
+            "y": 420.75
+          },
+          "guid": "62a484d5-bf2d-4ff2-a150-c10e122459eb",
+          "comment": "执行附近家具查询",
+          "locked": false,
+          "collapse": false
+        }
+      ]
+    },
+    "comment": "使用附近家具模板。外部输入 GameplayTag（默认 TagId 30008）与 Range（默认 7 米）；若 GameplayTag 为 0，则改用默认家具标签 TagId 30001。树通过 EQS_FindNearestEntityWithTag 查询范围内家具并写入 CachedList，随后无限循环依次 Pop 出目标家具：先重置角色姿态，再以走路模式调用 Atom_UnifiedInteract。候选列表耗尽或子流程失败时，Repeat 会按 UntilResult=Failure 结束。SlotId 与 TargetPos 为预留运行时数据，当前交互链路不直接读取。"
+  },
+  "path": "Assets/MoleRes/Rel/SRes/Data/AI/01BehaviourTree/_Modular/LLMTemplate/BTAction_UseNearbyFurniture_Template.json",
+  "errors": null,
+  "nodeErrors": null
+}

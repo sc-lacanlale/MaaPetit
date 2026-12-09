@@ -1,0 +1,132 @@
+{
+  "id": 61,
+  "desc": "舞龙虾",
+  "overrideUIMode": true,
+  "uiMode": -531261136,
+  "showNpcConfig": false,
+  "playerConfig": {
+    "abilitySet": {
+      "_abilities": [
+        {
+          "_value": "PHLobster"
+        }
+      ]
+    },
+    "stateMachineConfig": {
+      "stateMachineName": null,
+      "states": [
+        {
+          "stateName": "idle",
+          "isDefaultState": true,
+          "isIdleState": false,
+          "allowToolDestroy": false,
+          "enableUseTool": false,
+          "disableWalk": false,
+          "disableRun": false,
+          "disableSprint": true,
+          "overrideUIMode": false,
+          "uiMode": -531261136,
+          "actions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHATLAbilityActionConfig, Assembly-CSharp",
+              "customData": {
+                "ATLTag": {
+                  "TagId": 1418327595
+                },
+                "duration": -1.0,
+                "autoComplete": false,
+                "forceGotoIdle": false
+              }
+            },
+            {
+              "$type": "miHoYo.HYG.Entities.PHLocalATLAbilityActionConfig, Assembly-CSharp",
+              "customData": {
+                "ATLTag": {
+                  "TagId": 1418327595
+                },
+                "duration": -1.0,
+                "autoComplete": false,
+                "forceGotoIdle": false
+              }
+            }
+          ]
+        },
+        {
+          "stateName": "perform",
+          "isDefaultState": false,
+          "isIdleState": false,
+          "allowToolDestroy": false,
+          "enableUseTool": false,
+          "disableWalk": false,
+          "disableRun": false,
+          "disableSprint": true,
+          "overrideUIMode": false,
+          "uiMode": -531261136,
+          "actions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHATLAbilityActionConfig, Assembly-CSharp",
+              "customData": {
+                "ATLTag": {
+                  "TagId": 1694618875
+                },
+                "duration": -1.0,
+                "autoComplete": false,
+                "forceGotoIdle": false
+              }
+            },
+            {
+              "$type": "miHoYo.HYG.Entities.PHLobsterTriggerNetworkActionConfig, Assembly-CSharp"
+            },
+            {
+              "$type": "miHoYo.HYG.Entities.PHLocalATLAbilityActionConfig, Assembly-CSharp",
+              "customData": {
+                "ATLTag": {
+                  "TagId": 1694618875
+                },
+                "duration": -1.0,
+                "autoComplete": false,
+                "forceGotoIdle": false
+              }
+            }
+          ]
+        }
+      ],
+      "transitions": [
+        {
+          "fromStateName": "idle",
+          "toStateName": "perform",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHTriggerEventCondition, Assembly-CSharp",
+              "triggerEventTag": {
+                "tag": {
+                  "TagId": 254805606
+                }
+              }
+            },
+            {
+              "$type": "miHoYo.HYG.Entities.PHLobsterHoldableReadyConditionConfig, Assembly-CSharp"
+            }
+          ],
+          "transitionActions": []
+        },
+        {
+          "fromStateName": "perform",
+          "toStateName": "idle",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHTriggerEventCondition, Assembly-CSharp",
+              "triggerEventTag": {
+                "tag": {
+                  "TagId": 672393849
+                }
+              }
+            }
+          ],
+          "transitionActions": []
+        }
+      ]
+    }
+  },
+  "npcConfig": null
+}

@@ -1,0 +1,88 @@
+{
+  "cameraType": 2,
+  "name": "MiTaiOverviewTest",
+  "Desc": "米友住户型图截图测试机位，配置与 RoomEditPhoto 一致。",
+  "stateTag": {
+    "_id": 2050000777
+  },
+  "modules": [
+    {
+      "$type": "miHoYo.HYG.HYGCamera.HYGCameraInitModuleList, Assembly-CSharp",
+      "configs": [
+        {
+          "$type": "miHoYo.HYG.HYGCamera.HYGCameraFOVConfig, Assembly-CSharp",
+          "fov": 25.0
+        },
+        {
+          "$type": "miHoYo.HYG.HYGCamera.HYGCameraTransposerConfig, Assembly-CSharp",
+          "overrideBindingMode": true,
+          "bindingMode": {
+            "bindingMode": 1
+          },
+          "overrideFollowOffset": true,
+          "followOffset": {
+            "UseSpherical": false,
+            "followOffset": {
+              "x": -10.0,
+              "y": 10.0,
+              "z": -10.0
+            },
+            "followOffsetMode": 7,
+            "angleX": 0.0,
+            "angleY": 30.0,
+            "armLength": 10.0,
+            "sphericalOffsetMode": 7
+          }
+        }
+      ],
+      "applyOnceEnter": false
+    },
+    {
+      "$type": "miHoYo.HYG.HYGCamera.HYGCameraInitWithTransposer, Assembly-CSharp",
+      "applyOnceEnter": false,
+      "followTransposers": [
+        {
+          "$type": "miHoYo.HYG.HYGCamera.HYGCameraRoomCenter, Assembly-CSharp",
+          "floorHeight": [
+            0.0
+          ]
+        },
+        {
+          "$type": "miHoYo.HYG.HYGCamera.HYGCameraOffsetAdditive, Assembly-CSharp",
+          "baseWith": 0,
+          "forwardType": 0,
+          "offset": {
+            "x": 0.0,
+            "y": 1.0,
+            "z": 0.0
+          },
+          "target": 0
+        }
+      ],
+      "lookAtTransposers": [
+        {
+          "$type": "miHoYo.HYG.HYGCamera.HYGCameraSimpleFollow, Assembly-CSharp",
+          "followPosition": true,
+          "followRotation": true
+        }
+      ]
+    },
+    {
+      "$type": "miHoYo.HYG.HYGCamera.HYGCameraRoomEditPhotoControl, Assembly-CSharp",
+      "useOrthographic": true,
+      "orthographicSize": 4.0
+    }
+  ],
+  "useProtect": false,
+  "protectCenterMode": 0,
+  "useWholeDither": false,
+  "usePartialUnifyDither": false,
+  "sphereCenterType": 1,
+  "overrideSphereIntensity": false,
+  "sphereIntensity": 0.0,
+  "shouldOverrideDitherTime": false,
+  "ditherTime": 0.0,
+  "deferSphereToggle": false,
+  "lodFollowPlayer": false,
+  "useExternalVCam": false
+}

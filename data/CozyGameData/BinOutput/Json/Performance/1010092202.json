@@ -1,0 +1,5070 @@
+{
+  "$type": "miHoYo.HYG.Performance.PerformanceGraph, Assembly-CSharp",
+  "id": 1010092202,
+  "maxVoiceIdIndex": 1,
+  "maxTextMapIdIndex": 116,
+  "name": "NPC特色交互-伊佐奇-斗虫",
+  "kmPageId": 333096,
+  "kmEncId": "mh6r7z9tmra2",
+  "sheetName": "伊佐奇斗虫台本",
+  "editRootPos": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+  },
+  "editRootRot": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0,
+    "w": 0.0
+  },
+  "SkipActorStandby": false,
+  "overrideGraphCfg": true,
+  "graphCfgId": 0,
+  "UseCustomGraphCfg": false,
+  "graphCfg": {
+    "$type": "miHoYo.HYG.Performance.GraphCfg, Assembly-CSharp",
+    "name": null,
+    "desc": null,
+    "statusRule": 0,
+    "useFakeAvatarOnPostureBlocked": false,
+    "situationRule": 0,
+    "muteDialogCamera": false,
+    "lookatRule": 0,
+    "playerUnequipTool": true,
+    "otherActorUnequipTool": true,
+    "otherActorFixedTools": {
+      "$type": "System.Collections.Generic.Dictionary`2[[System.UInt32, mscorlib],[System.UInt32, mscorlib]], mscorlib"
+    },
+    "IgnorePTCheck": false,
+    "HideEntityTags": null
+  },
+  "UseFakeAvatar": false,
+  "ManualHideBlackScreen": false,
+  "PostFinishBlackScreenDelay": 0.0,
+  "UseStagingDummy": false,
+  "StagingDummySceneId": 0,
+  "AppendEntityDataPath": null,
+  "DeferLoadingMaskClose": false,
+  "castDic": {
+    "$type": "System.Collections.Generic.Dictionary`2[[System.String, mscorlib],[System.Int32, mscorlib]], mscorlib",
+    "伊佐奇": 1009
+  },
+  "editorEntityCast": {
+    "$type": "System.Collections.Generic.Dictionary`2[[System.String, mscorlib],[System.UInt64, mscorlib]], mscorlib",
+    "伊佐奇虫子": 0,
+    "玩家虫子": 0
+  },
+  "decoratedCastKeys": {
+    "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+    "$values": []
+  },
+  "paramDic": {
+    "$type": "System.Collections.Generic.Dictionary`2[[System.String, mscorlib],[System.Int32, mscorlib]], mscorlib"
+  },
+  "effectDic": {
+    "$type": "System.Collections.Generic.Dictionary`2[[System.String, mscorlib],[miHoYo.HYG.Performance.DialogEffectCfg, Assembly-CSharp]], mscorlib",
+    "伊佐奇虫子名": {
+      "$type": "miHoYo.HYG.Performance.DialogEffect_ItemName, Assembly-CSharp",
+      "isDynamic": true,
+      "id": 0,
+      "configVarId": {
+        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetCacheUInt, Assembly-CSharp",
+        "_key": "111009"
+      }
+    },
+    "玩家虫子名": {
+      "$type": "miHoYo.HYG.Performance.DialogEffect_ItemName, Assembly-CSharp",
+      "isDynamic": true,
+      "id": 0,
+      "configVarId": {
+        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetLastPlayerInsectId, Assembly-CSharp"
+      }
+    },
+    "奖励名": {
+      "$type": "miHoYo.HYG.Performance.DialogEffect_ItemName, Assembly-CSharp",
+      "isDynamic": true,
+      "id": 0,
+      "configVarId": {
+        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetInsectFightRewards, Assembly-CSharp",
+        "_specialInteractionId": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.UInt32, mscorlib]], Assembly-CSharp",
+          "_value": 8
+        }
+      }
+    },
+    "木大兜丸奖励": {
+      "$type": "miHoYo.HYG.Performance.DialogEffect_ItemName, Assembly-CSharp",
+      "isDynamic": true,
+      "id": 0,
+      "configVarId": {
+        "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+        "_value": 2163
+      }
+    },
+    "铜大兜丸奖励": {
+      "$type": "miHoYo.HYG.Performance.DialogEffect_ItemName, Assembly-CSharp",
+      "isDynamic": true,
+      "id": 0,
+      "configVarId": {
+        "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+        "_value": 2162
+      }
+    },
+    "铁大兜丸奖励": {
+      "$type": "miHoYo.HYG.Performance.DialogEffect_ItemName, Assembly-CSharp",
+      "isDynamic": true,
+      "id": 0,
+      "configVarId": {
+        "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+        "_value": 2161
+      }
+    },
+    "银大兜丸奖励": {
+      "$type": "miHoYo.HYG.Performance.DialogEffect_ItemName, Assembly-CSharp",
+      "isDynamic": true,
+      "id": 0,
+      "configVarId": {
+        "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+        "_value": 2160
+      }
+    }
+  },
+  "performRoot": {
+    "$type": "miHoYo.HYG.GetPosByConfigVar, Assembly-CSharp",
+    "positionVar": {
+      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetEntityPosition, Assembly-CSharp",
+      "_entityGuid": {
+        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPerformanceActor, Assembly-CSharp",
+        "actorName": "伊佐奇"
+      }
+    },
+    "rotationVar": {
+      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetEntityEulerAngles, Assembly-CSharp",
+      "_entityGuid": {
+        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPerformanceActor, Assembly-CSharp",
+        "actorName": "伊佐奇"
+      }
+    }
+  },
+  "blackboardConfigs": {
+    "$type": "miHoYo.HYG.DataSharing.BlackboardConfigPicker, Assembly-CSharp",
+    "paraKeys": null,
+    "configs": null,
+    "noSharingKeys": null
+  },
+  "castDic_edit": {
+    "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringIntPair, Assembly-CSharp]], mscorlib",
+    "$values": [
+      {
+        "$type": "miHoYo.HYG.Performance.StringIntPair, Assembly-CSharp",
+        "key": "伊佐奇",
+        "value": 1009
+      }
+    ]
+  },
+  "editorEntityCast_edit": {
+    "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.EditorGuidPair, Assembly-CSharp]], mscorlib",
+    "$values": [
+      {
+        "$type": "miHoYo.HYG.Performance.EditorGuidPair, Assembly-CSharp",
+        "key": "伊佐奇虫子",
+        "value": 0
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.EditorGuidPair, Assembly-CSharp",
+        "key": "玩家虫子",
+        "value": 0
+      }
+    ]
+  },
+  "decoratedCastKeys_edit": {
+    "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+    "$values": []
+  },
+  "EnablePreviewActor": false,
+  "previewCastDic_edit": {
+    "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.PreviewCastPair, Assembly-CSharp]], mscorlib",
+    "$values": []
+  },
+  "timbreDatas_edit": {
+    "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.TimbreDataPair, Assembly-CSharp]], mscorlib",
+    "$values": []
+  },
+  "paramDic_edit": {
+    "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringIntPair, Assembly-CSharp]], mscorlib",
+    "$values": []
+  },
+  "effectDic_edit": {
+    "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringEffectPair, Assembly-CSharp]], mscorlib",
+    "$values": [
+      {
+        "$type": "miHoYo.HYG.Performance.StringEffectPair, Assembly-CSharp",
+        "key": "伊佐奇虫子名",
+        "value": {
+          "$type": "miHoYo.HYG.Performance.DialogEffect_ItemName, Assembly-CSharp",
+          "isDynamic": true,
+          "id": 0,
+          "configVarId": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarGetCacheUInt, Assembly-CSharp",
+            "_key": "111009"
+          }
+        }
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.StringEffectPair, Assembly-CSharp",
+        "key": "玩家虫子名",
+        "value": {
+          "$type": "miHoYo.HYG.Performance.DialogEffect_ItemName, Assembly-CSharp",
+          "isDynamic": true,
+          "id": 0,
+          "configVarId": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarGetLastPlayerInsectId, Assembly-CSharp"
+          }
+        }
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.StringEffectPair, Assembly-CSharp",
+        "key": "奖励名",
+        "value": {
+          "$type": "miHoYo.HYG.Performance.DialogEffect_ItemName, Assembly-CSharp",
+          "isDynamic": true,
+          "id": 0,
+          "configVarId": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarGetInsectFightRewards, Assembly-CSharp",
+            "_specialInteractionId": {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.UInt32, mscorlib]], Assembly-CSharp",
+              "_value": 8
+            }
+          }
+        }
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.StringEffectPair, Assembly-CSharp",
+        "key": "木大兜丸奖励",
+        "value": {
+          "$type": "miHoYo.HYG.Performance.DialogEffect_ItemName, Assembly-CSharp",
+          "isDynamic": true,
+          "id": 0,
+          "configVarId": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+            "_value": 2163
+          }
+        }
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.StringEffectPair, Assembly-CSharp",
+        "key": "铜大兜丸奖励",
+        "value": {
+          "$type": "miHoYo.HYG.Performance.DialogEffect_ItemName, Assembly-CSharp",
+          "isDynamic": true,
+          "id": 0,
+          "configVarId": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+            "_value": 2162
+          }
+        }
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.StringEffectPair, Assembly-CSharp",
+        "key": "铁大兜丸奖励",
+        "value": {
+          "$type": "miHoYo.HYG.Performance.DialogEffect_ItemName, Assembly-CSharp",
+          "isDynamic": true,
+          "id": 0,
+          "configVarId": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+            "_value": 2161
+          }
+        }
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.StringEffectPair, Assembly-CSharp",
+        "key": "银大兜丸奖励",
+        "value": {
+          "$type": "miHoYo.HYG.Performance.DialogEffect_ItemName, Assembly-CSharp",
+          "isDynamic": true,
+          "id": 0,
+          "configVarId": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+            "_value": 2160
+          }
+        }
+      }
+    ]
+  },
+  "kmInfo_edit": {
+    "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.DynamicKMInfoPair, Assembly-CSharp]], mscorlib",
+    "$values": []
+  },
+  "selectItem_count": 0,
+  "textNodeMaxIndex": 45,
+  "nodeMaxIndex": 127,
+  "testGMGroup": "",
+  "desc": null,
+  "NewNodesPlaceholder": {
+    "$type": "miHoYo.HYG.Performance.CfgPerformanceNode[], Assembly-CSharp",
+    "$values": [
+      {
+        "$type": "miHoYo.HYG.Performance.CfgDialogGroup, Assembly-CSharp",
+        "desc": "",
+        "textMaxIndex": 0,
+        "textGroupId": "1010092202_1",
+        "useFixedDialogGroup": false,
+        "fixedDialogGroupId": 0,
+        "dialogs": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978080_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "{A得意}没——问题！\n尽管放马过来、是也！",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978080_content",
+                "value": "{A得意}没——问题！\n尽管放马过来、是也！",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:19",
+              "phraseId": 19,
+              "textGuid": 3220978080,
+              "frameStyleId": 0
+            }
+          ]
+        },
+        "banPT": false,
+        "positionInfo": null,
+        "_output": 21,
+        "nodeId": 1,
+        "index": 0,
+        "parentIndex": 40,
+        "Guid": "2866a8f7-98bc-470b-93f3-df0fae84844f"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgBranch, Assembly-CSharp",
+        "condition": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarGetWatcherBool, Assembly-CSharp",
+          "key": {
+            "$type": "miHoYo.HYG.WatcherKey, Assembly-CSharp",
+            "key": 212,
+            "name": "伊佐奇_斗虫 新手引导",
+            "valueType": 2,
+            "temp": false
+          }
+        },
+        "_successOut": 6,
+        "_failOut": 3,
+        "nodeId": 2,
+        "index": 1,
+        "parentIndex": 22,
+        "Guid": "2fa805d3-a01a-4f87-8a4c-7e3e08c178d1"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgDialogGroup, Assembly-CSharp",
+        "desc": null,
+        "textMaxIndex": 0,
+        "textGroupId": "1010092202_2",
+        "useFixedDialogGroup": false,
+        "fixedDialogGroupId": 0,
+        "dialogs": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978092_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "嗯哼哼哼——我要派出的是、\n我最好的搭档<style=Highlight><style=SizeBig>大兜丸！</style></style>",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978092_content",
+                "value": "嗯哼哼哼——我要派出的是、\n我最好的搭档<style=Highlight><style=SizeBig>大兜丸！</style></style>",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:19",
+              "phraseId": 19,
+              "textGuid": 3220978092,
+              "frameStyleId": 0
+            },
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978093_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "经过心一流超——级特训之后，\n羁绊超——级提升了的大兜丸的实力，\n就让师匠见识一下、是也！",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978093_content",
+                "value": "经过心一流超——级特训之后，\n羁绊超——级提升了的大兜丸的实力，\n就让师匠见识一下、是也！",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:0",
+              "phraseId": 0,
+              "textGuid": 3220978093,
+              "frameStyleId": 0
+            },
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978094_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "{A加油}师匠，派出应战的搭档吧！",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978094_content",
+                "value": "{A加油}师匠，派出应战的搭档吧！",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "alias:27:1009",
+              "phraseId": 27,
+              "textGuid": 3220978094,
+              "frameStyleId": 0
+            }
+          ]
+        },
+        "banPT": false,
+        "positionInfo": null,
+        "_output": 32,
+        "nodeId": 3,
+        "index": 2,
+        "parentIndex": 6,
+        "Guid": "75aa759e-7daf-4dce-bbe7-8e8957e2d2a4"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgDialogGroup, Assembly-CSharp",
+        "desc": null,
+        "textMaxIndex": 0,
+        "textGroupId": "1010092202_3",
+        "useFixedDialogGroup": false,
+        "fixedDialogGroupId": 0,
+        "dialogs": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978085_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "{A得意}让我呯呯哐哐咚——\n快速说明一下对战规则、是也。",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978085_content",
+                "value": "{A得意}让我呯呯哐哐咚——\n快速说明一下对战规则、是也。",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:19",
+              "phraseId": 19,
+              "textGuid": 3220978085,
+              "frameStyleId": 0
+            },
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978086_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "第一！<style=Highlight>品质高</style>的参战甲虫，\n胜出的概率会很高很高很高很高——",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978086_content",
+                "value": "第一！<style=Highlight>品质高</style>的参战甲虫，\n胜出的概率会很高很高很高很高——",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:0",
+              "phraseId": 0,
+              "textGuid": 3220978086,
+              "frameStyleId": 0
+            },
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978087_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "第二！如果两只参战甲虫的<style=Highlight>品质一样</style>，\n更大更强壮的，更容易胜出——",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978087_content",
+                "value": "第二！如果两只参战甲虫的<style=Highlight>品质一样</style>，\n更大更强壮的，更容易胜出——",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:0",
+              "phraseId": 0,
+              "textGuid": 3220978087,
+              "frameStyleId": 0
+            },
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978088_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "{A加油}第三！即使是品质不高又小小的<style=Highlight>“弱虫”</style>，\n也会有赢出的机会，不要轻易放弃、是也！",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978088_content",
+                "value": "{A加油}第三！即使是品质不高又小小的<style=Highlight>“弱虫”</style>，\n也会有赢出的机会，不要轻易放弃、是也！",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "alias:24:1009",
+              "phraseId": 24,
+              "textGuid": 3220978088,
+              "frameStyleId": 0
+            },
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978089_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "伊佐奇斗虫对战，每天一次，\n每只甲虫只可以参加一次对战。\n{A得意}以上！",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978089_content",
+                "value": "伊佐奇斗虫对战，每天一次，\n每只甲虫只可以参加一次对战。\n{A得意}以上！",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:20",
+              "phraseId": 20,
+              "textGuid": 3220978089,
+              "frameStyleId": 0
+            }
+          ]
+        },
+        "banPT": false,
+        "positionInfo": null,
+        "_output": 4,
+        "nodeId": 4,
+        "index": 3,
+        "parentIndex": 4,
+        "Guid": "f2596b88-633c-44cf-9630-05bc2ed9c0c8"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgChoiceGroup, Assembly-CSharp",
+        "showFavorTitle": false,
+        "showFavorLockTips": false,
+        "isShowOnlineBuyLimitInfo": false,
+        "hideDialogContent": false,
+        "optionPanelStyle": 0,
+        "dynamicType": 0,
+        "selectTimes": null,
+        "selectTagCounts": null,
+        "parentTagNew": {
+          "$type": "miHoYo.HYG.GameplayTags.GameplayTag, Assembly-CSharp",
+          "TagId": 0
+        },
+        "avoidTagsNew": null,
+        "additionTagsNew": null,
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.CfgChoiceInfo, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.CfgChoiceInfo, Assembly-CSharp",
+              "condition": null,
+              "isSubordinateOption": false,
+              "style": 0,
+              "newIconId": 0,
+              "choiceContent": {
+                "$type": "miHoYo.HYG.Performance.ChoiceContent, Assembly-CSharp",
+                "useContentSelector": false,
+                "content": "明白了，开始对战吧！",
+                "content_l10n": {
+                  "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                  "textId": "Performance_1010092202_3220978090_content",
+                  "value": "明白了，开始对战吧！",
+                  "duration": null,
+                  "durationMap": null,
+                  "chatType": 0
+                },
+                "contentSelector": {
+                  "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.StringSelectorItem, Assembly-CSharp]], mscorlib",
+                  "$values": []
+                },
+                "desc": null,
+                "textId": 0,
+                "textGuid": 3220978090
+              },
+              "choiceId": 1
+            },
+            {
+              "$type": "miHoYo.HYG.Performance.CfgChoiceInfo, Assembly-CSharp",
+              "condition": null,
+              "isSubordinateOption": false,
+              "style": 0,
+              "newIconId": 0,
+              "choiceContent": {
+                "$type": "miHoYo.HYG.Performance.ChoiceContent, Assembly-CSharp",
+                "useContentSelector": false,
+                "content": "再说一遍规则。",
+                "content_l10n": {
+                  "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                  "textId": "Performance_1010092202_3220978091_content",
+                  "value": "再说一遍规则。",
+                  "duration": null,
+                  "durationMap": null,
+                  "chatType": 0
+                },
+                "contentSelector": {
+                  "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.StringSelectorItem, Assembly-CSharp]], mscorlib",
+                  "$values": []
+                },
+                "desc": null,
+                "textId": 0,
+                "textGuid": 3220978091
+              },
+              "choiceId": 2
+            }
+          ]
+        },
+        "textGroupId": "1010092202_4",
+        "textMaxIndex": 0,
+        "choiceMaxIndex": 2,
+        "_dynamicOut": -1,
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            5,
+            3
+          ]
+        },
+        "nodeId": 5,
+        "index": 4,
+        "parentIndex": 3,
+        "Guid": "7c4298ff-240c-4a6a-8273-38ef333200d2"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformWatcher, Assembly-CSharp",
+        "key": {
+          "$type": "miHoYo.HYG.WatcherKey, Assembly-CSharp",
+          "key": 212,
+          "name": "伊佐奇_斗虫 新手引导",
+          "valueType": 2,
+          "temp": false
+        },
+        "configVarValue": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Boolean, mscorlib]], Assembly-CSharp",
+          "_value": true
+        },
+        "_output": 75,
+        "_failedOut": -1,
+        "nodeId": 6,
+        "index": 5,
+        "parentIndex": 4,
+        "Guid": "0c6587a2-37ac-40be-9144-2ae70956940f"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgBranch, Assembly-CSharp",
+        "condition": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarCompareUInt32, Assembly-CSharp",
+          "_lhs": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarGetCacheUInt, Assembly-CSharp",
+            "_key": "111009"
+          },
+          "_operatorType": 0,
+          "_rhs": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.UInt32, mscorlib]], Assembly-CSharp",
+            "_value": 44052
+          }
+        },
+        "_successOut": 2,
+        "_failOut": 7,
+        "nodeId": 7,
+        "index": 6,
+        "parentIndex": 75,
+        "Guid": "1534ea1f-c32f-42fd-b0fe-c4b26c330f3f"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgDialogGroup, Assembly-CSharp",
+        "desc": null,
+        "textMaxIndex": 0,
+        "textGroupId": "1010092202_5",
+        "useFixedDialogGroup": false,
+        "fixedDialogGroupId": 0,
+        "dialogs": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978095_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "嗯呜！我要派出的是、\n<style=Highlight>{伊佐奇虫子名}丸</style>——",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978095_content",
+                "value": "嗯呜！我要派出的是、\n<style=Highlight>{伊佐奇虫子名}丸</style>——",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:9",
+              "phraseId": 9,
+              "textGuid": 3220978095,
+              "frameStyleId": 0
+            },
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978096_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "{A加油}师匠，派出应战的搭档吧！",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978096_content",
+                "value": "{A加油}师匠，派出应战的搭档吧！",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "alias:27:1009",
+              "phraseId": 27,
+              "textGuid": 3220978096,
+              "frameStyleId": 0
+            }
+          ]
+        },
+        "banPT": false,
+        "positionInfo": null,
+        "_output": 32,
+        "nodeId": 8,
+        "index": 7,
+        "parentIndex": 6,
+        "Guid": "3c544c9b-10e4-497c-a03f-3bc7755bf257"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgDialogGroup, Assembly-CSharp",
+        "desc": null,
+        "textMaxIndex": 0,
+        "textGroupId": "1010092202_9",
+        "useFixedDialogGroup": false,
+        "fixedDialogGroupId": 0,
+        "dialogs": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": "",
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_textmap_50",
+                "value": "",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "test 一段屯配的酷炫的虫虫打斗镜头",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_textmap_51",
+                "value": "test 一段屯配的酷炫的虫虫打斗镜头",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseId": 0,
+              "textGuid": 0,
+              "frameStyleId": 0
+            }
+          ]
+        },
+        "banPT": false,
+        "positionInfo": {
+          "$type": "miHoYo.HYG.GetPosByConfigVar, Assembly-CSharp",
+          "positionVar": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarGetEntityPosition, Assembly-CSharp",
+            "_entityGuid": {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPerformanceActor, Assembly-CSharp",
+              "actorName": "伊佐奇"
+            }
+          },
+          "rotationVar": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarGetEntityEulerAngles, Assembly-CSharp",
+            "_entityGuid": {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPerformanceActor, Assembly-CSharp",
+              "actorName": "伊佐奇"
+            }
+          }
+        },
+        "_output": 73,
+        "nodeId": 13,
+        "index": 8,
+        "parentIndex": 16,
+        "Guid": "a101d1bb-a379-447c-92c5-c4085c9dcdeb"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgDialogGroup, Assembly-CSharp",
+        "desc": null,
+        "textMaxIndex": 0,
+        "textGroupId": "1010092202_10",
+        "useFixedDialogGroup": false,
+        "fixedDialogGroupId": 0,
+        "dialogs": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp]], mscorlib",
+          "$values": []
+        },
+        "banPT": false,
+        "positionInfo": null,
+        "_output": 27,
+        "nodeId": 14,
+        "index": 9,
+        "parentIndex": 24,
+        "Guid": "81743913-b16b-4453-b7be-a6c6ec237694"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgDialogGroup, Assembly-CSharp",
+        "desc": null,
+        "textMaxIndex": 0,
+        "textGroupId": "1010092202_11",
+        "useFixedDialogGroup": false,
+        "fixedDialogGroupId": 0,
+        "dialogs": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp]], mscorlib",
+          "$values": []
+        },
+        "banPT": false,
+        "positionInfo": null,
+        "_output": 29,
+        "nodeId": 16,
+        "index": 10,
+        "parentIndex": 28,
+        "Guid": "4c5aa63b-3834-439b-a1aa-8bd91e757fa1"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgBranch, Assembly-CSharp",
+        "condition": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarCompareUInt32, Assembly-CSharp",
+          "_lhs": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarGetCacheUInt, Assembly-CSharp",
+            "_key": "111009"
+          },
+          "_operatorType": 0,
+          "_rhs": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.UInt32, mscorlib]], Assembly-CSharp",
+            "_value": 44052
+          }
+        },
+        "_successOut": 12,
+        "_failOut": 13,
+        "nodeId": 17,
+        "index": 11,
+        "parentIndex": 46,
+        "Guid": "89255c7e-fdd1-4e7d-94aa-8084bf41565a"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgDialogGroup, Assembly-CSharp",
+        "desc": null,
+        "textMaxIndex": 0,
+        "textGroupId": "1010092202_12",
+        "useFixedDialogGroup": false,
+        "fixedDialogGroupId": 0,
+        "dialogs": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978101_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "嗯哼哼哼哼！\n不愧是能够做999个俯卧撑的大兜丸——",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978101_content",
+                "value": "嗯哼哼哼哼！\n不愧是能够做999个俯卧撑的大兜丸——",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:20",
+              "phraseId": 20,
+              "textGuid": 3220978101,
+              "frameStyleId": 0
+            },
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978102_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "{A加油}不过——师匠的技巧，\n也非常值得我和大兜丸学习。\n这个<style=Highlight>{奖励名}</style>请收下，是谢礼、是也。",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978102_content",
+                "value": "{A加油}不过——师匠的技巧，\n也非常值得我和大兜丸学习。\n这个<style=Highlight>{奖励名}</style>请收下，是谢礼、是也。",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:54",
+              "phraseId": 54,
+              "textGuid": 3220978102,
+              "frameStyleId": 0
+            }
+          ]
+        },
+        "banPT": false,
+        "positionInfo": {
+          "$type": "miHoYo.HYG.GetPosByConfigVar, Assembly-CSharp",
+          "positionVar": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarGetEntityPosition, Assembly-CSharp",
+            "_entityGuid": {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPerformanceActor, Assembly-CSharp",
+              "actorName": "伊佐奇"
+            }
+          },
+          "rotationVar": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarGetEntityEulerAngles, Assembly-CSharp",
+            "_entityGuid": {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPerformanceActor, Assembly-CSharp",
+              "actorName": "伊佐奇"
+            }
+          }
+        },
+        "_output": 53,
+        "nodeId": 18,
+        "index": 12,
+        "parentIndex": 11,
+        "Guid": "fe8fd495-7353-493a-af77-fff8e55a5926"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgDialogGroup, Assembly-CSharp",
+        "desc": null,
+        "textMaxIndex": 0,
+        "textGroupId": "1010092202_13",
+        "useFixedDialogGroup": false,
+        "fixedDialogGroupId": 0,
+        "dialogs": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978103_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "{A惊讶}<style=Highlight>{伊佐奇虫子名}丸</style>，竟然赢了？\n<style=SizeSmall>难道是师匠手下留情了……</style>",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978103_content",
+                "value": "{A惊讶}<style=Highlight>{伊佐奇虫子名}丸</style>，竟然赢了？\n<style=SizeSmall>难道是师匠手下留情了……</style>",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:11",
+              "phraseId": 11,
+              "textGuid": 3220978103,
+              "frameStyleId": 0
+            },
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978104_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "{A抱歉}非常感谢师匠的指导！\n谢礼<style=Highlight>{奖励名}</style>，请收下、是也。",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978104_content",
+                "value": "{A抱歉}非常感谢师匠的指导！\n谢礼<style=Highlight>{奖励名}</style>，请收下、是也。",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:54",
+              "phraseId": 54,
+              "textGuid": 3220978104,
+              "frameStyleId": 0
+            }
+          ]
+        },
+        "banPT": false,
+        "positionInfo": {
+          "$type": "miHoYo.HYG.GetPosByConfigVar, Assembly-CSharp",
+          "positionVar": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarGetEntityPosition, Assembly-CSharp",
+            "_entityGuid": {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPerformanceActor, Assembly-CSharp",
+              "actorName": "伊佐奇"
+            }
+          },
+          "rotationVar": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarGetEntityEulerAngles, Assembly-CSharp",
+            "_entityGuid": {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPerformanceActor, Assembly-CSharp",
+              "actorName": "伊佐奇"
+            }
+          }
+        },
+        "_output": 53,
+        "nodeId": 19,
+        "index": 13,
+        "parentIndex": 11,
+        "Guid": "dfaff088-21f4-4f85-a14c-59173fd4476c"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgDialogGroup, Assembly-CSharp",
+        "desc": null,
+        "textMaxIndex": 0,
+        "textGroupId": "1010092202_14",
+        "useFixedDialogGroup": false,
+        "fixedDialogGroupId": 0,
+        "dialogs": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp]], mscorlib",
+          "$values": []
+        },
+        "banPT": false,
+        "positionInfo": {
+          "$type": "miHoYo.HYG.GetPosByConfigVar, Assembly-CSharp",
+          "positionVar": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarGetEntityPosition, Assembly-CSharp",
+            "_entityGuid": {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPerformanceActor, Assembly-CSharp",
+              "actorName": "伊佐奇"
+            }
+          },
+          "rotationVar": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarGetEntityEulerAngles, Assembly-CSharp",
+            "_entityGuid": {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPerformanceActor, Assembly-CSharp",
+              "actorName": "伊佐奇"
+            }
+          }
+        },
+        "_output": 55,
+        "nodeId": 20,
+        "index": 14,
+        "parentIndex": 27,
+        "Guid": "7cceefb9-da7a-4daf-bab2-7ecaddc4a0af"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformAction, Assembly-CSharp",
+        "action": {
+          "$type": "miHoYo.HYG.Performance.FinishNPCPersonaGame, Assembly-CSharp",
+          "guid": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPerformanceTrigger, Assembly-CSharp"
+          }
+        },
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "成功打开"
+            }
+          ]
+        },
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            76
+          ]
+        },
+        "nodeId": 22,
+        "index": 15,
+        "parentIndex": 41,
+        "Guid": "66654db1-63f4-402c-86dd-9efa6d9ee7d3"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgBranch, Assembly-CSharp",
+        "condition": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarIsInsectFightWin, Assembly-CSharp",
+          "_specialInteractionId": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.UInt32, mscorlib]], Assembly-CSharp",
+            "_value": 8
+          }
+        },
+        "_successOut": 8,
+        "_failOut": 17,
+        "nodeId": 23,
+        "index": 16,
+        "parentIndex": 31,
+        "Guid": "65cef82d-d1b1-45dc-9960-a01581bb32da"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgDialogGroup, Assembly-CSharp",
+        "desc": null,
+        "textMaxIndex": 0,
+        "textGroupId": "1010092202_15",
+        "useFixedDialogGroup": false,
+        "fixedDialogGroupId": 0,
+        "dialogs": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": "",
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_textmap_56",
+                "value": "",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "test 一段屯配的酷炫的虫虫打斗镜头",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_textmap_57",
+                "value": "test 一段屯配的酷炫的虫虫打斗镜头",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseId": 0,
+              "textGuid": 0,
+              "frameStyleId": 0
+            }
+          ]
+        },
+        "banPT": false,
+        "positionInfo": {
+          "$type": "miHoYo.HYG.GetPosByConfigVar, Assembly-CSharp",
+          "positionVar": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarGetEntityPosition, Assembly-CSharp",
+            "_entityGuid": {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPerformanceActor, Assembly-CSharp",
+              "actorName": "伊佐奇"
+            }
+          },
+          "rotationVar": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarGetEntityEulerAngles, Assembly-CSharp",
+            "_entityGuid": {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPerformanceActor, Assembly-CSharp",
+              "actorName": "伊佐奇"
+            }
+          }
+        },
+        "_output": 28,
+        "nodeId": 24,
+        "index": 17,
+        "parentIndex": 16,
+        "Guid": "3202c3e9-c025-49ec-a622-87a24c4d5751"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgDialogGroup, Assembly-CSharp",
+        "desc": null,
+        "textMaxIndex": 0,
+        "textGroupId": "1010092202_16",
+        "useFixedDialogGroup": false,
+        "fixedDialogGroupId": 0,
+        "dialogs": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978081_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "{A疑惑}嗯呜？师匠、好像没带上自己的<ruby:可对战甲虫>对战搭档</ruby>。",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978081_content",
+                "value": "{A疑惑}嗯呜？师匠、好像没带上自己的<ruby:可对战甲虫>对战搭档</ruby>。",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:11",
+              "phraseId": 11,
+              "textGuid": 3220978081,
+              "frameStyleId": 0
+            }
+          ]
+        },
+        "banPT": false,
+        "positionInfo": null,
+        "_output": 19,
+        "nodeId": 27,
+        "index": 18,
+        "parentIndex": 21,
+        "Guid": "b7337011-725c-4bcb-9fd1-d5aa6aa49a2f"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgChoiceGroup, Assembly-CSharp",
+        "showFavorTitle": false,
+        "showFavorLockTips": false,
+        "isShowOnlineBuyLimitInfo": false,
+        "hideDialogContent": false,
+        "optionPanelStyle": 0,
+        "dynamicType": 0,
+        "selectTimes": null,
+        "selectTagCounts": null,
+        "parentTagNew": {
+          "$type": "miHoYo.HYG.GameplayTags.GameplayTag, Assembly-CSharp",
+          "TagId": 0
+        },
+        "avoidTagsNew": null,
+        "additionTagsNew": null,
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.CfgChoiceInfo, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.CfgChoiceInfo, Assembly-CSharp",
+              "condition": null,
+              "isSubordinateOption": false,
+              "style": 0,
+              "newIconId": 0,
+              "choiceContent": {
+                "$type": "miHoYo.HYG.Performance.ChoiceContent, Assembly-CSharp",
+                "useContentSelector": false,
+                "content": "马上去找。",
+                "content_l10n": {
+                  "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                  "textId": "Performance_1010092202_3220978082_content",
+                  "value": "马上去找。",
+                  "duration": null,
+                  "durationMap": null,
+                  "chatType": 0
+                },
+                "contentSelector": {
+                  "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.StringSelectorItem, Assembly-CSharp]], mscorlib",
+                  "$values": []
+                },
+                "desc": null,
+                "textId": 0,
+                "textGuid": 3220978082
+              },
+              "choiceId": 1
+            }
+          ]
+        },
+        "textGroupId": "1010092202_17",
+        "textMaxIndex": 0,
+        "choiceMaxIndex": 1,
+        "_dynamicOut": -1,
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            20
+          ]
+        },
+        "nodeId": 28,
+        "index": 19,
+        "parentIndex": 18,
+        "Guid": "6d010d77-2463-4f72-bfdc-bf6af8885bd5"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgDialogGroup, Assembly-CSharp",
+        "desc": null,
+        "textMaxIndex": 0,
+        "textGroupId": "1010092202_18",
+        "useFixedDialogGroup": false,
+        "fixedDialogGroupId": 0,
+        "dialogs": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978083_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "明白、师匠！",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978083_content",
+                "value": "明白、师匠！",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:9",
+              "phraseId": 9,
+              "textGuid": 3220978083,
+              "frameStyleId": 0
+            }
+          ]
+        },
+        "banPT": false,
+        "positionInfo": null,
+        "_output": -1,
+        "nodeId": 29,
+        "index": 20,
+        "parentIndex": 19,
+        "Guid": "22533969-ff6e-4827-9c61-40e0fec6d9c0"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgBranch, Assembly-CSharp",
+        "condition": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarHasRequiredInsectInPacket, Assembly-CSharp",
+          "_specialInteractionId": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.UInt32, mscorlib]], Assembly-CSharp",
+            "_value": 8
+          }
+        },
+        "_successOut": 22,
+        "_failOut": 18,
+        "nodeId": 31,
+        "index": 21,
+        "parentIndex": 0,
+        "Guid": "62777339-cd47-4068-bde1-fb58aa6aa901"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgBranch, Assembly-CSharp",
+        "condition": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckFacingClearance, Assembly-CSharp",
+          "_owner": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPerformanceActor, Assembly-CSharp",
+            "actorName": "PerformTrigger"
+          },
+          "_target": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPerformanceActor, Assembly-CSharp",
+            "actorName": "Player"
+          },
+          "_needdistance": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Single, mscorlib]], Assembly-CSharp",
+            "_value": 1.7
+          }
+        },
+        "_successOut": 1,
+        "_failOut": 23,
+        "nodeId": 32,
+        "index": 22,
+        "parentIndex": 21,
+        "Guid": "6db92765-c953-43f5-9f01-45902fcf9fa5"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgDialogGroup, Assembly-CSharp",
+        "desc": null,
+        "textMaxIndex": 0,
+        "textGroupId": "1010092202_19",
+        "useFixedDialogGroup": false,
+        "fixedDialogGroupId": 0,
+        "dialogs": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978084_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "嗯呜呜……这个场地，不适合对战。\n{A加油}到空旷的场地再正式开始吧，师匠！",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978084_content",
+                "value": "嗯呜呜……这个场地，不适合对战。\n{A加油}到空旷的场地再正式开始吧，师匠！",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:13",
+              "phraseId": 13,
+              "textGuid": 3220978084,
+              "frameStyleId": 0
+            }
+          ]
+        },
+        "banPT": false,
+        "positionInfo": null,
+        "_output": -1,
+        "nodeId": 33,
+        "index": 23,
+        "parentIndex": 22,
+        "Guid": "f03515a1-78ac-45d4-96d6-b4bda3d86f5a"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgStartParallel, Assembly-CSharp",
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            9,
+            48
+          ]
+        },
+        "nodeId": 37,
+        "index": 24,
+        "parentIndex": 73,
+        "Guid": "1c699440-5180-4e9c-bc00-8b24f36d66d7"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformAction, Assembly-CSharp",
+        "action": {
+          "$type": "miHoYo.HYG.Performance.InsectFight_WinHint, Assembly-CSharp",
+          "duration": 3.0
+        },
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "结束"
+            }
+          ]
+        },
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            27
+          ]
+        },
+        "nodeId": 38,
+        "index": 25,
+        "parentIndex": 52,
+        "Guid": "cd18bbe8-ae22-427e-8d34-58094fb7c6b6"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformAction, Assembly-CSharp",
+        "action": {
+          "$type": "miHoYo.HYG.Performance.InsectFight_WinHint, Assembly-CSharp",
+          "duration": 3.0
+        },
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "结束"
+            }
+          ]
+        },
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            29
+          ]
+        },
+        "nodeId": 39,
+        "index": 26,
+        "parentIndex": 49,
+        "Guid": "214c580c-741e-47f9-9fa1-265e6c4cbf0b"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgEndParallel, Assembly-CSharp",
+        "_output": 14,
+        "nodeId": 40,
+        "index": 27,
+        "parentIndex": 25,
+        "Guid": "139b8ca5-8f51-48fb-aa50-1171a0e166ff"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgStartParallel, Assembly-CSharp",
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            10,
+            49
+          ]
+        },
+        "nodeId": 41,
+        "index": 28,
+        "parentIndex": 17,
+        "Guid": "d35c899d-fde2-4329-8588-b1fb4e6c33cc"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgEndParallel, Assembly-CSharp",
+        "_output": 74,
+        "nodeId": 42,
+        "index": 29,
+        "parentIndex": 26,
+        "Guid": "bc726ff5-64ee-4b15-a636-5d4f9529f392"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformAction, Assembly-CSharp",
+        "action": {
+          "$type": "miHoYo.HYG.Performance.InsectFight_PreparePhase, Assembly-CSharp",
+          "specialInteractionId": 8
+        },
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "成功"
+            },
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "失败"
+            }
+          ]
+        },
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            40,
+            40
+          ]
+        },
+        "nodeId": 48,
+        "index": 30,
+        "parentIndex": -1,
+        "Guid": "385a0fab-bb2c-4244-b8e3-23f8244f40ba"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformAction, Assembly-CSharp",
+        "action": {
+          "$type": "miHoYo.HYG.Performance.SetFacingDistance, Assembly-CSharp",
+          "actorAKey": "Player",
+          "actorBKey": "伊佐奇",
+          "distance": 1.7,
+          "speed": 99.0
+        },
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "完成"
+            }
+          ]
+        },
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            16
+          ]
+        },
+        "nodeId": 51,
+        "index": 31,
+        "parentIndex": 63,
+        "Guid": "924292d5-e772-435b-a6f0-6e13514eaf32"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformAction, Assembly-CSharp",
+        "action": {
+          "$type": "miHoYo.HYG.Performance.InsectFight_CreatePreviewInsect, Assembly-CSharp",
+          "specialInteractionId": 8,
+          "actorKey": "伊佐奇",
+          "insectCreateDistance": 0.3,
+          "actorInsectKey": "伊佐奇虫子"
+        },
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "成功"
+            },
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "失败"
+            }
+          ]
+        },
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            34,
+            34
+          ]
+        },
+        "nodeId": 52,
+        "index": 32,
+        "parentIndex": 36,
+        "Guid": "b9400b7b-88be-4540-bcd9-4454651e9b7a"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformAction, Assembly-CSharp",
+        "action": {
+          "$type": "miHoYo.HYG.Performance.InsectFight_PickPhase, Assembly-CSharp",
+          "specialInteractionId": 8,
+          "actorAKey": "Player",
+          "insectCreateDistance": -0.5,
+          "actorAInsectKey": "玩家虫子"
+        },
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "开始斗虫"
+            },
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "退出选虫"
+            }
+          ]
+        },
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            59,
+            51
+          ]
+        },
+        "nodeId": 53,
+        "index": 33,
+        "parentIndex": 50,
+        "Guid": "a9a1d6b6-3f44-4b3f-82f2-1e92f9cacc1d"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformAction, Assembly-CSharp",
+        "action": {
+          "$type": "miHoYo.HYG.Performance.DitherAvatar, Assembly-CSharp",
+          "actorName": "Player",
+          "ditherTime": 0.0,
+          "shouldHideShadow": true
+        },
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "默认"
+            }
+          ]
+        },
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            45
+          ]
+        },
+        "nodeId": 56,
+        "index": 34,
+        "parentIndex": 32,
+        "Guid": "c08b4573-3e5c-4219-8fe5-b995fd149806"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgDialogGroup, Assembly-CSharp",
+        "desc": null,
+        "textMaxIndex": 0,
+        "textGroupId": "1010092202_23",
+        "useFixedDialogGroup": false,
+        "fixedDialogGroupId": 0,
+        "dialogs": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978097_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "难道说……师匠还没准备好？",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978097_content",
+                "value": "难道说……师匠还没准备好？",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:11",
+              "phraseId": 11,
+              "textGuid": 3220978097,
+              "frameStyleId": 0
+            }
+          ]
+        },
+        "banPT": false,
+        "positionInfo": null,
+        "_output": 36,
+        "nodeId": 59,
+        "index": 35,
+        "parentIndex": 39,
+        "Guid": "a02e5d4b-a76c-4083-ad15-f7095979fc86"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgChoiceGroup, Assembly-CSharp",
+        "showFavorTitle": false,
+        "showFavorLockTips": false,
+        "isShowOnlineBuyLimitInfo": false,
+        "hideDialogContent": false,
+        "optionPanelStyle": 0,
+        "dynamicType": 0,
+        "selectTimes": null,
+        "selectTagCounts": null,
+        "parentTagNew": {
+          "$type": "miHoYo.HYG.GameplayTags.GameplayTag, Assembly-CSharp",
+          "TagId": 0
+        },
+        "avoidTagsNew": null,
+        "additionTagsNew": null,
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.CfgChoiceInfo, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.CfgChoiceInfo, Assembly-CSharp",
+              "condition": null,
+              "isSubordinateOption": false,
+              "style": 0,
+              "newIconId": 0,
+              "choiceContent": {
+                "$type": "miHoYo.HYG.Performance.ChoiceContent, Assembly-CSharp",
+                "useContentSelector": false,
+                "content": "准备好了！我的搭档是——",
+                "content_l10n": {
+                  "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                  "textId": "Performance_1010092202_3220978098_content",
+                  "value": "准备好了！我的搭档是——",
+                  "duration": null,
+                  "durationMap": null,
+                  "chatType": 0
+                },
+                "contentSelector": {
+                  "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.StringSelectorItem, Assembly-CSharp]], mscorlib",
+                  "$values": []
+                },
+                "desc": null,
+                "textId": 0,
+                "textGuid": 3220978098
+              },
+              "choiceId": 1
+            },
+            {
+              "$type": "miHoYo.HYG.Performance.CfgChoiceInfo, Assembly-CSharp",
+              "condition": null,
+              "isSubordinateOption": false,
+              "style": 0,
+              "newIconId": 0,
+              "choiceContent": {
+                "$type": "miHoYo.HYG.Performance.ChoiceContent, Assembly-CSharp",
+                "useContentSelector": false,
+                "content": "我要再准备一下……",
+                "content_l10n": {
+                  "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                  "textId": "Performance_1010092202_3220978099_content",
+                  "value": "我要再准备一下……",
+                  "duration": null,
+                  "durationMap": null,
+                  "chatType": 0
+                },
+                "contentSelector": {
+                  "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.StringSelectorItem, Assembly-CSharp]], mscorlib",
+                  "$values": []
+                },
+                "desc": null,
+                "textId": 0,
+                "textGuid": 3220978099
+              },
+              "choiceId": 2
+            }
+          ]
+        },
+        "textGroupId": "1010092202_24",
+        "textMaxIndex": 0,
+        "choiceMaxIndex": 2,
+        "_dynamicOut": -1,
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            32,
+            38
+          ]
+        },
+        "nodeId": 60,
+        "index": 36,
+        "parentIndex": 35,
+        "Guid": "64ab9b26-8439-4624-b9d7-fb7a3cb98b4c"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformAction, Assembly-CSharp",
+        "action": {
+          "$type": "miHoYo.HYG.Performance.UnditherAvatar, Assembly-CSharp",
+          "actorName": "Player",
+          "ditherTime": 0.0
+        },
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "默认"
+            }
+          ]
+        },
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            39
+          ]
+        },
+        "nodeId": 62,
+        "index": 37,
+        "parentIndex": 43,
+        "Guid": "2bf2c92f-42d0-4afb-837f-c2fe7057cd21"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgDialogGroup, Assembly-CSharp",
+        "desc": null,
+        "textMaxIndex": 0,
+        "textGroupId": "1010092202_25",
+        "useFixedDialogGroup": false,
+        "fixedDialogGroupId": 0,
+        "dialogs": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978100_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "{A加油}嗯唔！\n我、会做好准备，随时迎战！\n师匠有空一定要来对战、是也。",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978100_content",
+                "value": "{A加油}嗯唔！\n我、会做好准备，随时迎战！\n师匠有空一定要来对战、是也。",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:9",
+              "phraseId": 9,
+              "textGuid": 3220978100,
+              "frameStyleId": 0
+            }
+          ]
+        },
+        "banPT": false,
+        "positionInfo": null,
+        "_output": 42,
+        "nodeId": 63,
+        "index": 38,
+        "parentIndex": 36,
+        "Guid": "d04f9d26-8678-4d51-a0a5-dbf4d92d24ef"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformAction, Assembly-CSharp",
+        "action": {
+          "$type": "miHoYo.HYG.Performance.DestroyLocalEntityActor, Assembly-CSharp",
+          "entityActorKey": "伊佐奇虫子"
+        },
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "完成"
+            }
+          ]
+        },
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            35
+          ]
+        },
+        "nodeId": 79,
+        "index": 39,
+        "parentIndex": 37,
+        "Guid": "381c3c45-a5d2-4e12-90bc-53498542619b"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformAction, Assembly-CSharp",
+        "action": {
+          "$type": "miHoYo.HYG.Performance.SaveToCache, Assembly-CSharp",
+          "key": "111009",
+          "value": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarGetLastNpcInsectId, Assembly-CSharp",
+            "_specialInteractionId": {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.UInt32, mscorlib]], Assembly-CSharp",
+              "_value": 8
+            }
+          },
+          "forceOverride": false
+        },
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "默认"
+            }
+          ]
+        },
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            0
+          ]
+        },
+        "nodeId": 82,
+        "index": 40,
+        "parentIndex": 30,
+        "Guid": "71369bee-3442-4a46-9584-425b43932d53"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformAction, Assembly-CSharp",
+        "action": {
+          "$type": "miHoYo.HYG.Performance.InsectFight_ResetCamera, Assembly-CSharp"
+        },
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "结束"
+            }
+          ]
+        },
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            15
+          ]
+        },
+        "nodeId": 84,
+        "index": 41,
+        "parentIndex": 53,
+        "Guid": "9432644b-a25c-4cab-861c-a9206ceaa12a"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformAction, Assembly-CSharp",
+        "action": {
+          "$type": "miHoYo.HYG.Performance.InsectFight_ResetCamera, Assembly-CSharp"
+        },
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "结束"
+            }
+          ]
+        },
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            -1
+          ]
+        },
+        "nodeId": 85,
+        "index": 42,
+        "parentIndex": 38,
+        "Guid": "f0bd7177-239c-4b1f-a11f-649e92d87ef3"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformAction, Assembly-CSharp",
+        "action": {
+          "$type": "miHoYo.HYG.Performance.InsectFight_ResetCamera, Assembly-CSharp"
+        },
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "结束"
+            }
+          ]
+        },
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            37
+          ]
+        },
+        "nodeId": 86,
+        "index": 43,
+        "parentIndex": 47,
+        "Guid": "102f8540-0458-4392-934d-b9820ae6a24c"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformAction, Assembly-CSharp",
+        "action": {
+          "$type": "miHoYo.HYG.Performance.ShowCachedAddItemTip, Assembly-CSharp"
+        },
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "成功"
+            }
+          ]
+        },
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            -1
+          ]
+        },
+        "nodeId": 87,
+        "index": 44,
+        "parentIndex": 72,
+        "Guid": "ccb0ad6e-ea0a-444f-838f-7e448863bf52"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgDialogGroup, Assembly-CSharp",
+        "desc": null,
+        "textMaxIndex": 0,
+        "textGroupId": "1010092202_32",
+        "useFixedDialogGroup": false,
+        "fixedDialogGroupId": 0,
+        "dialogs": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp]], mscorlib",
+          "$values": []
+        },
+        "banPT": false,
+        "positionInfo": {
+          "$type": "miHoYo.HYG.GetPosByConfigVar, Assembly-CSharp",
+          "positionVar": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarGetEntityPosition, Assembly-CSharp",
+            "_entityGuid": {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPerformanceActor, Assembly-CSharp",
+              "actorName": "伊佐奇"
+            }
+          },
+          "rotationVar": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarGetEntityEulerAngles, Assembly-CSharp",
+            "_entityGuid": {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPerformanceActor, Assembly-CSharp",
+              "actorName": "伊佐奇"
+            }
+          }
+        },
+        "_output": 50,
+        "nodeId": 88,
+        "index": 45,
+        "parentIndex": 34,
+        "Guid": "d38bd49e-464f-4995-87a9-2e887e9e593f"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgDialogGroup, Assembly-CSharp",
+        "desc": null,
+        "textMaxIndex": 0,
+        "textGroupId": "1010092202_35",
+        "useFixedDialogGroup": false,
+        "fixedDialogGroupId": 0,
+        "dialogs": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp]], mscorlib",
+          "$values": []
+        },
+        "banPT": false,
+        "positionInfo": null,
+        "_output": 11,
+        "nodeId": 91,
+        "index": 46,
+        "parentIndex": 74,
+        "Guid": "6dbf832e-5ecf-4167-aac4-e90c20cc1df7"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgDialogGroup, Assembly-CSharp",
+        "desc": null,
+        "textMaxIndex": 0,
+        "textGroupId": "1010092202_36",
+        "useFixedDialogGroup": false,
+        "fixedDialogGroupId": 0,
+        "dialogs": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp]], mscorlib",
+          "$values": []
+        },
+        "banPT": false,
+        "positionInfo": null,
+        "_output": 43,
+        "nodeId": 92,
+        "index": 47,
+        "parentIndex": 51,
+        "Guid": "694e1c74-7084-4b5e-a057-6177a1be8d2a"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgWait, Assembly-CSharp",
+        "configVarTime": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedFloat, Assembly-CSharp",
+          "_value": 1.0
+        },
+        "_output": 52,
+        "nodeId": 97,
+        "index": 48,
+        "parentIndex": 24,
+        "Guid": "966c7875-2f48-4492-90ac-6bc7d9b3edc7"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgWait, Assembly-CSharp",
+        "configVarTime": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedFloat, Assembly-CSharp",
+          "_value": 1.0
+        },
+        "_output": 26,
+        "nodeId": 98,
+        "index": 49,
+        "parentIndex": 28,
+        "Guid": "5a912985-6887-4486-ad66-46ca5c927d93"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformAction, Assembly-CSharp",
+        "action": {
+          "$type": "miHoYo.HYG.Performance.BroadcastGameplayEvent, Assembly-CSharp",
+          "eventTag": {
+            "$type": "miHoYo.HYG.GameplayTags.GameplayTag, Assembly-CSharp",
+            "TagId": 1177624210
+          },
+          "actorName": "PerformTrigger"
+        },
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "默认"
+            }
+          ]
+        },
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            33
+          ]
+        },
+        "nodeId": 99,
+        "index": 50,
+        "parentIndex": 45,
+        "Guid": "436d103c-39a8-46b6-bb15-0623a56d4c6b"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformAction, Assembly-CSharp",
+        "action": {
+          "$type": "miHoYo.HYG.Performance.BroadcastGameplayEvent, Assembly-CSharp",
+          "eventTag": {
+            "$type": "miHoYo.HYG.GameplayTags.GameplayTag, Assembly-CSharp",
+            "TagId": 1435782813
+          },
+          "actorName": "PerformTrigger"
+        },
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "默认"
+            }
+          ]
+        },
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            47
+          ]
+        },
+        "nodeId": 100,
+        "index": 51,
+        "parentIndex": 33,
+        "Guid": "d23773de-bb1e-4d63-865f-8fc94ddc733d"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformAction, Assembly-CSharp",
+        "action": {
+          "$type": "miHoYo.HYG.Performance.BroadcastGameplayEvent, Assembly-CSharp",
+          "eventTag": {
+            "$type": "miHoYo.HYG.GameplayTags.GameplayTag, Assembly-CSharp",
+            "TagId": 1733557476
+          },
+          "actorName": "PerformTrigger"
+        },
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "默认"
+            }
+          ]
+        },
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            25
+          ]
+        },
+        "nodeId": 101,
+        "index": 52,
+        "parentIndex": 48,
+        "Guid": "54f6c613-9502-4ad5-8eda-e514125782f3"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformAction, Assembly-CSharp",
+        "action": {
+          "$type": "miHoYo.HYG.Performance.BroadcastGameplayEvent, Assembly-CSharp",
+          "eventTag": {
+            "$type": "miHoYo.HYG.GameplayTags.GameplayTag, Assembly-CSharp",
+            "TagId": 1435782813
+          },
+          "actorName": "PerformTrigger"
+        },
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "默认"
+            }
+          ]
+        },
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            41
+          ]
+        },
+        "nodeId": 103,
+        "index": 53,
+        "parentIndex": 13,
+        "Guid": "84267c7e-7ec6-4f04-8f6f-fd98ee660546"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgDialogGroup, Assembly-CSharp",
+        "desc": null,
+        "textMaxIndex": 0,
+        "textGroupId": "1010092202_40",
+        "useFixedDialogGroup": false,
+        "fixedDialogGroupId": 0,
+        "dialogs": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3244756128_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "{A加油}嗯嗯！不愧是<style=PlayerName>{玩家昵称}</style>——\n在对战中首次赢过我了！",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3244756128_content",
+                "value": "{A加油}嗯嗯！不愧是<style=PlayerName>{玩家昵称}</style>——\n在对战中首次赢过我了！",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:9",
+              "phraseId": 9,
+              "textGuid": 3244756128,
+              "frameStyleId": 0
+            },
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3244756129_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "这份象征勇气与力量的谢礼——\n<style=Highlight>{木大兜丸奖励}和它的创想卡</style>！\n师匠请务必收下！",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3244756129_content",
+                "value": "这份象征勇气与力量的谢礼——\n<style=Highlight>{木大兜丸奖励}和它的创想卡</style>！\n师匠请务必收下！",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:54",
+              "phraseId": 54,
+              "textGuid": 3244756129,
+              "frameStyleId": 0
+            },
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3244756130_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "{A笑哈哈}感谢一直以来的指导，\n等到师匠第10次获胜时，\n我、还会给师匠准备新的谢礼！",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3244756130_content",
+                "value": "{A笑哈哈}感谢一直以来的指导，\n等到师匠第10次获胜时，\n我、还会给师匠准备新的谢礼！",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:0",
+              "phraseId": 0,
+              "textGuid": 3244756130,
+              "frameStyleId": 0
+            }
+          ]
+        },
+        "banPT": false,
+        "positionInfo": null,
+        "_output": 70,
+        "nodeId": 104,
+        "index": 54,
+        "parentIndex": 68,
+        "Guid": "ad28ba4a-2068-45a2-89c0-7bb8ccd6fa29"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgNextSelector, Assembly-CSharp",
+        "selectors": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.SelectorItem, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.SelectorItem, Assembly-CSharp",
+              "id": 0,
+              "conditionWrapper": {
+                "$type": "miHoYo.HYG.SelectorCondition, Assembly-CSharp",
+                "desc": null,
+                "condition": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedLogicAnd, Assembly-CSharp",
+                  "_operands": {
+                    "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+                    "$values": [
+                      {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarCompareUInt32, Assembly-CSharp",
+                        "_lhs": {
+                          "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNpcTrackerTriggerCount, Assembly-CSharp",
+                          "_npcId": {
+                            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                            "_value": 1009
+                          },
+                          "_trackerConfigId": {
+                            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                            "_value": 101016
+                          }
+                        },
+                        "_operatorType": 0,
+                        "_rhs": {
+                          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                          "_value": 1
+                        }
+                      },
+                      {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetWatcherBool, Assembly-CSharp",
+                        "key": {
+                          "$type": "miHoYo.HYG.WatcherKey, Assembly-CSharp",
+                          "key": 370,
+                          "name": "伊佐奇斗虫_玩家胜利A",
+                          "valueType": 2,
+                          "temp": false
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "isExclusive": true,
+              "exclusivePossibility": 100,
+              "useConfigVarWeight": false,
+              "weight": 1.0,
+              "configVarWeight": null,
+              "record": false,
+              "memoryStrKey": null,
+              "memoryKey": 0,
+              "deltaWeight": 0.0
+            },
+            {
+              "$type": "miHoYo.HYG.SelectorItem, Assembly-CSharp",
+              "id": 0,
+              "conditionWrapper": {
+                "$type": "miHoYo.HYG.SelectorCondition, Assembly-CSharp",
+                "desc": null,
+                "condition": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedLogicAnd, Assembly-CSharp",
+                  "_operands": {
+                    "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+                    "$values": [
+                      {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarCompareUInt32, Assembly-CSharp",
+                        "_lhs": {
+                          "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNpcTrackerTriggerCount, Assembly-CSharp",
+                          "_npcId": {
+                            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                            "_value": 1009
+                          },
+                          "_trackerConfigId": {
+                            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                            "_value": 101016
+                          }
+                        },
+                        "_operatorType": 0,
+                        "_rhs": {
+                          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                          "_value": 10
+                        }
+                      },
+                      {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetWatcherBool, Assembly-CSharp",
+                        "key": {
+                          "$type": "miHoYo.HYG.WatcherKey, Assembly-CSharp",
+                          "key": 371,
+                          "name": "伊佐奇斗虫_玩家胜利B",
+                          "valueType": 2,
+                          "temp": false
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "isExclusive": true,
+              "exclusivePossibility": 100,
+              "useConfigVarWeight": false,
+              "weight": 1.0,
+              "configVarWeight": null,
+              "record": false,
+              "memoryStrKey": null,
+              "memoryKey": 0,
+              "deltaWeight": 0.0
+            },
+            {
+              "$type": "miHoYo.HYG.SelectorItem, Assembly-CSharp",
+              "id": 0,
+              "conditionWrapper": {
+                "$type": "miHoYo.HYG.SelectorCondition, Assembly-CSharp",
+                "desc": null,
+                "condition": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedLogicAnd, Assembly-CSharp",
+                  "_operands": {
+                    "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+                    "$values": [
+                      {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarCompareUInt32, Assembly-CSharp",
+                        "_lhs": {
+                          "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNpcTrackerTriggerCount, Assembly-CSharp",
+                          "_npcId": {
+                            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                            "_value": 1009
+                          },
+                          "_trackerConfigId": {
+                            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                            "_value": 101016
+                          }
+                        },
+                        "_operatorType": 0,
+                        "_rhs": {
+                          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                          "_value": 20
+                        }
+                      },
+                      {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetWatcherBool, Assembly-CSharp",
+                        "key": {
+                          "$type": "miHoYo.HYG.WatcherKey, Assembly-CSharp",
+                          "key": 372,
+                          "name": "伊佐奇斗虫_玩家胜利C",
+                          "valueType": 2,
+                          "temp": false
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "isExclusive": true,
+              "exclusivePossibility": 100,
+              "useConfigVarWeight": false,
+              "weight": 1.0,
+              "configVarWeight": null,
+              "record": false,
+              "memoryStrKey": null,
+              "memoryKey": 0,
+              "deltaWeight": 0.0
+            },
+            {
+              "$type": "miHoYo.HYG.SelectorItem, Assembly-CSharp",
+              "id": 0,
+              "conditionWrapper": {
+                "$type": "miHoYo.HYG.SelectorCondition, Assembly-CSharp",
+                "desc": null,
+                "condition": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedLogicAnd, Assembly-CSharp",
+                  "_operands": {
+                    "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+                    "$values": [
+                      {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarCompareUInt32, Assembly-CSharp",
+                        "_lhs": {
+                          "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNpcTrackerTriggerCount, Assembly-CSharp",
+                          "_npcId": {
+                            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                            "_value": 1009
+                          },
+                          "_trackerConfigId": {
+                            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                            "_value": 101016
+                          }
+                        },
+                        "_operatorType": 0,
+                        "_rhs": {
+                          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                          "_value": 30
+                        }
+                      },
+                      {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetWatcherBool, Assembly-CSharp",
+                        "key": {
+                          "$type": "miHoYo.HYG.WatcherKey, Assembly-CSharp",
+                          "key": 373,
+                          "name": "伊佐奇斗虫_玩家胜利D",
+                          "valueType": 2,
+                          "temp": false
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "isExclusive": true,
+              "exclusivePossibility": 100,
+              "useConfigVarWeight": false,
+              "weight": 1.0,
+              "configVarWeight": null,
+              "record": false,
+              "memoryStrKey": null,
+              "memoryKey": 0,
+              "deltaWeight": 0.0
+            },
+            {
+              "$type": "miHoYo.HYG.SelectorItem, Assembly-CSharp",
+              "id": 0,
+              "conditionWrapper": {
+                "$type": "miHoYo.HYG.SelectorCondition, Assembly-CSharp",
+                "desc": null,
+                "condition": null
+              },
+              "isExclusive": false,
+              "exclusivePossibility": 100,
+              "useConfigVarWeight": false,
+              "weight": 1.0,
+              "configVarWeight": null,
+              "record": false,
+              "memoryStrKey": null,
+              "memoryKey": 0,
+              "deltaWeight": 0.0
+            }
+          ]
+        },
+        "needCache": false,
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            68,
+            66,
+            65,
+            64,
+            69
+          ]
+        },
+        "nodeId": 105,
+        "index": 55,
+        "parentIndex": 14,
+        "Guid": "4d4b6c0f-c817-4887-a48a-21ec8d47cb8a"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgDialogGroup, Assembly-CSharp",
+        "desc": null,
+        "textMaxIndex": 0,
+        "textGroupId": "1010092202_41",
+        "useFixedDialogGroup": false,
+        "fixedDialogGroupId": 0,
+        "dialogs": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3244756131_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "{A点头}我就知道，师匠拥有不可小觑的力量！\n这是第10次在和我的斗虫对战中获胜。\n我也要更加努力地训练、变强才行！",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3244756131_content",
+                "value": "{A点头}我就知道，师匠拥有不可小觑的力量！\n这是第10次在和我的斗虫对战中获胜。\n我也要更加努力地训练、变强才行！",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:9",
+              "phraseId": 9,
+              "textGuid": 3244756131,
+              "frameStyleId": 0
+            },
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3244756132_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "{A加油}这个<style=Highlight>{铜大兜丸奖励}和它的创想卡</style>，是我亲手准备的！\n请一定要收下、是也！",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3244756132_content",
+                "value": "{A加油}这个<style=Highlight>{铜大兜丸奖励}和它的创想卡</style>，是我亲手准备的！\n请一定要收下、是也！",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:54",
+              "phraseId": 54,
+              "textGuid": 3244756132,
+              "frameStyleId": 0
+            },
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3244756133_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "还有还有！等到师匠第20次获得胜利时，\n我还有准备超——用心级的谢礼，\n可以期待一下！嗯！",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3244756133_content",
+                "value": "还有还有！等到师匠第20次获得胜利时，\n我还有准备超——用心级的谢礼，\n可以期待一下！嗯！",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:0",
+              "phraseId": 0,
+              "textGuid": 3244756133,
+              "frameStyleId": 0
+            }
+          ]
+        },
+        "banPT": false,
+        "positionInfo": null,
+        "_output": 70,
+        "nodeId": 106,
+        "index": 56,
+        "parentIndex": 66,
+        "Guid": "55593e43-7dc1-4c9e-897e-687976797b76"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgDialogGroup, Assembly-CSharp",
+        "desc": null,
+        "textMaxIndex": 0,
+        "textGroupId": "1010092202_42",
+        "useFixedDialogGroup": false,
+        "fixedDialogGroupId": 0,
+        "dialogs": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3244756134_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "师匠对斗虫的认真，是我的榜样！\n我算算，嗯唔嗯唔……这应该是……\n师匠第20次在对战中获胜！？好、好厉害！",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3244756134_content",
+                "value": "师匠对斗虫的认真，是我的榜样！\n我算算，嗯唔嗯唔……这应该是……\n师匠第20次在对战中获胜！？好、好厉害！",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:9",
+              "phraseId": 9,
+              "textGuid": 3244756134,
+              "frameStyleId": 0
+            },
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3244756135_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "{A加油}请，一定要收下我精心准备的——\n<style=Highlight>{铁大兜丸奖励}和它的创想卡</style>、是也！",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3244756135_content",
+                "value": "{A加油}请，一定要收下我精心准备的——\n<style=Highlight>{铁大兜丸奖励}和它的创想卡</style>、是也！",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:54",
+              "phraseId": 54,
+              "textGuid": 3244756135,
+              "frameStyleId": 0
+            },
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3244756136_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "{A惊讶}等到师匠第30次获胜时，\n我还有新的谢礼要送———已经猜到了？！\n<style=SizeSmall>嗯嗯嗯嗯……真、真的这么好猜吗？</style>",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3244756136_content",
+                "value": "{A惊讶}等到师匠第30次获胜时，\n我还有新的谢礼要送———已经猜到了？！\n<style=SizeSmall>嗯嗯嗯嗯……真、真的这么好猜吗？</style>",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:11",
+              "phraseId": 11,
+              "textGuid": 3244756136,
+              "frameStyleId": 0
+            }
+          ]
+        },
+        "banPT": false,
+        "positionInfo": null,
+        "_output": 70,
+        "nodeId": 107,
+        "index": 57,
+        "parentIndex": 65,
+        "Guid": "b10d6c74-c014-4d98-83e7-3c71fa445f72"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgDialogGroup, Assembly-CSharp",
+        "desc": null,
+        "textMaxIndex": 0,
+        "textGroupId": "1010092202_43",
+        "useFixedDialogGroup": false,
+        "fixedDialogGroupId": 0,
+        "dialogs": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3244756137_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "{A加油}这已经是第30次赢过我了！\n师匠……果然是心之友——\n和假面捕士英雄一样，厉害！",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3244756137_content",
+                "value": "{A加油}这已经是第30次赢过我了！\n师匠……果然是心之友——\n和假面捕士英雄一样，厉害！",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "alias:27:1009",
+              "phraseId": 27,
+              "textGuid": 3244756137,
+              "frameStyleId": 0
+            },
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3244756138_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "{A看我的}这次的谢礼，\n是<style=Highlight>{银大兜丸奖励}和它的创想卡</style>！\n<style=SizeSmall>闪闪发光、和黄金大兜丸雕像一样——没有银金属成分。</style>",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3244756138_content",
+                "value": "{A看我的}这次的谢礼，\n是<style=Highlight>{银大兜丸奖励}和它的创想卡</style>！\n<style=SizeSmall>闪闪发光、和黄金大兜丸雕像一样——没有银金属成分。</style>",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:0",
+              "phraseId": 0,
+              "textGuid": 3244756138,
+              "frameStyleId": 0
+            },
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3244756139_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "{A笑哈哈}我的谢礼，已经全部送完、是也。\n不过，今后，师匠也要和我一直、一直\n切磋下去，嗯！",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3244756139_content",
+                "value": "{A笑哈哈}我的谢礼，已经全部送完、是也。\n不过，今后，师匠也要和我一直、一直\n切磋下去，嗯！",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:19",
+              "phraseId": 19,
+              "textGuid": 3244756139,
+              "frameStyleId": 0
+            }
+          ]
+        },
+        "banPT": false,
+        "positionInfo": null,
+        "_output": 70,
+        "nodeId": 108,
+        "index": 58,
+        "parentIndex": 64,
+        "Guid": "28d6502d-42b1-469e-b565-c6026fb3e17c"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgNextSelector, Assembly-CSharp",
+        "selectors": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.SelectorItem, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.SelectorItem, Assembly-CSharp",
+              "id": 0,
+              "conditionWrapper": {
+                "$type": "miHoYo.HYG.SelectorCondition, Assembly-CSharp",
+                "desc": null,
+                "condition": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedLogicAnd, Assembly-CSharp",
+                  "_operands": {
+                    "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+                    "$values": [
+                      {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarCompareUInt32, Assembly-CSharp",
+                        "_lhs": {
+                          "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNpcTrackerTriggerCount, Assembly-CSharp",
+                          "_npcId": {
+                            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                            "_value": 1009
+                          },
+                          "_trackerConfigId": {
+                            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                            "_value": 101016
+                          }
+                        },
+                        "_operatorType": 0,
+                        "_rhs": {
+                          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                          "_value": 1
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "isExclusive": true,
+              "exclusivePossibility": 100,
+              "useConfigVarWeight": false,
+              "weight": 1.0,
+              "configVarWeight": null,
+              "record": false,
+              "memoryStrKey": null,
+              "memoryKey": 0,
+              "deltaWeight": 0.0
+            },
+            {
+              "$type": "miHoYo.HYG.SelectorItem, Assembly-CSharp",
+              "id": 0,
+              "conditionWrapper": {
+                "$type": "miHoYo.HYG.SelectorCondition, Assembly-CSharp",
+                "desc": null,
+                "condition": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedLogicAnd, Assembly-CSharp",
+                  "_operands": {
+                    "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+                    "$values": [
+                      {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarCompareUInt32, Assembly-CSharp",
+                        "_lhs": {
+                          "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNpcTrackerTriggerCount, Assembly-CSharp",
+                          "_npcId": {
+                            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                            "_value": 1009
+                          },
+                          "_trackerConfigId": {
+                            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                            "_value": 101016
+                          }
+                        },
+                        "_operatorType": 0,
+                        "_rhs": {
+                          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                          "_value": 3
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "isExclusive": true,
+              "exclusivePossibility": 100,
+              "useConfigVarWeight": false,
+              "weight": 1.0,
+              "configVarWeight": null,
+              "record": false,
+              "memoryStrKey": null,
+              "memoryKey": 0,
+              "deltaWeight": 0.0
+            },
+            {
+              "$type": "miHoYo.HYG.SelectorItem, Assembly-CSharp",
+              "id": 0,
+              "conditionWrapper": {
+                "$type": "miHoYo.HYG.SelectorCondition, Assembly-CSharp",
+                "desc": null,
+                "condition": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedLogicAnd, Assembly-CSharp",
+                  "_operands": {
+                    "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+                    "$values": [
+                      {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarCompareUInt32, Assembly-CSharp",
+                        "_lhs": {
+                          "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNpcTrackerTriggerCount, Assembly-CSharp",
+                          "_npcId": {
+                            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                            "_value": 1009
+                          },
+                          "_trackerConfigId": {
+                            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                            "_value": 101016
+                          }
+                        },
+                        "_operatorType": 0,
+                        "_rhs": {
+                          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                          "_value": 5
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "isExclusive": true,
+              "exclusivePossibility": 100,
+              "useConfigVarWeight": false,
+              "weight": 1.0,
+              "configVarWeight": null,
+              "record": false,
+              "memoryStrKey": null,
+              "memoryKey": 0,
+              "deltaWeight": 0.0
+            },
+            {
+              "$type": "miHoYo.HYG.SelectorItem, Assembly-CSharp",
+              "id": 0,
+              "conditionWrapper": {
+                "$type": "miHoYo.HYG.SelectorCondition, Assembly-CSharp",
+                "desc": null,
+                "condition": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedLogicAnd, Assembly-CSharp",
+                  "_operands": {
+                    "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+                    "$values": [
+                      {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarCompareUInt32, Assembly-CSharp",
+                        "_lhs": {
+                          "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNpcTrackerTriggerCount, Assembly-CSharp",
+                          "_npcId": {
+                            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                            "_value": 1009
+                          },
+                          "_trackerConfigId": {
+                            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                            "_value": 101016
+                          }
+                        },
+                        "_operatorType": 0,
+                        "_rhs": {
+                          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                          "_value": 7
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "isExclusive": true,
+              "exclusivePossibility": 100,
+              "useConfigVarWeight": false,
+              "weight": 1.0,
+              "configVarWeight": null,
+              "record": false,
+              "memoryStrKey": null,
+              "memoryKey": 0,
+              "deltaWeight": 0.0
+            },
+            {
+              "$type": "miHoYo.HYG.SelectorItem, Assembly-CSharp",
+              "id": 0,
+              "conditionWrapper": {
+                "$type": "miHoYo.HYG.SelectorCondition, Assembly-CSharp",
+                "desc": null,
+                "condition": null
+              },
+              "isExclusive": false,
+              "exclusivePossibility": 100,
+              "useConfigVarWeight": false,
+              "weight": 1.0,
+              "configVarWeight": null,
+              "record": false,
+              "memoryStrKey": null,
+              "memoryKey": 0,
+              "deltaWeight": 0.0
+            }
+          ]
+        },
+        "needCache": false,
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            60,
+            61,
+            62,
+            63,
+            31
+          ]
+        },
+        "nodeId": 109,
+        "index": 59,
+        "parentIndex": 33,
+        "Guid": "720d9bbf-b705-43a9-8a62-1181459417d3"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformWatcher, Assembly-CSharp",
+        "key": {
+          "$type": "miHoYo.HYG.WatcherKey, Assembly-CSharp",
+          "key": 370,
+          "name": "伊佐奇斗虫_玩家胜利A",
+          "valueType": 2,
+          "temp": false
+        },
+        "configVarValue": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBool, Assembly-CSharp",
+          "_value": true
+        },
+        "_output": 31,
+        "_failedOut": 31,
+        "nodeId": 110,
+        "index": 60,
+        "parentIndex": 59,
+        "Guid": "ed09f6af-73de-403a-bb09-08cc3194238a"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformWatcher, Assembly-CSharp",
+        "key": {
+          "$type": "miHoYo.HYG.WatcherKey, Assembly-CSharp",
+          "key": 371,
+          "name": "伊佐奇斗虫_玩家胜利B",
+          "valueType": 2,
+          "temp": false
+        },
+        "configVarValue": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBool, Assembly-CSharp",
+          "_value": true
+        },
+        "_output": 31,
+        "_failedOut": 31,
+        "nodeId": 111,
+        "index": 61,
+        "parentIndex": 59,
+        "Guid": "eff34b11-d0db-4028-b3f9-6a3731307e1c"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformWatcher, Assembly-CSharp",
+        "key": {
+          "$type": "miHoYo.HYG.WatcherKey, Assembly-CSharp",
+          "key": 372,
+          "name": "伊佐奇斗虫_玩家胜利C",
+          "valueType": 2,
+          "temp": false
+        },
+        "configVarValue": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBool, Assembly-CSharp",
+          "_value": true
+        },
+        "_output": 31,
+        "_failedOut": 31,
+        "nodeId": 112,
+        "index": 62,
+        "parentIndex": 59,
+        "Guid": "9e183075-6dad-4936-8ef0-163468b61b15"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformWatcher, Assembly-CSharp",
+        "key": {
+          "$type": "miHoYo.HYG.WatcherKey, Assembly-CSharp",
+          "key": 373,
+          "name": "伊佐奇斗虫_玩家胜利D",
+          "valueType": 2,
+          "temp": false
+        },
+        "configVarValue": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBool, Assembly-CSharp",
+          "_value": true
+        },
+        "_output": 31,
+        "_failedOut": 31,
+        "nodeId": 113,
+        "index": 63,
+        "parentIndex": 59,
+        "Guid": "60ba16c7-ea38-43c4-98e1-c176fe45e0fb"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformWatcher, Assembly-CSharp",
+        "key": {
+          "$type": "miHoYo.HYG.WatcherKey, Assembly-CSharp",
+          "key": 373,
+          "name": "伊佐奇斗虫_玩家胜利D",
+          "valueType": 2,
+          "temp": false
+        },
+        "configVarValue": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBool, Assembly-CSharp",
+          "_value": false
+        },
+        "_output": 58,
+        "_failedOut": -1,
+        "nodeId": 114,
+        "index": 64,
+        "parentIndex": 55,
+        "Guid": "83428b35-0c5d-4332-b363-13a643c49eb3"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformWatcher, Assembly-CSharp",
+        "key": {
+          "$type": "miHoYo.HYG.WatcherKey, Assembly-CSharp",
+          "key": 372,
+          "name": "伊佐奇斗虫_玩家胜利C",
+          "valueType": 2,
+          "temp": false
+        },
+        "configVarValue": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBool, Assembly-CSharp",
+          "_value": false
+        },
+        "_output": 57,
+        "_failedOut": -1,
+        "nodeId": 115,
+        "index": 65,
+        "parentIndex": 55,
+        "Guid": "5699c5fb-223f-452c-8b7b-d59e1b49ca16"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformWatcher, Assembly-CSharp",
+        "key": {
+          "$type": "miHoYo.HYG.WatcherKey, Assembly-CSharp",
+          "key": 371,
+          "name": "伊佐奇斗虫_玩家胜利B",
+          "valueType": 2,
+          "temp": false
+        },
+        "configVarValue": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBool, Assembly-CSharp",
+          "_value": false
+        },
+        "_output": 56,
+        "_failedOut": -1,
+        "nodeId": 116,
+        "index": 66,
+        "parentIndex": 55,
+        "Guid": "6c17ee05-73f8-4cb2-8862-57ef47adacc4"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformWatcher, Assembly-CSharp",
+        "key": {
+          "$type": "miHoYo.HYG.WatcherKey, Assembly-CSharp",
+          "key": 370,
+          "name": "伊佐奇斗虫_玩家胜利A",
+          "valueType": 2,
+          "temp": false
+        },
+        "configVarValue": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBool, Assembly-CSharp",
+          "_value": true
+        },
+        "_output": -1,
+        "_failedOut": -1,
+        "nodeId": 117,
+        "index": 67,
+        "parentIndex": -1,
+        "Guid": "616b9874-8941-421f-b4ce-e7bc2c48bcfe"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformWatcher, Assembly-CSharp",
+        "key": {
+          "$type": "miHoYo.HYG.WatcherKey, Assembly-CSharp",
+          "key": 370,
+          "name": "伊佐奇斗虫_玩家胜利A",
+          "valueType": 2,
+          "temp": false
+        },
+        "configVarValue": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBool, Assembly-CSharp",
+          "_value": false
+        },
+        "_output": 54,
+        "_failedOut": -1,
+        "nodeId": 118,
+        "index": 68,
+        "parentIndex": 55,
+        "Guid": "e5039b04-64dd-4b90-86c8-a07e91a08376"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgDialogGroup, Assembly-CSharp",
+        "desc": null,
+        "textMaxIndex": 0,
+        "textGroupId": "1010092202_44",
+        "useFixedDialogGroup": false,
+        "fixedDialogGroupId": 0,
+        "dialogs": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978105_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "{A笑哈哈}不愧是超——级厉害的师匠！\n这场对战，我学到了很——多、是也。",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978105_content",
+                "value": "{A笑哈哈}不愧是超——级厉害的师匠！\n这场对战，我学到了很——多、是也。",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:9",
+              "phraseId": 9,
+              "textGuid": 3220978105,
+              "frameStyleId": 0
+            },
+            {
+              "$type": "miHoYo.HYG.Performance.DialogCfg, Assembly-CSharp",
+              "textId": 0,
+              "pTimelineId": "",
+              "speakerKey": "伊佐奇",
+              "speakerKeys": {
+                "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+                "$values": [
+                  "伊佐奇"
+                ]
+              },
+              "voiceId": "",
+              "voidOverride": 0,
+              "fakeName": null,
+              "fakeName_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978106_fakeName",
+                "value": null,
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "content": "<style=Highlight>{奖励名}</style>，\n是给师匠的谢礼，感谢指导，请收下——",
+              "content_l10n": {
+                "$type": "miHoYo.HYG.Localization.LocalizationString, Assembly-Common",
+                "textId": "Performance_1010092202_3220978106_content",
+                "value": "<style=Highlight>{奖励名}</style>，\n是给师匠的谢礼，感谢指导，请收下——",
+                "duration": null,
+                "durationMap": null,
+                "chatType": 0
+              },
+              "nextRule": 0,
+              "guardPeriod": 0.0,
+              "desc": null,
+              "voiceText": null,
+              "expressiveDesc": null,
+              "phraseSelectionKey": "cfg:54",
+              "phraseId": 54,
+              "textGuid": 3220978106,
+              "frameStyleId": 0
+            }
+          ]
+        },
+        "banPT": false,
+        "positionInfo": null,
+        "_output": 70,
+        "nodeId": 119,
+        "index": 69,
+        "parentIndex": 55,
+        "Guid": "656279c5-03fc-48a7-9045-5357142099ba"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformAction, Assembly-CSharp",
+        "action": {
+          "$type": "miHoYo.HYG.Performance.BroadcastGameplayEvent, Assembly-CSharp",
+          "eventTag": {
+            "$type": "miHoYo.HYG.GameplayTags.GameplayTag, Assembly-CSharp",
+            "TagId": 1435782813
+          },
+          "actorName": "PerformTrigger"
+        },
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "默认"
+            }
+          ]
+        },
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            71
+          ]
+        },
+        "nodeId": 120,
+        "index": 70,
+        "parentIndex": 69,
+        "Guid": "0a52f998-08ba-4728-8122-84326f3b669c"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformAction, Assembly-CSharp",
+        "action": {
+          "$type": "miHoYo.HYG.Performance.InsectFight_ResetCamera, Assembly-CSharp"
+        },
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "结束"
+            }
+          ]
+        },
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            72
+          ]
+        },
+        "nodeId": 121,
+        "index": 71,
+        "parentIndex": 70,
+        "Guid": "310e2883-4cd5-4949-bf9d-b7d9ace7b76b"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformAction, Assembly-CSharp",
+        "action": {
+          "$type": "miHoYo.HYG.Performance.FinishNPCPersonaGame, Assembly-CSharp",
+          "guid": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPerformanceTrigger, Assembly-CSharp"
+          }
+        },
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "成功打开"
+            }
+          ]
+        },
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            44
+          ]
+        },
+        "nodeId": 122,
+        "index": 72,
+        "parentIndex": 71,
+        "Guid": "521702a0-4642-4259-9a7c-d36249559cff"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformAction, Assembly-CSharp",
+        "action": {
+          "$type": "miHoYo.HYG.Performance.UnditherAvatar, Assembly-CSharp",
+          "actorName": "Player",
+          "ditherTime": 0.0
+        },
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "默认"
+            }
+          ]
+        },
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            24
+          ]
+        },
+        "nodeId": 123,
+        "index": 73,
+        "parentIndex": 8,
+        "Guid": "af05533d-2728-490a-813c-4ee43da0e5fe"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformAction, Assembly-CSharp",
+        "action": {
+          "$type": "miHoYo.HYG.Performance.UnditherAvatar, Assembly-CSharp",
+          "actorName": "Player",
+          "ditherTime": 0.0
+        },
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "默认"
+            }
+          ]
+        },
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            46
+          ]
+        },
+        "nodeId": 124,
+        "index": 74,
+        "parentIndex": 29,
+        "Guid": "0269f0c4-f7bc-459b-8037-09352b9a0388"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformAction, Assembly-CSharp",
+        "action": {
+          "$type": "miHoYo.HYG.Performance.UnlockTutorialHandbook, Assembly-CSharp",
+          "moduleIdConfigVar": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+            "_value": 4
+          },
+          "groupIdConfigVar": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+            "_value": 914
+          },
+          "tutorialIdConfigVar": null
+        },
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "默认"
+            }
+          ]
+        },
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            6
+          ]
+        },
+        "nodeId": 125,
+        "index": 75,
+        "parentIndex": 5,
+        "Guid": "589b9739-830c-46eb-8a7c-46a65913a167"
+      },
+      {
+        "$type": "miHoYo.HYG.Performance.CfgPerformAction, Assembly-CSharp",
+        "action": {
+          "$type": "miHoYo.HYG.Performance.ShowCachedAddItemTip, Assembly-CSharp"
+        },
+        "infos": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.Performance.StringInOdinList, Assembly-CSharp",
+              "content": "成功"
+            }
+          ]
+        },
+        "_branches": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            -1
+          ]
+        },
+        "nodeId": 127,
+        "index": 76,
+        "parentIndex": 15,
+        "Guid": "e365e0d1-ed85-48e1-918c-d76c5114f9f7"
+      }
+    ]
+  },
+  "containers": null,
+  "rootIndex": 30,
+  "nodesHash": -399452422,
+  "editorData": {
+    "$type": "miHoYo.HYG.JsonGraph.GraphEditorData, Assembly-CSharp",
+    "danglingIndexes": {
+      "$type": "System.Int32[], mscorlib",
+      "$values": [
+        67
+      ]
+    },
+    "nodeInfos": {
+      "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp]], mscorlib",
+      "$values": [
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -10256.0,
+            "y": 896.0
+          },
+          "guid": "2866a8f7-98bc-470b-93f3-df0fae84844f",
+          "comment": "进入斗虫玩法的通用引入语",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -8112.0,
+            "y": 912.0
+          },
+          "guid": "2fa805d3-a01a-4f87-8a4c-7e3e08c178d1",
+          "comment": "判断是否是第一次玩",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -4752.0,
+            "y": 992.0
+          },
+          "guid": "75aa759e-7daf-4dce-bbe7-8e8957e2d2a4",
+          "comment": "独角仙彩蛋+选虫台词",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -7696.0,
+            "y": 1280.0
+          },
+          "guid": "f2596b88-633c-44cf-9630-05bc2ed9c0c8",
+          "comment": "新手引导对话 介绍游戏规则",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -6832.0,
+            "y": 1088.0
+          },
+          "guid": "7c4298ff-240c-4a6a-8273-38ef333200d2",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -6160.0,
+            "y": 1184.0
+          },
+          "guid": "0c6587a2-37ac-40be-9144-2ae70956940f",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -5424.0,
+            "y": 944.0
+          },
+          "guid": "1534ea1f-c32f-42fd-b0fe-c4b26c330f3f",
+          "comment": "判断伊佐奇的虫是不是独角仙",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -4752.0,
+            "y": 1472.0
+          },
+          "guid": "3c544c9b-10e4-497c-a03f-3bc7755bf257",
+          "comment": "普通选虫+选虫台词",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 2208.0,
+            "y": 176.0
+          },
+          "guid": "a101d1bb-a379-447c-92c5-c4085c9dcdeb",
+          "comment": "斗虫镜头 虫子爬&对撞",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 3584.0,
+            "y": -80.0
+          },
+          "guid": "81743913-b16b-4453-b7be-a6c6ec237694",
+          "comment": "玩家获胜镜头",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 3584.0,
+            "y": 704.0
+          },
+          "guid": "4c5aa63b-3834-439b-a1aa-8bd91e757fa1",
+          "comment": "伊佐奇获胜镜头",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 5600.0,
+            "y": 576.0
+          },
+          "guid": "89255c7e-fdd1-4e7d-94aa-8084bf41565a",
+          "comment": "判断伊佐奇的虫是不是独角仙",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 6176.0,
+            "y": 352.0
+          },
+          "guid": "fe8fd495-7353-493a-af77-fff8e55a5926",
+          "comment": "伊佐奇获胜，独角仙彩蛋对话+结算",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 6176.0,
+            "y": 848.0
+          },
+          "guid": "dfaff088-21f4-4f85-a14c-59173fd4476c",
+          "comment": "伊佐奇获胜，普通对话+结算",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 6176.0,
+            "y": -16.0
+          },
+          "guid": "7cceefb9-da7a-4daf-bab2-7ecaddc4a0af",
+          "comment": "玩家获胜，普通对话+结算",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 7952.0,
+            "y": 1648.0
+          },
+          "guid": "66654db1-63f4-402c-86dd-9efa6d9ee7d3",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 1632.0,
+            "y": -32.0
+          },
+          "guid": "65cef82d-d1b1-45dc-9960-a01581bb32da",
+          "comment": "判断玩家输赢",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 2208.0,
+            "y": 640.0
+          },
+          "guid": "3202c3e9-c025-49ec-a622-87a24c4d5751",
+          "comment": "斗虫镜头 虫子爬&对撞",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -8752.0,
+            "y": 2016.0
+          },
+          "guid": "b7337011-725c-4bcb-9fd1-d5aa6aa49a2f",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -7984.0,
+            "y": 2032.0
+          },
+          "guid": "6d010d77-2463-4f72-bfdc-bf6af8885bd5",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -7216.0,
+            "y": 2064.0
+          },
+          "guid": "22533969-ff6e-4827-9c61-40e0fec6d9c0",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -9328.0,
+            "y": 976.0
+          },
+          "guid": "62777339-cd47-4068-bde1-fb58aa6aa901",
+          "comment": "玩家背包中是否有可斗的虫子",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -8784.0,
+            "y": 976.0
+          },
+          "guid": "6db92765-c953-43f5-9f01-45902fcf9fa5",
+          "comment": "是否有可演出的距离",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -8304.0,
+            "y": 1728.0
+          },
+          "guid": "f03515a1-78ac-45d4-96d6-b4bda3d86f5a",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 3040.0,
+            "y": 128.0
+          },
+          "guid": "1c699440-5180-4e9c-bc00-8b24f36d66d7",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 4160.0,
+            "y": 288.0
+          },
+          "guid": "cd18bbe8-ae22-427e-8d34-58094fb7c6b6",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 3936.0,
+            "y": 992.0
+          },
+          "guid": "214c580c-741e-47f9-9fa1-265e6c4cbf0b",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 4512.0,
+            "y": 80.0
+          },
+          "guid": "139b8ca5-8f51-48fb-aa50-1171a0e166ff",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 3008.0,
+            "y": 736.0
+          },
+          "guid": "d35c899d-fde2-4329-8588-b1fb4e6c33cc",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 4384.0,
+            "y": 720.0
+          },
+          "guid": "bc726ff5-64ee-4b15-a636-5d4f9529f392",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -11376.0,
+            "y": 848.0
+          },
+          "guid": "385a0fab-bb2c-4244-b8e3-23f8244f40ba",
+          "comment": "同步虫子数据",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 1184.0,
+            "y": 384.0
+          },
+          "guid": "924292d5-e772-435b-a6f0-6e13514eaf32",
+          "comment": "对齐站位",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -3776.0,
+            "y": 1024.0
+          },
+          "guid": "b9400b7b-88be-4540-bcd9-4454651e9b7a",
+          "comment": "伊佐奇拿出虫子",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -1552.0,
+            "y": 1024.0
+          },
+          "guid": "a9a1d6b6-3f44-4b3f-82f2-1e92f9cacc1d",
+          "comment": "打开背包选虫",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -3280.0,
+            "y": 1040.0
+          },
+          "guid": "c08b4573-3e5c-4219-8fe5-b995fd149806",
+          "comment": "消隐玩家",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -480.0,
+            "y": 1712.0
+          },
+          "guid": "a02e5d4b-a76c-4083-ad15-f7095979fc86",
+          "comment": "退出选虫",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 272.0,
+            "y": 1712.0
+          },
+          "guid": "64ab9b26-8439-4624-b9d7-fb7a3cb98b4c",
+          "comment": "重选虫子 or 退出对话",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -1280.0,
+            "y": 1696.0
+          },
+          "guid": "2bf2c92f-42d0-4afb-837f-c2fe7057cd21",
+          "comment": "消隐玩家",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 1152.0,
+            "y": 1968.0
+          },
+          "guid": "d04f9d26-8678-4d51-a0a5-dbf4d92d24ef",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -864.0,
+            "y": 1680.0
+          },
+          "guid": "381c3c45-a5d2-4e12-90bc-53498542619b",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -10864.0,
+            "y": 848.0
+          },
+          "guid": "71369bee-3442-4a46-9584-425b43932d53",
+          "comment": "缓存伊佐奇虫子",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 7600.0,
+            "y": 1648.0
+          },
+          "guid": "9432644b-a25c-4cab-861c-a9206ceaa12a",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 1824.0,
+            "y": 1968.0
+          },
+          "guid": "f0bd7177-239c-4b1f-a11f-649e92d87ef3",
+          "comment": null,
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -1648.0,
+            "y": 1680.0
+          },
+          "guid": "102f8540-0458-4392-934d-b9820ae6a24c",
+          "comment": null,
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 11952.0,
+            "y": 512.0
+          },
+          "guid": "ccb0ad6e-ea0a-444f-838f-7e448863bf52",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -2736.0,
+            "y": 1056.0
+          },
+          "guid": "d38bd49e-464f-4995-87a9-2e887e9e593f",
+          "comment": "IK看虫",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 4928.0,
+            "y": 624.0
+          },
+          "guid": "6dbf832e-5ecf-4167-aac4-e90c20cc1df7",
+          "comment": "转向回玩家",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -2288.0,
+            "y": 1680.0
+          },
+          "guid": "694e1c74-7084-4b5e-a057-6177a1be8d2a",
+          "comment": "IK看人",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 3472.0,
+            "y": 336.0
+          },
+          "guid": "966c7875-2f48-4492-90ac-6bc7d9b3edc7",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 3456.0,
+            "y": 1072.0
+          },
+          "guid": "5a912985-6887-4486-ad66-46ca5c927d93",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -1968.0,
+            "y": 1056.0
+          },
+          "guid": "436d103c-39a8-46b6-bb15-0623a56d4c6b",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -2624.0,
+            "y": 1664.0
+          },
+          "guid": "d23773de-bb1e-4d63-865f-8fc94ddc733d",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 3808.0,
+            "y": 288.0
+          },
+          "guid": "54f6c613-9502-4ad5-8eda-e514125782f3",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 7216.0,
+            "y": 1632.0
+          },
+          "guid": "84267c7e-7ec6-4f04-8f6f-fd98ee660546",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 9936.0,
+            "y": -176.0
+          },
+          "guid": "ad28ba4a-2068-45a2-89c0-7bb8ccd6fa29",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 8112.0,
+            "y": 48.0
+          },
+          "guid": "4d4b6c0f-c817-4887-a48a-21ec8d47cb8a",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 9952.0,
+            "y": 128.0
+          },
+          "guid": "55593e43-7dc1-4c9e-897e-687976797b76",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 9952.0,
+            "y": 400.0
+          },
+          "guid": "b10d6c74-c014-4d98-83e7-3c71fa445f72",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 9952.0,
+            "y": 720.0
+          },
+          "guid": "28d6502d-42b1-469e-b565-c6026fb3e17c",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -880.0,
+            "y": -192.0
+          },
+          "guid": "720d9bbf-b705-43a9-8a62-1181459417d3",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -224.0,
+            "y": -192.0
+          },
+          "guid": "ed09f6af-73de-403a-bb09-08cc3194238a",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -240.0,
+            "y": 128.0
+          },
+          "guid": "eff34b11-d0db-4028-b3f9-6a3731307e1c",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -240.0,
+            "y": 432.0
+          },
+          "guid": "9e183075-6dad-4936-8ef0-163468b61b15",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -240.0,
+            "y": 736.0
+          },
+          "guid": "60ba16c7-ea38-43c4-98e1-c176fe45e0fb",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 8992.0,
+            "y": 848.0
+          },
+          "guid": "83428b35-0c5d-4332-b363-13a643c49eb3",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 8992.0,
+            "y": 544.0
+          },
+          "guid": "5699c5fb-223f-452c-8b7b-d59e1b49ca16",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 8992.0,
+            "y": 240.0
+          },
+          "guid": "6c17ee05-73f8-4cb2-8862-57ef47adacc4",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 9068.547,
+            "y": -811.251831
+          },
+          "guid": "616b9874-8941-421f-b4ce-e7bc2c48bcfe",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 8992.0,
+            "y": -80.0
+          },
+          "guid": "e5039b04-64dd-4b90-86c8-a07e91a08376",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 9952.0,
+            "y": 1168.0
+          },
+          "guid": "656279c5-03fc-48a7-9045-5357142099ba",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 10800.0,
+            "y": 496.0
+          },
+          "guid": "0a52f998-08ba-4728-8122-84326f3b669c",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 11184.0,
+            "y": 512.0
+          },
+          "guid": "310e2883-4cd5-4949-bf9d-b7d9ace7b76b",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 11536.0,
+            "y": 512.0
+          },
+          "guid": "521702a0-4642-4259-9a7c-d36249559cff",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 2816.0,
+            "y": -112.0
+          },
+          "guid": "af05533d-2728-490a-813c-4ee43da0e5fe",
+          "comment": "解消隐玩家",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 4704.0,
+            "y": 928.0
+          },
+          "guid": "0269f0c4-f7bc-459b-8037-09352b9a0388",
+          "comment": "解消隐玩家",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": -5600.0,
+            "y": 1248.0
+          },
+          "guid": "589b9739-830c-46eb-8a7c-46a65913a167",
+          "comment": null,
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 8288.0,
+            "y": 1648.0
+          },
+          "guid": "e365e0d1-ed85-48e1-918c-d76c5114f9f7",
+          "comment": "",
+          "locked": false,
+          "collapse": false
+        }
+      ]
+    },
+    "comment": null
+  },
+  "path": "Assets/MoleRes/Rel/SRes/Data/Json/Performance/1010092202.json",
+  "errors": null,
+  "nodeErrors": null
+}

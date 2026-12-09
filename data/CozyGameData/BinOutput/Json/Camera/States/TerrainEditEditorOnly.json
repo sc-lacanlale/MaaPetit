@@ -1,0 +1,312 @@
+{
+  "cameraType": 2,
+  "name": "TerrainEditEditorOnly",
+  "Desc": "岛建编辑器（WorldEditor）专用，参数复刻 TerrainEditNew，缩放/俯仰范围放大",
+  "stateTag": {
+    "_id": 942423376
+  },
+  "modules": [
+    {
+      "$type": "miHoYo.HYG.HYGCamera.HYGCameraInitWithTransposer, Assembly-CSharp",
+      "applyOnceEnter": true,
+      "followTransposers": [
+        {
+          "$type": "miHoYo.HYG.HYGCamera.HYGCameraTargetFollow, Assembly-CSharp",
+          "usePosition": true,
+          "useRotation": false
+        },
+        {
+          "$type": "miHoYo.HYG.HYGCamera.HYGCameraOffsetAdditive, Assembly-CSharp",
+          "baseWith": 0,
+          "forwardType": 2,
+          "offset": {
+            "x": 0.0,
+            "y": 0.5,
+            "z": 0.0
+          },
+          "target": 0
+        }
+      ],
+      "lookAtTransposers": [
+        {
+          "$type": "miHoYo.HYG.HYGCamera.HYGCameraSimpleFollow, Assembly-CSharp",
+          "followPosition": true,
+          "followRotation": true
+        }
+      ]
+    },
+    {
+      "$type": "miHoYo.HYG.HYGCamera.HYGCameraMoveFollow, Assembly-CSharp",
+      "horSen": 4.0,
+      "verSen": 4.0,
+      "horSmoothTime": 0.1,
+      "verSmoothTime": 0.1,
+      "enableHorLimit": false,
+      "horLimit": {
+        "x": 0.0,
+        "y": 0.0,
+        "height": 20.0,
+        "width": 20.0
+      },
+      "enableVerLimit": false,
+      "verLimit": {
+        "x": 0.0,
+        "y": 10.0
+      }
+    },
+    {
+      "$type": "miHoYo.HYG.HYGCamera.HYGCameraSphericalControl, Assembly-CSharp",
+      "enableZoom": true,
+      "zoomRange": {
+        "x": 4.0,
+        "y": 60.0
+      },
+      "zoomSen": 0.2,
+      "zoomSmoothTime": 0.25,
+      "axisXSen": 0.57,
+      "axisYSen": 0.5,
+      "axisXSmoothTime": 0.15,
+      "axisYSmoothTime": 0.15,
+      "useDefaultEnter": true,
+      "defaultEnterY": 30.0,
+      "defaultEnterX": 0.0,
+      "cameraLen": 10.0,
+      "shouldClampX": false,
+      "axisXRange": {
+        "x": -180.0,
+        "y": 180.0
+      },
+      "shouldClampY": true,
+      "axisYRange": {
+        "x": 10.0,
+        "y": 89.0
+      },
+      "lockXAxis": false,
+      "lockYAxis": false,
+      "inverseXAxis": false,
+      "inverseYAxis": false
+    },
+    {
+      "$type": "miHoYo.HYG.HYGCamera.HYGCameraUpdateWithTransposer, Assembly-CSharp",
+      "followTransposers": [],
+      "lookAtTransposers": [
+        {
+          "$type": "miHoYo.HYG.HYGCamera.HYGCameraSimpleFollow, Assembly-CSharp",
+          "followPosition": true,
+          "followRotation": true
+        }
+      ],
+      "activeWhenEnable": true
+    },
+    {
+      "$type": "miHoYo.HYG.HYGCamera.HYGCameraTerrainModule, Assembly-CSharp",
+      "TerrainLayer": {
+        "value": 256
+      },
+      "protectRadius": 0.5,
+      "moveOptions": 0,
+      "rotateOptions": 0,
+      "zoomOptions": 0,
+      "upDownOptions": 0,
+      "outOfLimitOptions": 0,
+      "enableDynamicDistanceMoveSensitivity": true,
+      "usePercentMode": true,
+      "distanceSensitivityCurve": {
+        "$type": "UnityEngine.AnimationCurve, UnityEngine.CoreModule",
+        "keys": {
+          "$type": "UnityEngine.Keyframe[], UnityEngine.CoreModule",
+          "$values": [
+            {
+              "$type": "UnityEngine.Keyframe, UnityEngine.CoreModule",
+              "time": 0.0,
+              "value": 0.5,
+              "inTangent": 0.0,
+              "outTangent": 1.5,
+              "inWeight": 0.0,
+              "outWeight": 0.0,
+              "weightedMode": 0,
+              "tangentMode": 0
+            },
+            {
+              "$type": "UnityEngine.Keyframe, UnityEngine.CoreModule",
+              "time": 1.0,
+              "value": 2.0,
+              "inTangent": 1.5,
+              "outTangent": 0.0,
+              "inWeight": 0.0,
+              "outWeight": 0.0,
+              "weightedMode": 0,
+              "tangentMode": 0
+            }
+          ]
+        },
+        "length": 2,
+        "preWrapMode": 8,
+        "postWrapMode": 8
+      },
+      "focusCurve": {
+        "curve": {
+          "$type": "UnityEngine.AnimationCurve, UnityEngine.CoreModule",
+          "keys": {
+            "$type": "UnityEngine.Keyframe[], UnityEngine.CoreModule",
+            "$values": [
+              {
+                "$type": "UnityEngine.Keyframe, UnityEngine.CoreModule",
+                "time": 0.0,
+                "value": 0.0,
+                "inTangent": 0.0,
+                "outTangent": 0.0,
+                "inWeight": 0.0,
+                "outWeight": 0.0,
+                "weightedMode": 0,
+                "tangentMode": 0
+              },
+              {
+                "$type": "UnityEngine.Keyframe, UnityEngine.CoreModule",
+                "time": 1.0,
+                "value": 1.0,
+                "inTangent": 0.0,
+                "outTangent": 0.0,
+                "inWeight": 0.0,
+                "outWeight": 0.0,
+                "weightedMode": 0,
+                "tangentMode": 0
+              }
+            ]
+          },
+          "length": 2,
+          "preWrapMode": 8,
+          "postWrapMode": 8
+        }
+      },
+      "focusTargetSafeDistance": 0.15,
+      "focusPenetrationSafeDistance": 0.2
+    },
+    {
+      "$type": "miHoYo.HYG.HYGCamera.HYGCameraReflectionProbe, Assembly-CSharp"
+    },
+    {
+      "$type": "miHoYo.HYG.HYGCamera.HYGCameraTerrainEditDOF, Assembly-CSharp",
+      "defaultSetting": null,
+      "zeroOnMobile": true,
+      "terrainLayer": {
+        "value": 1075839761
+      },
+      "maxRayDistance": 200.0,
+      "fallbackFocusDistance": 20.0,
+      "enableZoomBlurMapping": true,
+      "usePercentMode": true,
+      "zoomToFStopCurve": {
+        "$type": "UnityEngine.AnimationCurve, UnityEngine.CoreModule",
+        "keys": {
+          "$type": "UnityEngine.Keyframe[], UnityEngine.CoreModule",
+          "$values": [
+            {
+              "$type": "UnityEngine.Keyframe, UnityEngine.CoreModule",
+              "time": 0.0,
+              "value": 0.5,
+              "inTangent": 0.0,
+              "outTangent": -0.25,
+              "inWeight": 0.0,
+              "outWeight": 0.0,
+              "weightedMode": 0,
+              "tangentMode": 69
+            },
+            {
+              "$type": "UnityEngine.Keyframe, UnityEngine.CoreModule",
+              "time": 1.0,
+              "value": 0.25,
+              "inTangent": -0.25,
+              "outTangent": 4.6,
+              "inWeight": 0.0,
+              "outWeight": 0.0,
+              "weightedMode": 0,
+              "tangentMode": 69
+            }
+          ]
+        },
+        "length": 2,
+        "preWrapMode": 8,
+        "postWrapMode": 8
+      },
+      "zoomToFocusRangeForwardCurve": {
+        "$type": "UnityEngine.AnimationCurve, UnityEngine.CoreModule",
+        "keys": {
+          "$type": "UnityEngine.Keyframe[], UnityEngine.CoreModule",
+          "$values": [
+            {
+              "$type": "UnityEngine.Keyframe, UnityEngine.CoreModule",
+              "time": 0.0,
+              "value": 3.0,
+              "inTangent": 0.0,
+              "outTangent": 4.0,
+              "inWeight": 0.0,
+              "outWeight": 0.0,
+              "weightedMode": 0,
+              "tangentMode": 69
+            },
+            {
+              "$type": "UnityEngine.Keyframe, UnityEngine.CoreModule",
+              "time": 1.0,
+              "value": 7.0,
+              "inTangent": 4.0,
+              "outTangent": -4.0,
+              "inWeight": 0.0,
+              "outWeight": 0.0,
+              "weightedMode": 0,
+              "tangentMode": 69
+            }
+          ]
+        },
+        "length": 2,
+        "preWrapMode": 8,
+        "postWrapMode": 8
+      },
+      "zoomToFocusRangeBackwardCurve": {
+        "$type": "UnityEngine.AnimationCurve, UnityEngine.CoreModule",
+        "keys": {
+          "$type": "UnityEngine.Keyframe[], UnityEngine.CoreModule",
+          "$values": [
+            {
+              "$type": "UnityEngine.Keyframe, UnityEngine.CoreModule",
+              "time": 0.0,
+              "value": 3.0,
+              "inTangent": 0.0,
+              "outTangent": 4.0,
+              "inWeight": 0.0,
+              "outWeight": 0.0,
+              "weightedMode": 0,
+              "tangentMode": 69
+            },
+            {
+              "$type": "UnityEngine.Keyframe, UnityEngine.CoreModule",
+              "time": 1.0,
+              "value": 7.0,
+              "inTangent": 4.0,
+              "outTangent": -4.0,
+              "inWeight": 0.0,
+              "outWeight": 0.0,
+              "weightedMode": 0,
+              "tangentMode": 69
+            }
+          ]
+        },
+        "length": 2,
+        "preWrapMode": 8,
+        "postWrapMode": 8
+      }
+    }
+  ],
+  "useProtect": false,
+  "protectCenterMode": 0,
+  "useWholeDither": true,
+  "usePartialUnifyDither": true,
+  "sphereCenterType": 0,
+  "overrideSphereIntensity": true,
+  "sphereIntensity": 0.0,
+  "shouldOverrideDitherTime": false,
+  "ditherTime": 0.0,
+  "deferSphereToggle": false,
+  "lodFollowPlayer": false,
+  "useExternalVCam": false
+}

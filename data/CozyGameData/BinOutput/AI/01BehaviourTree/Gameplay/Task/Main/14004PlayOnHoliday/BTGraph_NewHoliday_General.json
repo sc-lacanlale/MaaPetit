@@ -1,0 +1,764 @@
+{
+  "$type": "miHoYo.HYG.AI.BT.BehaviourTreeGraph, Assembly-CSharp",
+  "redirectData": null,
+  "blackboardConfigs": {
+    "$type": "miHoYo.HYG.DataSharing.BlackboardConfigPicker, Assembly-CSharp",
+    "paraKeys": {
+      "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.BlackboardSelectKeyParameterSetting, Assembly-CSharp]], mscorlib",
+      "$values": []
+    },
+    "configs": {
+      "$type": "System.Collections.Generic.List`1[[miHoYo.JsonPicker`1[[miHoYo.HYG.DataSharing.SingleBlackboardConfig, Assembly-CSharp]], Assembly-CSharp]], mscorlib",
+      "$values": []
+    },
+    "noSharingKeys": {
+      "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.BlackboardConfigData, Assembly-CSharp]], mscorlib",
+      "$values": [
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardConfigData, Assembly-CSharp",
+          "isStatic": false,
+          "mustNoSharing": true,
+          "showName": "targetPos",
+          "DataType": 11,
+          "sharingStrategy": 1,
+          "category": null,
+          "comment": "目标点",
+          "nameHistory": {
+            "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+            "$values": [
+              "instance-01460d81-0daf-4118-abe7-76d73d32dac3"
+            ]
+          }
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardConfigData, Assembly-CSharp",
+          "isStatic": false,
+          "mustNoSharing": true,
+          "showName": "targetOrientation",
+          "DataType": 11,
+          "sharingStrategy": 1,
+          "category": null,
+          "comment": "TargetOrientation：目标朝向(到达目标点后原地转向）",
+          "nameHistory": {
+            "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+            "$values": [
+              "instance-90839235-2bef-4ca0-bca1-123c905b3a88"
+            ]
+          }
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardConfigData, Assembly-CSharp",
+          "isStatic": false,
+          "mustNoSharing": true,
+          "showName": "MoveType",
+          "DataType": 2,
+          "sharingStrategy": 1,
+          "defaultValue": {
+            "$type": "miHoYo.HYG.DataSharing.UnionDefaultInt32, Assembly-CSharp",
+            "_value": 2
+          },
+          "category": null,
+          "comment": "1是慢走，2是走，3是跑，默认为走",
+          "nameHistory": {
+            "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+            "$values": [
+              "instance-7e64bfc9-b333-49e6-86e6-5110b4cd31e3"
+            ]
+          }
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardConfigData, Assembly-CSharp",
+          "isStatic": false,
+          "mustNoSharing": true,
+          "showName": "NoPush",
+          "DataType": 1,
+          "sharingStrategy": 1,
+          "category": null,
+          "comment": "如果传True,就会推不动，慎用，可能导致堵死玩家的路，仅在确定的，静态的点位使用。",
+          "nameHistory": {
+            "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+            "$values": [
+              "instance-76c479e1-997b-49b7-917a-338a33206337"
+            ]
+          }
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardConfigData, Assembly-CSharp",
+          "isStatic": false,
+          "mustNoSharing": true,
+          "showName": "CarStation",
+          "DataType": 6,
+          "sharingStrategy": 1,
+          "category": null,
+          "nameHistory": {
+            "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+            "$values": [
+              "instance-a970fe56-5d2c-45ab-b9da-32fd95be7c83"
+            ]
+          }
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardConfigData, Assembly-CSharp",
+          "isStatic": false,
+          "mustNoSharing": true,
+          "showName": "PlazaCenter",
+          "DataType": 11,
+          "sharingStrategy": 1,
+          "category": null,
+          "comment": "广场聚会区域中心坐标。树启动时固定写入 (5, 1, 5)，并传给所有走动类活动。",
+          "nameHistory": {
+            "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+            "$values": [
+              "instance-4b2c45e5-1b29-476a-998e-5302dc24e829"
+            ]
+          }
+        },
+        {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardConfigData, Assembly-CSharp",
+          "isStatic": false,
+          "mustNoSharing": true,
+          "showName": "PlazaHalfRange",
+          "DataType": 4,
+          "sharingStrategy": 1,
+          "defaultValue": {
+            "$type": "miHoYo.HYG.DataSharing.UnionDefaultFloat, Assembly-CSharp",
+            "_value": 2.0
+          },
+          "category": null,
+          "comment": "广场聚会区域半边长，单位米。树启动时固定写入 2，并传给所有走动类活动。",
+          "nameHistory": {
+            "$type": "System.Collections.Generic.List`1[[System.String, mscorlib]], mscorlib",
+            "$values": [
+              "instance-e81e542a-eef3-4b68-8069-9874a5e88191"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "NewNodesPlaceholder": {
+    "$type": "miHoYo.HYG.AI.BT.CfgBTBehaviourTreeNode[], Assembly-CSharp",
+    "$values": [
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTRestartOnResumeNode, Assembly-CSharp",
+        "_Child": 1,
+        "index": 0,
+        "parentIndex": -1,
+        "Guid": "34313c0d-a973-4809-bf08-4426cecb651e"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSequencerNode, Assembly-CSharp",
+        "_Children": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            2,
+            12,
+            3
+          ]
+        },
+        "index": 1,
+        "parentIndex": 0,
+        "Guid": "a5652153-deae-4521-9447-96e27a89ad37"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSubGraphNode, Assembly-CSharp",
+        "SubGraphInitializer": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": []
+          },
+          "_assetGuid": "f7bc61cc2a8c4f11bb43da3d5f11cd02",
+          "_assetPath": "Data/AI/01BehaviourTree/_Atom/Atom_ResetAll.json"
+        },
+        "index": 2,
+        "parentIndex": 1,
+        "Guid": "3cf8a3f6-f235-4c8f-a336-1d231b9e7895"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTRepeatNode, Assembly-CSharp",
+        "RepeaterMode": 2,
+        "isDynamic": false,
+        "RepeatCount": 0,
+        "targetRepeatCount": null,
+        "RepeatLimit": -1,
+        "UntilResult": 0,
+        "_Child": 14,
+        "index": 3,
+        "parentIndex": 1,
+        "Guid": "70061126-a6f4-4cc1-8f57-030cdeff0889"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTRandomWeightSelectorNode, Assembly-CSharp",
+        "Weights": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarArrayFixedFloat, Assembly-CSharp",
+          "_values": {
+            "$type": "System.Collections.Generic.List`1[[System.Single, mscorlib]], mscorlib",
+            "$values": [
+              35.0,
+              20.0,
+              33.0,
+              15.0,
+              33.0,
+              5.0
+            ]
+          }
+        },
+        "_Children": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            5,
+            8,
+            7,
+            9,
+            6,
+            13
+          ]
+        },
+        "index": 4,
+        "parentIndex": 14,
+        "Guid": "dffd0dc6-5b64-4e82-be31-fe11f77512cb"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSubGraphNode, Assembly-CSharp",
+        "SubGraphInitializer": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": [
+              {
+                "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                "key": {
+                  "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                  "keyName": "instance-b0137907-2733-4f62-90cc-1acf154f09b8"
+                },
+                "value": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardFloat, Assembly-CSharp",
+                  "_key": {
+                    "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                    "keyName": "instance-e81e542a-eef3-4b68-8069-9874a5e88191"
+                  },
+                  "targetGuid": null
+                }
+              },
+              {
+                "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                "key": {
+                  "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                  "keyName": "instance-7bfcf19f-93dd-404c-8060-7c38cef4c705"
+                },
+                "value": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardVector3, Assembly-CSharp",
+                  "_key": {
+                    "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                    "keyName": "instance-4b2c45e5-1b29-476a-998e-5302dc24e829"
+                  },
+                  "targetGuid": null
+                }
+              }
+            ]
+          },
+          "_assetGuid": "871e78c7df7b433dbcb620281324113f",
+          "_assetPath": "Data/AI/01BehaviourTree/Gameplay/Task/Main/14004PlayOnHoliday/BTAction_NewHoliday_WalkAndEat.json"
+        },
+        "index": 5,
+        "parentIndex": 4,
+        "Guid": "c597c19b-dccf-4deb-b4a0-ff2b24bd126d"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSubGraphNode, Assembly-CSharp",
+        "SubGraphInitializer": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": [
+              {
+                "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                "key": {
+                  "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                  "keyName": "instance-e7c721c2-f701-4a56-9f63-2148e47fcad3"
+                },
+                "value": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedGameplayTag, Assembly-CSharp",
+                  "_value": {
+                    "$type": "miHoYo.HYG.GameplayTags.GameplayTag, Assembly-CSharp",
+                    "TagId": 30001
+                  }
+                }
+              },
+              {
+                "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                "key": {
+                  "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                  "keyName": "instance-df83fd6e-fcf4-4d7e-9c57-d577b53655b4"
+                },
+                "value": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[System.Single, mscorlib]], Assembly-CSharp",
+                  "_value": 5.0
+                }
+              }
+            ]
+          },
+          "_assetGuid": "a022b133d695440da8ffb730e83b6cdd",
+          "_assetPath": "Data/AI/01BehaviourTree/Gameplay/Task/Main/14004PlayOnHoliday/BTAction_NewHoliday_UseNearbyFurniture.json"
+        },
+        "index": 6,
+        "parentIndex": 4,
+        "Guid": "4e20087e-ea4c-41ec-b262-d9a40d661258"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSubGraphNode, Assembly-CSharp",
+        "SubGraphInitializer": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": [
+              {
+                "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                "key": {
+                  "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                  "keyName": "instance-c39af398-50e9-4981-8bed-556986758c73"
+                },
+                "value": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardFloat, Assembly-CSharp",
+                  "_key": {
+                    "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                    "keyName": "instance-e81e542a-eef3-4b68-8069-9874a5e88191"
+                  },
+                  "targetGuid": null
+                }
+              },
+              {
+                "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                "key": {
+                  "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                  "keyName": "instance-7a9152f6-2ce6-4bd7-b9bd-4c2381d08c51"
+                },
+                "value": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardVector3, Assembly-CSharp",
+                  "_key": {
+                    "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                    "keyName": "instance-4b2c45e5-1b29-476a-998e-5302dc24e829"
+                  },
+                  "targetGuid": null
+                }
+              }
+            ]
+          },
+          "_assetGuid": "c1de2aedb63e47f493bd55edfe8e6abc",
+          "_assetPath": "Data/AI/01BehaviourTree/Gameplay/Task/Main/14004PlayOnHoliday/BTAction_NewHoliday_WalkAndHappyATL.json"
+        },
+        "index": 7,
+        "parentIndex": 4,
+        "Guid": "d0409d60-1115-42e2-8bd5-6124efe851b9"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSubGraphNode, Assembly-CSharp",
+        "SubGraphInitializer": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": [
+              {
+                "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                "key": {
+                  "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                  "keyName": "instance-8c05bcd5-ec7e-463e-bad6-6eb6c72c01b6"
+                },
+                "value": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarRandomFloatRange, Assembly-CSharp",
+                  "_range": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUnmanaged`1[[UnityEngine.Vector2, UnityEngine.CoreModule]], Assembly-CSharp",
+                    "_value": {
+                      "x": 12.0,
+                      "y": 21.0
+                    }
+                  }
+                }
+              },
+              {
+                "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                "key": {
+                  "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                  "keyName": "instance-7bfcf19f-93dd-404c-8060-7c38cef4c705"
+                },
+                "value": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardVector3, Assembly-CSharp",
+                  "_key": {
+                    "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                    "keyName": "instance-4b2c45e5-1b29-476a-998e-5302dc24e829"
+                  },
+                  "targetGuid": null
+                }
+              },
+              {
+                "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                "key": {
+                  "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                  "keyName": "instance-b0137907-2733-4f62-90cc-1acf154f09b8"
+                },
+                "value": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardFloat, Assembly-CSharp",
+                  "_key": {
+                    "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                    "keyName": "instance-e81e542a-eef3-4b68-8069-9874a5e88191"
+                  },
+                  "targetGuid": null
+                }
+              }
+            ]
+          },
+          "_assetGuid": "8d6174f4476849ebacafbb8bb2198fe2",
+          "_assetPath": "Data/AI/01BehaviourTree/Gameplay/Task/Main/14004PlayOnHoliday/BTAction_NewHoliday_UseCamera.json"
+        },
+        "index": 8,
+        "parentIndex": 4,
+        "Guid": "243ea2b0-45ae-43ce-96cb-0dc5fdb062f0"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSubGraphNode, Assembly-CSharp",
+        "SubGraphInitializer": {
+          "$type": "miHoYo.HYG.AI.BT.BehaviourTreeInitializer, Assembly-CSharp",
+          "parameters": {
+            "$type": "miHoYo.HYG.DataSharing.BbVarParams, Assembly-CSharp",
+            "parameters": [
+              {
+                "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                "key": {
+                  "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                  "keyName": "instance-14e5933c-41cb-482a-bf86-912683ad4aa1"
+                },
+                "value": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardFloat, Assembly-CSharp",
+                  "_key": {
+                    "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                    "keyName": "instance-e81e542a-eef3-4b68-8069-9874a5e88191"
+                  },
+                  "targetGuid": null
+                }
+              },
+              {
+                "$type": "miHoYo.HYG.DataSharing.BbVarSetter, Assembly-CSharp",
+                "key": {
+                  "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                  "keyName": "instance-2e13b4be-de7e-4d88-b6fe-258e2c0c4e4f"
+                },
+                "value": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarBlackboardVector3, Assembly-CSharp",
+                  "_key": {
+                    "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+                    "keyName": "instance-4b2c45e5-1b29-476a-998e-5302dc24e829"
+                  },
+                  "targetGuid": null
+                }
+              }
+            ]
+          },
+          "_assetGuid": "d739071de8a64d95b4fb4baa952f4795",
+          "_assetPath": "Data/AI/01BehaviourTree/Gameplay/Task/Main/14004PlayOnHoliday/BTAction_NewHoliday_WalkAndUseFirework.json"
+        },
+        "index": 9,
+        "parentIndex": 4,
+        "Guid": "460a2537-ec35-45b2-89bc-4608da068e2a"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSetBlackboardNode, Assembly-CSharp",
+        "targetKey": {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+          "keyName": "instance-4b2c45e5-1b29-476a-998e-5302dc24e829"
+        },
+        "value": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarGalaxyAnchorPointData, Assembly-CSharp",
+          "sceneId": 2,
+          "galaxyPositionInfo": {
+            "$type": "miHoYo.HYG.GalaxyPositionInfo, Assembly-CSharp",
+            "isEnableMultiGalaxy": false,
+            "defGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 2590414460
+            },
+            "hexiaGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 0
+            },
+            "taffehGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 0
+            },
+            "pashahGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 0
+            },
+            "norvanyaGalaxyPos": {
+              "$type": "miHoYo.HYG.GalaxyAnchorPointPos, Assembly-CSharp",
+              "childPointId": 0
+            }
+          },
+          "dataType": 0
+        },
+        "index": 10,
+        "parentIndex": 12,
+        "Guid": "88d8d3e6-3c29-40d7-aaea-aca5c460f838"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSetBlackboardNode, Assembly-CSharp",
+        "targetKey": {
+          "$type": "miHoYo.HYG.DataSharing.BlackboardSelectKey, Assembly-CSharp",
+          "keyName": "instance-e81e542a-eef3-4b68-8069-9874a5e88191"
+        },
+        "value": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarGetXVector2, Assembly-CSharp",
+          "_operand": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarAnchorPointDataRange, Assembly-CSharp",
+            "sceneId": 2,
+            "pointId": 2590414460
+          }
+        },
+        "index": 11,
+        "parentIndex": 12,
+        "Guid": "0b89b327-62c9-45dc-90e3-966ba6100988"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSequencerNode, Assembly-CSharp",
+        "_Children": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            10,
+            11
+          ]
+        },
+        "index": 12,
+        "parentIndex": 1,
+        "Guid": "58ec8dd2-432d-4ee9-9dcb-069714dd9419"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTWaitNode, Assembly-CSharp",
+        "WaitTime": 0.0,
+        "IsRandom": true,
+        "MinWaitTime": 2.0,
+        "MaxWaitTime": 7.0,
+        "index": 13,
+        "parentIndex": 4,
+        "Guid": "80d16375-7222-4c00-a16f-155574e1e25f"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTSequencerNode, Assembly-CSharp",
+        "_Children": {
+          "$type": "System.Int32[], mscorlib",
+          "$values": [
+            4,
+            15
+          ]
+        },
+        "index": 14,
+        "parentIndex": 3,
+        "Guid": "b48b20dc-1907-4e54-ace9-b154b9403dcf"
+      },
+      {
+        "$type": "miHoYo.HYG.AI.BT.CfgBTWaitNode, Assembly-CSharp",
+        "WaitTime": 0.0,
+        "IsRandom": true,
+        "MinWaitTime": 3.0,
+        "MaxWaitTime": 5.0,
+        "index": 15,
+        "parentIndex": 14,
+        "Guid": "ed03d574-b0e0-4535-af34-093f9e1fc6ea"
+      }
+    ]
+  },
+  "containers": null,
+  "rootIndex": 0,
+  "nodesHash": -1158292721,
+  "editorData": {
+    "$type": "miHoYo.HYG.JsonGraph.GraphEditorData, Assembly-CSharp",
+    "danglingIndexes": {
+      "$type": "System.Int32[], mscorlib",
+      "$values": []
+    },
+    "nodeInfos": {
+      "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp]], mscorlib",
+      "$values": [
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 0.0,
+            "y": 644.596069
+          },
+          "guid": "34313c0d-a973-4809-bf08-4426cecb651e",
+          "comment": "恢复时从头重启，避免角色从中断的手持或交互状态继续。",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 249.6,
+            "y": 607.388
+          },
+          "guid": "a5652153-deae-4521-9447-96e27a89ad37",
+          "comment": "广场聚会主流程：复位后持续随机选择一个完整活动。",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 489.600037,
+            "y": 50.48
+          },
+          "guid": "3cf8a3f6-f235-4c8f-a336-1d231b9e7895",
+          "comment": "开始聚会前清理手持物、姿态和残留交互状态。",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 208.0,
+            "y": 1184.0
+          },
+          "guid": "70061126-a6f4-4cc1-8f57-030cdeff0889",
+          "comment": "无限循环：每个子活动自然结束后才开始下一次选择。",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 739.2001,
+            "y": 1049.7041
+          },
+          "guid": "dffd0dc6-5b64-4e82-be31-fe11f77512cb",
+          "comment": "广场活动权重：吃喝35、家具20、开心表演18、拍照15、烟花12。",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 979.2001,
+            "y": 683.485962
+          },
+          "guid": "c597c19b-dccf-4deb-b4a0-ff2b24bd126d",
+          "comment": "在广场内走动并吃喝；单次手持表演结束后返回。",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 979.2001,
+            "y": 1539.5061
+          },
+          "guid": "4e20087e-ea4c-41ec-b262-d9a40d661258",
+          "comment": "查找并交互附近广场家具；无可用家具时允许切换其他活动。",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 979.2001,
+            "y": 1089.138
+          },
+          "guid": "d0409d60-1115-42e2-8bd5-6124efe851b9",
+          "comment": "在广场内走动并播放一次开心表演。",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 979.2001,
+            "y": 898.574
+          },
+          "guid": "243ea2b0-45ae-43ce-96cb-0dc5fdb062f0",
+          "comment": "持续举相机并周期性拍照 12 秒。",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 979.2001,
+            "y": 1301.702
+          },
+          "guid": "460a2537-ec35-45b2-89bc-4608da068e2a",
+          "comment": "在广场内走动并持续燃放随机烟花筒。",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 729.600037,
+            "y": 268.808
+          },
+          "guid": "88d8d3e6-3c29-40d7-aaea-aca5c460f838",
+          "comment": "SetBB：广场中心 = (5, 1, 5)。",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 729.600037,
+            "y": 682.936035
+          },
+          "guid": "0b89b327-62c9-45dc-90e3-966ba6100988",
+          "comment": "SetBB：广场半边长 = 2 米。",
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 489.600037,
+            "y": 521.906
+          },
+          "guid": "58ec8dd2-432d-4ee9-9dcb-069714dd9419",
+          "comment": null,
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 979.2001,
+            "y": 1729.35413
+          },
+          "guid": "80d16375-7222-4c00-a16f-155574e1e25f",
+          "comment": null,
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 481.759827,
+            "y": 1265.32983
+          },
+          "guid": "b48b20dc-1907-4e54-ace9-b154b9403dcf",
+          "comment": null,
+          "locked": false,
+          "collapse": false
+        },
+        {
+          "$type": "miHoYo.HYG.JsonGraph.NodeEditorData, Assembly-CSharp",
+          "pos": {
+            "x": 679.559753,
+            "y": 1522.01
+          },
+          "guid": "ed03d574-b0e0-4535-af34-093f9e1fc6ea",
+          "comment": null,
+          "locked": false,
+          "collapse": false
+        }
+      ]
+    },
+    "comment": "广场聚会氛围 Goal。启动时用 SetBB 固定公共区域：PlazaCenter=(5,1,5)、PlazaHalfRange=2，并传给所有走动类子树。复位后无限循环随机选择完整活动：广场内走动吃喝、交互附近家具、走动后开心表演、持续拍照、走动后持续放烟花。手持表演均在其 UseTime 内保持，结束后才返回本树重新选择；家具不可用或交互失败时由选择器降级到其他活动。所有活动实现均位于本任务目录，不直接引用 LLMTemplate。"
+  },
+  "path": "Assets/MoleRes/Rel/SRes/Data/AI/01BehaviourTree/Gameplay/Task/Main/14004PlayOnHoliday/BTGraph_NewHoliday_General.json",
+  "errors": null,
+  "nodeErrors": null
+}

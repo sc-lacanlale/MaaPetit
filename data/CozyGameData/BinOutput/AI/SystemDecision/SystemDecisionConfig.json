@@ -1,0 +1,448 @@
+{
+  "$type": "miHoYo.HYG.AI.SystemDecisionConfig, Assembly-CSharp",
+  "blackboardConfigs": {
+    "$type": "miHoYo.HYG.DataSharing.BlackboardConfigPicker, Assembly-CSharp",
+    "paraKeys": null,
+    "configs": {
+      "$type": "System.Collections.Generic.List`1[[miHoYo.JsonPicker`1[[miHoYo.HYG.DataSharing.SingleBlackboardConfig, Assembly-CSharp]], Assembly-CSharp]], mscorlib",
+      "$values": []
+    },
+    "noSharingKeys": null
+  },
+  "systemDecisions": {
+    "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.AI.SystemDecision, Assembly-CSharp]], mscorlib",
+    "$values": [
+      {
+        "$type": "miHoYo.HYG.AI.SystemDecision, Assembly-CSharp",
+        "description": "万象馆人太多-出门",
+        "enabled": false,
+        "exitWhenAuthorityChanged": false,
+        "goalListFiles": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.JsonPicker`1[[miHoYo.HYG.AI.UtilityAIConfig, Assembly-CSharp]], Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.JsonPicker`1[[miHoYo.HYG.AI.UtilityAIConfig, Assembly-CSharp]], Assembly-CSharp",
+              "_assetGuid": "90a0037106ba44ecbc6a109a5999444c",
+              "_assetPath": "Data/AI/00GoalList/Gameplay/SystemDecision/Utility_SystemDecisionGoOutside.json"
+            }
+          ]
+        },
+        "chooseNumVar": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+          "_value": 2
+        },
+        "enterPredicates": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarGreaterThanOrEqualToInt32, Assembly-CSharp",
+              "_lhs": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarArrayLength, Assembly-CSharp",
+                "_array": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNpcEntities, Assembly-CSharp"
+                }
+              },
+              "_rhs": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+                "_value": 4
+              }
+            },
+            {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarLogicOr, Assembly-CSharp",
+              "_operands": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBoolArray, Assembly-CSharp",
+                "_values": {
+                  "$type": "miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]][], Assembly-CSharp",
+                  "$values": [
+                    {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckSceneBySceneId, Assembly-CSharp",
+                      "_callerGUID": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPlayerEntityGuid, Assembly-CSharp"
+                      },
+                      "_sceneId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                        "_value": 10008
+                      },
+                      "_isEqual": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBool, Assembly-CSharp",
+                        "_value": true
+                      }
+                    },
+                    {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckSceneBySceneId, Assembly-CSharp",
+                      "_callerGUID": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPlayerEntityGuid, Assembly-CSharp"
+                      },
+                      "_sceneId": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                        "_value": 9
+                      },
+                      "_isEqual": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBool, Assembly-CSharp",
+                        "_value": true
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "considerations": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Consideration, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.ConsiderationBool, Assembly-CSharp",
+              "trueValue": 1.0,
+              "falseValue": 0.0,
+              "description": "对象是否居民",
+              "conditions": null,
+              "configVarInput": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarConvertBoolToFloat, Assembly-CSharp",
+                "_raw": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckIfNpcIsResident, Assembly-CSharp",
+                  "_callerGuid": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+                  }
+                }
+              },
+              "configVarRank": null
+            },
+            {
+              "$type": "miHoYo.HYG.ConsiderationBool, Assembly-CSharp",
+              "trueValue": 1.0,
+              "falseValue": 0.0,
+              "description": "对象是否在自主决策状态中",
+              "conditions": null,
+              "configVarInput": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarConvertBoolToFloat, Assembly-CSharp",
+                "_raw": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarEqualToInt32, Assembly-CSharp",
+                  "_lhs": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNpcState, Assembly-CSharp",
+                    "_entityGuid": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+                    }
+                  },
+                  "_rhs": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+                    "_value": 7
+                  }
+                }
+              },
+              "configVarRank": null
+            }
+          ]
+        },
+        "exitPredicates": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarLogicAnd, Assembly-CSharp",
+              "_operands": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBoolArray, Assembly-CSharp",
+                "_values": {
+                  "$type": "miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]][], Assembly-CSharp",
+                  "$values": [
+                    {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarLessThanInt32, Assembly-CSharp",
+                      "_lhs": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarArrayLength, Assembly-CSharp",
+                        "_array": {
+                          "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNpcEntities, Assembly-CSharp"
+                        }
+                      },
+                      "_rhs": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+                        "_value": 4
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckSceneBySceneId, Assembly-CSharp",
+              "_callerGUID": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPlayerEntityGuid, Assembly-CSharp"
+              },
+              "_sceneId": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                "_value": 10008
+              },
+              "_isEqual": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBool, Assembly-CSharp",
+                "_value": false
+              }
+            },
+            {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckSceneBySceneId, Assembly-CSharp",
+              "_callerGUID": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPlayerEntityGuid, Assembly-CSharp"
+              },
+              "_sceneId": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                "_value": 9
+              },
+              "_isEqual": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBool, Assembly-CSharp",
+                "_value": false
+              }
+            }
+          ]
+        },
+        "memoryStrKey": null,
+        "memoryKey": 0,
+        "isDebugReady": false
+      },
+      {
+        "$type": "miHoYo.HYG.AI.SystemDecision, Assembly-CSharp",
+        "description": "性能压力-回家",
+        "enabled": false,
+        "exitWhenAuthorityChanged": false,
+        "goalListFiles": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.JsonPicker`1[[miHoYo.HYG.AI.UtilityAIConfig, Assembly-CSharp]], Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.JsonPicker`1[[miHoYo.HYG.AI.UtilityAIConfig, Assembly-CSharp]], Assembly-CSharp",
+              "_assetGuid": "de3cb9a501bb4523a3d6fb2bbfb49909",
+              "_assetPath": "Data/AI/00GoalList/Gameplay/SystemDecision/Utility_SystemDecisionProfileGoHome.json"
+            }
+          ]
+        },
+        "chooseNumVar": {
+          "$type": "miHoYo.HYG.DataSharing.ConfigVarMinInt32, Assembly-CSharp",
+          "_lhs": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarArrayLength, Assembly-CSharp",
+            "_array": {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarGetRelaxNpcList, Assembly-CSharp",
+              "_needCount": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedUInt32, Assembly-CSharp",
+                "_value": 50
+              },
+              "_inSameScene": null
+            }
+          },
+          "_rhs": {
+            "$type": "miHoYo.HYG.DataSharing.ConfigVarSubtractInt32, Assembly-CSharp",
+            "_lhs": {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarAddInt32, Assembly-CSharp",
+              "_lhs": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarArrayLength, Assembly-CSharp",
+                "_array": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNpcEntities, Assembly-CSharp"
+                }
+              },
+              "_rhs": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarArrayLength, Assembly-CSharp",
+                "_array": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPlayerGuidListInScene, Assembly-CSharp"
+                }
+              }
+            },
+            "_rhs": {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+              "_value": 10
+            }
+          }
+        },
+        "enterPredicates": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarGreaterThanInt32, Assembly-CSharp",
+              "_lhs": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarAddInt32, Assembly-CSharp",
+                "_lhs": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarArrayLength, Assembly-CSharp",
+                  "_array": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNpcEntities, Assembly-CSharp"
+                  }
+                },
+                "_rhs": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarArrayLength, Assembly-CSharp",
+                  "_array": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPlayerGuidListInScene, Assembly-CSharp"
+                  }
+                }
+              },
+              "_rhs": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+                "_value": 10
+              }
+            },
+            {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarLessThanOrEqualToInt32, Assembly-CSharp",
+              "_lhs": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarSubtractInt32, Assembly-CSharp",
+                "_lhs": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarAddInt32, Assembly-CSharp",
+                  "_lhs": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarArrayLength, Assembly-CSharp",
+                    "_array": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNpcEntities, Assembly-CSharp"
+                    }
+                  },
+                  "_rhs": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarArrayLength, Assembly-CSharp",
+                    "_array": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPlayerGuidListInScene, Assembly-CSharp"
+                    }
+                  }
+                },
+                "_rhs": {
+                  "$type": "miHoYo.HYG.DataSharing.ConfigVarArrayLength, Assembly-CSharp",
+                  "_array": {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarGetRelaxNpcList, Assembly-CSharp",
+                    "_needCount": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarInt32ToUInt32, Assembly-CSharp",
+                      "value": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarSubtractInt32, Assembly-CSharp",
+                        "_lhs": {
+                          "$type": "miHoYo.HYG.DataSharing.ConfigVarAddInt32, Assembly-CSharp",
+                          "_lhs": {
+                            "$type": "miHoYo.HYG.DataSharing.ConfigVarArrayLength, Assembly-CSharp",
+                            "_array": {
+                              "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNpcEntities, Assembly-CSharp"
+                            }
+                          },
+                          "_rhs": {
+                            "$type": "miHoYo.HYG.DataSharing.ConfigVarArrayLength, Assembly-CSharp",
+                            "_array": {
+                              "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPlayerGuidListInScene, Assembly-CSharp"
+                            }
+                          }
+                        },
+                        "_rhs": {
+                          "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+                          "_value": 10
+                        }
+                      }
+                    },
+                    "_inSameScene": null
+                  }
+                }
+              },
+              "_rhs": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+                "_value": 10
+              }
+            }
+          ]
+        },
+        "considerations": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.Consideration, Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.ConsiderationConstant, Assembly-CSharp",
+              "description": "只要居民npc",
+              "conditions": {
+                "$type": "miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]][], Assembly-CSharp",
+                "$values": [
+                  {
+                    "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckIfNpcIsResident, Assembly-CSharp",
+                    "_callerGuid": {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+                    }
+                  }
+                ]
+              },
+              "configVarInput": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedFloat, Assembly-CSharp",
+                "_value": 10.0
+              },
+              "configVarRank": null
+            }
+          ]
+        },
+        "exitPredicates": {
+          "$type": "System.Collections.Generic.List`1[[miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]], Assembly-CSharp]], mscorlib",
+          "$values": [
+            {
+              "$type": "miHoYo.HYG.DataSharing.ConfigVarLogicOr, Assembly-CSharp",
+              "_operands": {
+                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedBoolArray, Assembly-CSharp",
+                "_values": {
+                  "$type": "miHoYo.HYG.DataSharing.IConfigVar`1[[System.Boolean, mscorlib]][], Assembly-CSharp",
+                  "$values": [
+                    {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarLessThanOrEqualToInt32, Assembly-CSharp",
+                      "_lhs": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarAddInt32, Assembly-CSharp",
+                        "_lhs": {
+                          "$type": "miHoYo.HYG.DataSharing.ConfigVarArrayLength, Assembly-CSharp",
+                          "_array": {
+                            "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNpcEntities, Assembly-CSharp"
+                          }
+                        },
+                        "_rhs": {
+                          "$type": "miHoYo.HYG.DataSharing.ConfigVarArrayLength, Assembly-CSharp",
+                          "_array": {
+                            "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPlayerGuidListInScene, Assembly-CSharp"
+                          }
+                        }
+                      },
+                      "_rhs": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+                        "_value": 10
+                      }
+                    },
+                    {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarLessThanOrEqualToInt32, Assembly-CSharp",
+                      "_lhs": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarArrayLength, Assembly-CSharp",
+                        "_array": {
+                          "$type": "miHoYo.HYG.DataSharing.ConfigVarGetRelaxNpcList, Assembly-CSharp",
+                          "_needCount": {
+                            "$type": "miHoYo.HYG.DataSharing.ConfigVarInt32ToUInt32, Assembly-CSharp",
+                            "value": {
+                              "$type": "miHoYo.HYG.DataSharing.ConfigVarSubtractInt32, Assembly-CSharp",
+                              "_lhs": {
+                                "$type": "miHoYo.HYG.DataSharing.ConfigVarAddInt32, Assembly-CSharp",
+                                "_lhs": {
+                                  "$type": "miHoYo.HYG.DataSharing.ConfigVarArrayLength, Assembly-CSharp",
+                                  "_array": {
+                                    "$type": "miHoYo.HYG.DataSharing.ConfigVarGetNpcEntities, Assembly-CSharp"
+                                  }
+                                },
+                                "_rhs": {
+                                  "$type": "miHoYo.HYG.DataSharing.ConfigVarArrayLength, Assembly-CSharp",
+                                  "_array": {
+                                    "$type": "miHoYo.HYG.DataSharing.ConfigVarGetPlayerGuidListInScene, Assembly-CSharp"
+                                  }
+                                }
+                              },
+                              "_rhs": {
+                                "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+                                "_value": 10
+                              }
+                            }
+                          },
+                          "_inSameScene": null
+                        }
+                      },
+                      "_rhs": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarFixedInt32, Assembly-CSharp",
+                        "_value": 0
+                      }
+                    },
+                    {
+                      "$type": "miHoYo.HYG.DataSharing.ConfigVarCheckNPCIsOnDesignatedScene, Assembly-CSharp",
+                      "_callerGUID": {
+                        "$type": "miHoYo.HYG.DataSharing.ConfigVarGetOwnerEntity, Assembly-CSharp"
+                      },
+                      "_sceneType": 1
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "memoryStrKey": "Global/LastSystemDecisionTime/PerformacePressure_ULong",
+        "memoryKey": 562949953421922,
+        "isDebugReady": false
+      }
+    ]
+  }
+}

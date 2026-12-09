@@ -1,0 +1,144 @@
+{
+  "id": 63,
+  "desc": "摔炮",
+  "overrideUIMode": false,
+  "uiMode": -531261136,
+  "showNpcConfig": false,
+  "playerConfig": {
+    "abilitySet": {
+      "_abilities": []
+    },
+    "stateMachineConfig": {
+      "stateMachineName": null,
+      "states": [
+        {
+          "stateName": "idle",
+          "isDefaultState": true,
+          "isIdleState": false,
+          "allowToolDestroy": true,
+          "enableUseTool": false,
+          "disableWalk": false,
+          "disableRun": false,
+          "disableSprint": true,
+          "overrideUIMode": false,
+          "uiMode": -531261136,
+          "enableSfxListening": false,
+          "sfxState": 0,
+          "actions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHATLAbilityActionConfig, Assembly-CSharp",
+              "customData": {
+                "ATLTag": {
+                  "TagId": 732355918
+                },
+                "duration": -1.0,
+                "autoComplete": false,
+                "forceGotoIdle": false
+              }
+            }
+          ]
+        },
+        {
+          "stateName": "use",
+          "isDefaultState": false,
+          "isIdleState": false,
+          "allowToolDestroy": false,
+          "enableUseTool": true,
+          "disableWalk": false,
+          "disableRun": false,
+          "disableSprint": true,
+          "overrideUIMode": false,
+          "uiMode": -531261136,
+          "enableSfxListening": false,
+          "sfxState": 0,
+          "actions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHATLAbilityActionConfig, Assembly-CSharp",
+              "customData": {
+                "ATLTag": {
+                  "TagId": 208563126
+                },
+                "duration": -1.0,
+                "autoComplete": false,
+                "forceGotoIdle": true
+              }
+            },
+            {
+              "$type": "miHoYo.HYG.Entities.PHATLGeneralAbilityActionConfig, Assembly-CSharp",
+              "abilitySet": {
+                "_abilities": [
+                  {
+                    "_value": "PHShuaipaoUse"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "stateAliases": [],
+      "transitions": [
+        {
+          "fromStateName": "idle",
+          "toStateName": "use",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHFrontEmptyGroundCondition, Assembly-CSharp",
+              "condition": 0,
+              "gateTriggerEvent": {
+                "tag": {
+                  "TagId": 254805606
+                }
+              },
+              "forwardDistance": 1.0,
+              "checkRadius": 0.5,
+              "maxHeightDiff": 0.3,
+              "obstacleFilter": 513,
+              "allowedCellTypes": [
+                1,
+                3,
+                7,
+                8,
+                0
+              ],
+              "failTipContent": {
+                "effects": null,
+                "textId": "Tip_Firework_Use_Fail"
+              }
+            },
+            {
+              "$type": "miHoYo.HYG.Entities.PHIndoorSceneCondition, Assembly-CSharp",
+              "condition": 1,
+              "gateTriggerEvent": {
+                "tag": {
+                  "TagId": 254805606
+                }
+              },
+              "failTipContent": {
+                "effects": [],
+                "textId": "Tip_Firework_Use_Ban"
+              }
+            }
+          ],
+          "transitionActions": []
+        },
+        {
+          "fromStateName": "use",
+          "toStateName": "idle",
+          "conditions": [
+            {
+              "$type": "miHoYo.HYG.Entities.PHTriggerEventCondition, Assembly-CSharp",
+              "triggerEventTag": {
+                "tag": {
+                  "TagId": 672393849
+                }
+              }
+            }
+          ],
+          "transitionActions": []
+        }
+      ]
+    }
+  },
+  "npcConfig": null
+}

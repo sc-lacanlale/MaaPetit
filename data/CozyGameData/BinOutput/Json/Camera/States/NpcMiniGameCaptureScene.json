@@ -1,0 +1,69 @@
+{
+  "cameraType": 3,
+  "name": "NpcMiniGameCaptureScene",
+  "Desc": "NPC小游戏进入前截图镜头：继承当前演出机位并扩大FOV，禁止玩家操控",
+  "stateTag": {
+    "_id": 1297518828
+  },
+  "modules": [
+    {
+      "$type": "miHoYo.HYG.HYGCamera.HYGCameraUpdateWithTransposer, Assembly-CSharp",
+      "followTransposers": [
+        {
+          "$type": "miHoYo.HYG.HYGCamera.HYGCameraTargetFollow, Assembly-CSharp",
+          "usePosition": true,
+          "useRotation": true
+        }
+      ],
+      "lookAtTransposers": [
+        {
+          "$type": "miHoYo.HYG.HYGCamera.HYGCameraTargetFollow, Assembly-CSharp",
+          "usePosition": true,
+          "useRotation": false
+        }
+      ],
+      "activeWhenEnable": true
+    },
+    {
+      "$type": "miHoYo.HYG.HYGCamera.HYGCameraFOVControl, Assembly-CSharp",
+      "fovRange": {
+        "x": 15.0,
+        "y": 90.0
+      }
+    },
+    {
+      "$type": "miHoYo.HYG.HYGCamera.HYGCameraPhotoPOVControl, Assembly-CSharp",
+      "photographyType": 0,
+      "axisXSen": 0.4,
+      "axisYSen": 0.2,
+      "axisYAtt": 1.0,
+      "shouldClampX": false,
+      "axisXRange": {
+        "x": -180.0,
+        "y": 180.0
+      },
+      "shouldClampY": true,
+      "axisYRange": {
+        "x": -30.0,
+        "y": 30.0
+      },
+      "lockXAxis": true,
+      "lockYAxis": true,
+      "inverseXAxis": false,
+      "inverseYAxis": false,
+      "useLookatInitPOV": true
+    }
+  ],
+  "useProtect": false,
+  "protectCenterMode": 0,
+  "useWholeDither": false,
+  "usePartialUnifyDither": false,
+  "sphereCenterType": 0,
+  "overrideSphereIntensity": false,
+  "sphereIntensity": 0.0,
+  "shouldOverrideDitherTime": false,
+  "ditherTime": 0.0,
+  "deferSphereToggle": false,
+  "lodFollowPlayer": false,
+  "useExternalVCam": false
+}
