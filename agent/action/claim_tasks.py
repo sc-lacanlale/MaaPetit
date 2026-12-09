@@ -1419,7 +1419,7 @@ class AutoNavigateAction(CustomAction):
     """3D beacon auto-navigation: travel to 星空街市 via 艾莎莎尼 or find any villager on the map."""
 
     def run(self, context, argv):
-        from navigation.beacon_nav import BeaconNavigator, start_map_tracking, travel_to_bazaar
+        from navigation.beacon_nav import navigate_to_named_neighbor, travel_to_bazaar
         from telemetry import emit_event, record_task_metrics
 
         runtime = Runtime(context, allow_background=False)
@@ -1442,31 +1442,26 @@ class AutoNavigateAction(CustomAction):
             return ok
 
         target_name = "艾莎莎尼" if mode == "aisashani" else (custom_npc or "艾莎莎尼")
-        runtime.log(f"开始自动寻路寻找友邻「{target_name}」……")
-        if not start_map_tracking(runtime, target_name, category="友邻"):
+        status = navigate_to_named_neighbor(runtime, target_name, timeout_s=70.0)
+        ok = status == "reached"
+        if status == "map_track_failed":
             record_task_metrics(mode=mode, stage="map_track_failed")
-            emit_event(
-                "navigate_route",
-                {
-                    "mode": mode,
-                    "outcome": "stopped" if runtime.stopped else "map_track_failed",
-                    "duration_s": round(max(0.0, wall_time.monotonic() - started), 1),
-                },
-            )
-            return False
-        nav = BeaconNavigator(runtime)
-        ok = nav.navigate_to(target_name, timeout_s=70.0)
-        record_task_metrics(mode=mode, reached=bool(ok))
+        else:
+            record_task_metrics(mode=mode, reached=ok)
+        if runtime.stopped:
+            outcome = "stopped"
+        elif ok:
+            outcome = "reached"
+        elif status == "map_track_failed":
+            outcome = "map_track_failed"
+        else:
+            outcome = "timeout"
         emit_event(
             "navigate_route",
             {
                 "mode": mode,
-                "outcome": "reached" if ok else ("stopped" if runtime.stopped else "timeout"),
+                "outcome": outcome,
                 "duration_s": round(max(0.0, wall_time.monotonic() - started), 1),
             },
         )
-        if ok:
-            runtime.log(f"【自动寻路】已到达「{target_name}」身边。")
-        else:
-            runtime.log(f"【自动寻路】未能在限时内到达「{target_name}」，请检查周边地形。")
         return ok

@@ -21,7 +21,7 @@ Official PC binds, from in-game Settings screens recorded in `agent/game_keys.py
 The English client draws two readable things on the world view:
 
 - Top-left tracker: quest title and objective in white or yellow (OCR region `16,36,460×150`).
-- A yellow ring with a black center over the target, and a distance label under it (`5m`).
+- A yellow ring (about 40 px across, HSV near 25, 141, 255) with a dark inner band and a light center, plus a pale arrow just outside the ring that points at the quest. A distance label under it is optional.
 
 MaaPetit already follows a different marker for neighbors: the map's cyan bullseye
 (`agent/navigation/beacon_nav.py`), with W held, mouse `relative_camera`, sprint, and jump.
@@ -55,24 +55,36 @@ Not ported, on purpose:
 Task `follow_quest`, unchecked by default, group "Fishing & Cooking". Action
 `maapetit.follow_quest_marker`.
 
-Each tick:
+Each objective:
 
-1. Color-find the yellow ring with a dark center (`agent/quest/marker_vision.py`).
-2. If it is missing, yaw the camera 160 px, up to 24 steps, then stop.
-3. Steer with the BetterGI nudge, and pitch a little if the ring is very low or very high.
-4. Hold W once the aim has settled. OCR the label under the ring. Press F at about 2 m or
-   when the `[F]` keycap template matches.
-5. If a dialogue line is showing and it is not a choice, press F again. A choice ends the task
+1. OCR the top-left tracker. If the line names a neighbor from `BNpcCfg` / TextMap
+   (English, Simplified Chinese, Traditional Chinese, or Japanese), call
+   `navigate_to_named_neighbor` — the same map-tracking path as Nav_CustomNpc.
+   That follower tracks the cyan map bullseye (`nav/beacon_bullseye.png`), not the
+   yellow quest ring, so the two detectors stay separate.
+2. On arrival, press F and advance dialogue until a choice or the line ends, then
+   read the tracker again.
+3. If no neighbor matches, or map navigation does not arrive, color-find the yellow
+   ring (`agent/quest/marker_vision.py`): light center, pale arrow, hue about 20–32.
+4. If the ring is missing, yaw 45° (360 px), 8 times, then stop. Each tick logs
+   found/center/radius/score/arrow.
+5. If the ring is clamped to a screen edge, yaw toward that edge. Otherwise follow
+   the arrow when it is not pointing ahead, and use the BetterGI nudge once it is.
+6. Hold W once the aim has settled. OCR the label under the ring when it is present.
+   Press F at about 2 m or when the `[F]` keycap template matches.
+7. If a dialogue line is showing and it is not a choice, press F again. A choice ends the task
    so the user can pick.
-6. Re-read the top-left tracker and log it.
-7. If the distance does not drop by 0.4 m over 4 seconds, sidestep, then jump, then stop after
+8. Re-read the top-left tracker and log it.
+9. If the distance does not drop by 0.4 m over 4 seconds, sidestep, then jump, then stop after
    three tries. The whole task stops at 180 seconds or 6 interacts.
 
 ## What still needs a capture from the English client
 
 - `resource/image/quest/marker_yellow_en.png`: the ring itself, if color detection false-hits
-  on other yellow UI. Until that file exists, only the hue and the black center are used.
-- Confirm the distance font really contains `m` (the parser accepts `5m` and `12.5 m`).
+  on other yellow UI. The detector uses the measured ring, light center, and arrow.
+- The distance label is optional. The parser still accepts `5m` and `12.5 m` when it is there.
+- Turn on **Save marker debug frames** on the Auto Quest task to write `debug/quest/*.png`
+  and `*-mask.png` when the ring is never found.
 - Confirm F both talks to the NPC and advances a line with no choices. That is what the
   recorded key list says; a rebound key is read from the GameKeys pipeline when the user set one.
 - The cooking, pickup, rhythm, and stamina templates in
