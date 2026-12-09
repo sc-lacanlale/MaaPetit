@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Image as ImageIcon, RefreshCw, Search, AlertCircle, Sparkles } from 'lucide-react';
 import clsx from 'clsx';
 import { toast } from 'sonner';
+import i18n from '@/i18n';
 import { collectionShareImage } from '@/utils/collectionShareImage';
 import { useAccountStateStore } from '@/stores/accountStateStore';
 import { collectionSlots as slots, collectionKey as keyOf, getBlessingProgress } from '@/utils/blessingProgress';
@@ -10,12 +12,32 @@ import { BlessingForecast, type RainbowPreset } from './BlessingForecast';
 import { Card, FeaturePage, Segmented, Stat, StatusBar } from './ui/FeaturePage';
 
 const SUMMARY_URL = 'https://stats.maapetit.cn/v1/summary';
-const COLOR_FILL: Record<string, string> = {
-  蓝: '#4f8fe0', 绿: '#4cae6b', 紫: '#9a6fdc', 粉: '#ec7fae', 黄: '#e6b53c', 红: '#e0625c', 白: '#d9dde3',
-  彩: 'conic-gradient(#e0625c, #e6b53c, #4cae6b, #4f8fe0, #9a6fdc, #e0625c)',
+const COLOR_DEFS = [
+  { id: 'blue', cp: 0x84dd, fill: '#4f8fe0' },
+  { id: 'green', cp: 0x7eff, fill: '#4cae6b' },
+  { id: 'purple', cp: 0x7d2b, fill: '#9a6fdc' },
+  { id: 'pink', cp: 0x7c89, fill: '#ec7fae' },
+  { id: 'yellow', cp: 0x9ec4, fill: '#e6b53c' },
+  { id: 'red', cp: 0x7ea2, fill: '#e0625c' },
+  { id: 'white', cp: 0x767d, fill: '#d9dde3' },
+  { id: 'rainbow', cp: 0x5f69, fill: 'conic-gradient(#e0625c, #e6b53c, #4cae6b, #4f8fe0, #9a6fdc, #e0625c)' },
+] as const;
+const RAINBOW = String.fromCodePoint(0x5f69);
+const COLOR_FILL: Record<string, string> = Object.fromEntries(COLOR_DEFS.map((item) => [String.fromCodePoint(item.cp), item.fill]));
+const SLOT_IDS = ['head', 'hands', 'feet'] as const;
+const number = (value: number) => value.toLocaleString(i18n.language);
+const wan = (value: number) => new Intl.NumberFormat(i18n.language, {
+  notation: value >= 10000 ? 'compact' : 'standard',
+  maximumFractionDigits: value >= 10000 ? 1 : 0,
+}).format(value);
+const colorLabel = (name: string) => {
+  const item = COLOR_DEFS.find((entry) => String.fromCodePoint(entry.cp) === name);
+  return item ? i18n.t(`blessing.color.${item.id}`) : name;
 };
-const number = (value: number) => value.toLocaleString('zh-CN');
-const wan = (value: number) => value >= 10000 ? `${(value / 10000).toLocaleString('zh-CN', { maximumFractionDigits: 1 })} 万` : number(value);
+const slotLabel = (slot: string) => {
+  const index = slots.indexOf(slot);
+  return index >= 0 ? i18n.t(`blessing.slot.${SLOT_IDS[index]}`) : slot;
+};
 
 function ColorDot({ color, collected, label }: { color: string; collected: boolean; label: string }) {
   return <span role="img" aria-label={label} title={label}
@@ -24,6 +46,7 @@ function ColorDot({ color, collected, label }: { color: string; collected: boole
 }
 
 export function BlessingProgressPage({ onClose }: { onClose: () => void }) {
+  const { t, i18n: i18nState } = useTranslation();
   const { data, error, loading, refresh } = useAccountStateStore();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('missing');
@@ -39,7 +62,7 @@ export function BlessingProgressPage({ onClose }: { onClose: () => void }) {
     let cancelled = false;
     void fetch(SUMMARY_URL).then((response) => response.ok ? response.json() : null).then((summary: { colors?: { color: string; count: number }[] } | null) => {
       const samples = summary?.colors?.reduce((sum, row) => sum + row.count, 0) ?? 0;
-      const rainbow = summary?.colors?.find((row) => row.color === '彩')?.count ?? 0;
+      const rainbow = summary?.colors?.find((row) => row.color === RAINBOW)?.count ?? 0;
       if (!cancelled && samples) setCommunity({ rate: rainbow / samples, samples });
     }).catch(() => { /* The page works offline; only this preset is absent. */ });
     return () => { cancelled = true; };
@@ -50,26 +73,26 @@ export function BlessingProgressPage({ onClose }: { onClose: () => void }) {
     .reduce((n, part) => n + colors.filter((color) => has(name, part, color)).length, 0);
   const completeSets = sets.filter((s) => count(s.name, s.colors) === s.colors.length * 3).length;
   const completeParts = sets.reduce((n, s) => n + slots.filter((slot) => count(s.name, s.colors, slot) === s.colors.length).length, 0);
-  const rainbowOwned = sets.reduce((n, s) => n + slots.filter((slot) => has(s.name, slot, '彩')).length, 0);
-  const rainbowTotal = sets.filter((s) => s.colors.includes('彩')).length * 3;
+  const rainbowOwned = sets.reduce((n, s) => n + slots.filter((slot) => has(s.name, slot, RAINBOW)).length, 0);
+  const rainbowTotal = sets.filter((s) => s.colors.includes(RAINBOW)).length * 3;
 
   const parts = useMemo<ForecastPart[]>(() => sets.flatMap((s) => slots.map((slot) => {
-    const normal = s.colors.filter((color) => color !== '彩');
+    const normal = s.colors.filter((color) => color !== RAINBOW);
     return { source: s.source ?? s.name, normalTotal: normal.length,
       normalMissing: normal.filter((color) => !progress.owned.has(keyOf({ name: s.name, slot, color }))).length,
-      rainbowMissing: s.colors.includes('彩') && !progress.owned.has(keyOf({ name: s.name, slot, color: '彩' })) };
+      rainbowMissing: s.colors.includes(RAINBOW) && !progress.owned.has(keyOf({ name: s.name, slot, color: RAINBOW })) };
   })), [sets, progress.owned]);
 
   const presets = useMemo<RainbowPreset[]>(() => {
     const list: RainbowPreset[] = [];
     const catalogRate = probability?.iridescent ?? 0.054;
-    if (community) list.push({ id: 'community', label: '用户统计', rate: community.rate, note: `MaaPetit 用户匿名上报，共 ${number(community.samples)} 次升满。` });
-    list.push({ id: 'catalog', label: '网传', rate: catalogRate, note: `社区转述的 ${probability?.successes ?? 52}/${probability?.samples ?? 962}，未公开逐条记录。` });
-    list.push({ id: 'low', label: '偏低', rate: probability?.scenarios?.[0] ?? 0.0412, note: '网传数据置信区间的下沿。' });
-    list.push({ id: 'high', label: '偏高', rate: probability?.scenarios?.[2] ?? 0.0697, note: '网传数据置信区间的上沿。' });
-    if (rolls?.total) list.push({ id: 'own', label: '本账号', rate: Math.max((rolls.colors['彩'] ?? 0) / rolls.total, 0.005), note: `本账号 ${rolls.total} 次升满，彩色 ${rolls.colors['彩'] ?? 0} 次。样本少时波动很大。` });
+    if (community) list.push({ id: 'community', label: i18n.t('blessing.presetCommunity'), rate: community.rate, note: i18n.t('blessing.presetCommunityNote', { value: number(community.samples) }) });
+    list.push({ id: 'catalog', label: i18n.t('blessing.presetRumor'), rate: catalogRate, note: i18n.t('blessing.presetRumorNote', { successes: probability?.successes ?? 52, samples: probability?.samples ?? 962 }) });
+    list.push({ id: 'low', label: i18n.t('blessing.presetLow'), rate: probability?.scenarios?.[0] ?? 0.0412, note: i18n.t('blessing.presetLowNote') });
+    list.push({ id: 'high', label: i18n.t('blessing.presetHigh'), rate: probability?.scenarios?.[2] ?? 0.0697, note: i18n.t('blessing.presetHighNote') });
+    if (rolls?.total) list.push({ id: 'own', label: i18n.t('blessing.presetOwn'), rate: Math.max((rolls.colors[RAINBOW] ?? 0) / rolls.total, 0.005), note: i18n.t('blessing.presetOwnNote', { total: rolls.total, rainbow: rolls.colors[RAINBOW] ?? 0 }) });
     return list;
-  }, [community, probability, rolls]);
+  }, [community, probability, rolls, i18nState.language]);
   // User statistics replace the second-hand figure once they hold more samples than it.
   const defaultPreset = community && community.samples > (probability?.samples ?? 962) ? 'community' : 'catalog';
 
@@ -96,7 +119,7 @@ export function BlessingProgressPage({ onClose }: { onClose: () => void }) {
   const visible = sets.filter((s) => {
     const owned = count(s.name, s.colors);
     const total = s.colors.length * 3;
-    const onlyRainbow = owned < total && slots.every((slot) => s.colors.every((color) => color === '彩' || has(s.name, slot, color)));
+    const onlyRainbow = owned < total && slots.every((slot) => s.colors.every((color) => color === RAINBOW || has(s.name, slot, color)));
     return `${s.name} ${s.source}`.includes(search.trim()) && (filter === 'all'
       || filter === 'complete' && owned === total || filter === 'missing' && owned < total || filter === 'rainbow' && onlyRainbow);
   });
@@ -110,66 +133,70 @@ export function BlessingProgressPage({ onClose }: { onClose: () => void }) {
       const blob = await collectionShareImage({ owned: progress.owned.size, target, percentage: progress.percentage ?? 0,
         completeSets, totalSets: sets.length, rainbowOwned, rainbowTotal });
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-      toast.success('分享图已复制，可以直接粘贴');
+      toast.success(i18n.t('blessing.shareCopied'));
     } catch {
-      toast.error('复制分享图失败');
+      toast.error(i18n.t('blessing.shareFailed'));
     }
   };
 
   return (
-    <FeaturePage icon={Sparkles} title="祝福闪光收集" onBack={onClose} actions={<>
+    <FeaturePage icon={Sparkles} title={t('blessing.title')} onBack={onClose} actions={<>
         {data?.uid && <span className="text-xs tabular-nums text-text-muted">UID {data.uid}</span>}
-        <span className="hidden md:inline text-xs text-text-muted">{updated ? `更新于 ${new Date(updated).toLocaleString('zh-CN', { hour12: false })}` : '尚无收集记录'}</span>
+        <span className="hidden md:inline text-xs text-text-muted">{updated ? t('blessing.updated', { time: new Date(updated).toLocaleString(i18nState.language, { hour12: false }) }) : t('blessing.noRecord')}</span>
         {progress.known && <button onClick={() => void copyShareImage()}
-          className="p-2 rounded-lg hover:bg-bg-hover" title="复制分享图（不含 UID）" aria-label="复制分享图"><ImageIcon className="w-4 h-4" /></button>}
+          className="p-2 rounded-lg hover:bg-bg-hover" title={t('blessing.copyShareTitle')} aria-label={t('blessing.copyShare')}><ImageIcon className="w-4 h-4" /></button>}
         <button onClick={() => void refresh().catch(() => {})} disabled={loading}
-          className="p-2 rounded-lg hover:bg-bg-hover disabled:opacity-50" title="刷新记录" aria-label="刷新记录"><RefreshCw className={clsx('w-4 h-4', loading && 'animate-spin')} /></button>
+          className="p-2 rounded-lg hover:bg-bg-hover disabled:opacity-50" title={t('blessing.refresh')} aria-label={t('blessing.refresh')}><RefreshCw className={clsx('w-4 h-4', loading && 'animate-spin')} /></button>
       </>}>
-          {error && <div className="rounded-lg border border-error/30 bg-error/5 p-3 text-xs text-error" role="alert">无法读取账号状态：{error}</div>}
-          {!error && !progress.known && <div className="rounded-lg border border-border bg-bg-secondary p-3 text-sm text-text-secondary">{loading ? '正在读取本地记录…' : '尚无完整的五星收藏记录。开启幻境挑战的五星全收集并运行一次，会先自动整理。'}</div>}
-          {uncertain && <p className="flex items-center gap-1.5 text-xs text-warning"><AlertCircle className="w-3.5 h-3.5" />存在未确认操作或收藏保护待复核，以下展示上次已确认的记录，下次全收集会自动核对。</p>}
-          {rewardPending && <p className="flex items-center gap-1.5 text-xs text-warning"><AlertCircle className="w-3.5 h-3.5" />上次刷取结果待核对，已收藏颜色保留，下次全收集将先处理仓库。</p>}
+          {error && <div className="rounded-lg border border-error/30 bg-error/5 p-3 text-xs text-error" role="alert">{t('blessing.readError', { error })}</div>}
+          {!error && !progress.known && <div className="rounded-lg border border-border bg-bg-secondary p-3 text-sm text-text-secondary">{loading ? t('blessing.loading') : t('blessing.empty')}</div>}
+          {uncertain && <p className="flex items-center gap-1.5 text-xs text-warning"><AlertCircle className="w-3.5 h-3.5" />{t('blessing.uncertain')}</p>}
+          {rewardPending && <p className="flex items-center gap-1.5 text-xs text-warning"><AlertCircle className="w-3.5 h-3.5" />{t('blessing.rewardPending')}</p>}
 
-          {progress.known && <StatusBar tone={needBling ? 'warn' : 'ok'} title={needBling ? '今天建议刷噗灵' : nextSource?.[1] ? `今天建议刷「${nextSource[0]}」` : '颜色已收齐'}
-            detail={needBling ? '噗灵不够升级已有胚子，全部体力刷噗灵。' : nextSource?.[1] ? '这里的胚子最可能出新色。' : '可以把体力用在其他幻境了。'} />}
+          {progress.known && <StatusBar tone={needBling ? 'warn' : 'ok'} title={needBling ? t('blessing.suggestBling') : nextSource?.[1] ? t('blessing.suggestSource', { name: nextSource[0] }) : t('blessing.colorsDone')}
+            detail={needBling ? t('blessing.blingDetail') : nextSource?.[1] ? t('blessing.sourceDetail') : t('blessing.otherRealm')} />}
 
           <section className="grid gap-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,2fr)]">
             <div className="rounded-xl border border-border bg-bg-secondary p-4">
-              <p className="text-xs text-text-secondary">已收集颜色</p>
+              <p className="text-xs text-text-secondary">{t('blessing.collectedColors')}</p>
               <p className="mt-1 flex items-baseline gap-2"><strong className="text-4xl font-semibold tabular-nums">{progress.known ? progress.owned.size : '—'}</strong>
                 <span className="text-sm text-text-secondary tabular-nums">/ {target || '—'}</span>
                 <span className="ml-auto text-lg font-semibold tabular-nums text-accent">{progress.percentage ?? '—'}%</span></p>
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-bg-tertiary"><div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${progress.percentage ?? 0}%` }} /></div>
               <dl className="mt-3 grid grid-cols-3 gap-2 text-xs text-text-secondary">
-                <div><dt>收齐部位</dt><dd className="mt-0.5 text-sm font-medium tabular-nums text-text-primary">{completeParts}/{sets.length * 3}</dd></div>
-                <div><dt>收齐套组</dt><dd className="mt-0.5 text-sm font-medium tabular-nums text-text-primary">{completeSets}/{sets.length}</dd></div>
-                <div><dt>彩色</dt><dd className="mt-0.5 text-sm font-medium tabular-nums text-text-primary">{rainbowOwned}/{rainbowTotal}</dd></div>
+                <div><dt>{t('blessing.partsDone')}</dt><dd className="mt-0.5 text-sm font-medium tabular-nums text-text-primary">{completeParts}/{sets.length * 3}</dd></div>
+                <div><dt>{t('blessing.setsDone')}</dt><dd className="mt-0.5 text-sm font-medium tabular-nums text-text-primary">{completeSets}/{sets.length}</dd></div>
+                <div><dt>{t('blessing.rainbow')}</dt><dd className="mt-0.5 text-sm font-medium tabular-nums text-text-primary">{rainbowOwned}/{rainbowTotal}</dd></div>
               </dl>
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <Stat label="噗灵" value={resources?.bling == null ? '待读取' : wan(resources.bling)} detail={resources?.bling == null ? '下次升级时读取' : `够升级 ${Math.floor(resources.bling / 72000)} 次`} warn={needBling} />
-              <Stat label="可用粒子（含重复折算）" value={resources?.particles == null ? '待读取' : wan(particleTotal)} detail={resources?.particles == null ? '下次分解时读取' : `够升满 ${Math.floor(particleTotal / 360)} 次`} />
-              <Stat label="待升级胚子" value={resources ? number(resources.embryos ?? 0) : '—'} detail="有胚子时优先升级" />
-              <Stat label="满级重复" value={resources ? `约 ${number(resources.duplicates ?? 0)}` : '—'} detail="每件折合 300 粒子" />
-              <Stat label="仓库" value={resources?.capacity ? `${number(resources.capacity[0])}/${number(resources.capacity[1])}` : '待读取'} detail="满了会分解一批再刷本" warn={!!resources?.capacity && resources.capacity[0] >= resources.capacity[1]} />
-              <Stat label="本账号彩色" value={rolls?.total ? `${rolls.colors['彩'] ?? 0} 次` : '—'}
-                detail={rolls?.total ? `升满 ${number(rolls.total)} 次，按 ${((probability?.iridescent ?? 0.054) * 100).toFixed(1)}% 约应出 ${(rolls.total * (probability?.iridescent ?? 0.054)).toFixed(1)} 次` : '还没有记录，全收集下次升满后开始统计'} />
+              <Stat label={t('blessing.statBling')} value={resources?.bling == null ? t('blessing.pendingRead') : wan(resources.bling)} detail={resources?.bling == null ? t('blessing.nextUpgradeRead') : t('blessing.upgradeCount', { count: Math.floor(resources.bling / 72000) })} warn={needBling} />
+              <Stat label={t('blessing.statParticles')} value={resources?.particles == null ? t('blessing.pendingRead') : wan(particleTotal)} detail={resources?.particles == null ? t('blessing.nextSalvageRead') : t('blessing.maxUpgradeCount', { count: Math.floor(particleTotal / 360) })} />
+              <Stat label={t('blessing.statEmbryos')} value={resources ? number(resources.embryos ?? 0) : '—'} detail={t('blessing.embryoDetail')} />
+              <Stat label={t('blessing.statDupes')} value={resources ? t('blessing.dupeValue', { value: number(resources.duplicates ?? 0) }) : '—'} detail={t('blessing.dupeDetail')} />
+              <Stat label={t('blessing.statWardrobe')} value={resources?.capacity ? `${number(resources.capacity[0])}/${number(resources.capacity[1])}` : t('blessing.pendingRead')} detail={t('blessing.wardrobeDetail')} warn={!!resources?.capacity && resources.capacity[0] >= resources.capacity[1]} />
+              <Stat label={t('blessing.statAccountRainbow')} value={rolls?.total ? t('blessing.rainbowTimes', { count: rolls.colors[RAINBOW] ?? 0 }) : '—'}
+                detail={rolls?.total ? t('blessing.rainbowDetail', { total: number(rolls.total), rate: ((probability?.iridescent ?? 0.054) * 100).toFixed(1), expected: (rolls.total * (probability?.iridescent ?? 0.054)).toFixed(1) }) : t('blessing.rainbowEmpty')} />
             </div>
           </section>
 
           {progress.known && <BlessingForecast input={forecastInput} presets={presets} defaultPreset={defaultPreset} history={history} />}
 
-          <section className="space-y-3" aria-label="收集详情">
+          <section className="space-y-3" aria-label={t('blessing.detailTitle')}>
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="text-sm font-semibold">收集详情</h2>
-              <Segmented label="筛选收集状态" value={filter} onChange={setFilter}
-                options={[['missing', '未收齐'], ['rainbow', '只缺彩色'], ['complete', '已收齐'], ['all', '全部']]} />
+              <h2 className="text-sm font-semibold">{t('blessing.detailTitle')}</h2>
+              <Segmented label={t('blessing.filterLabel')} value={filter} onChange={setFilter}
+                options={[['missing', t('blessing.filterMissing')], ['rainbow', t('blessing.filterRainbow')], ['complete', t('blessing.filterComplete')], ['all', t('blessing.filterAll')]]} />
               <label className="flex items-center gap-2 rounded-lg border border-border bg-bg-secondary px-2.5 py-1 text-xs focus-within:border-accent/50">
-                <Search className="w-3.5 h-3.5 text-text-muted" /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="搜索套组或副本" aria-label="搜索套组或副本" className="w-28 bg-transparent outline-none" />
+                <Search className="w-3.5 h-3.5 text-text-muted" /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('blessing.search')} aria-label={t('blessing.search')} className="w-28 bg-transparent outline-none" />
               </label>
               <div className="ml-auto flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-text-secondary">
-                {Object.keys(COLOR_FILL).map((color) => <span key={color} className="flex items-center gap-1"><ColorDot color={color} collected label={color} />{color}</span>)}
-                <span className="flex items-center gap-1"><span className="h-3.5 w-3.5 rounded-full border border-dashed border-border-strong" />未收集</span>
+                {COLOR_DEFS.map((item) => {
+                  const name = String.fromCodePoint(item.cp);
+                  const label = colorLabel(name);
+                  return <span key={item.id} className="flex items-center gap-1"><ColorDot color={name} collected label={label} />{label}</span>;
+                })}
+                <span className="flex items-center gap-1"><span className="h-3.5 w-3.5 rounded-full border border-dashed border-border-strong" />{t('blessing.notCollected')}</span>
               </div>
             </div>
             <div className="grid grid-cols-1 items-start gap-3 xl:grid-cols-2">
@@ -178,24 +205,25 @@ export function BlessingProgressPage({ onClose }: { onClose: () => void }) {
                 const groupCount = all.reduce((n, s) => n + count(s.name, s.colors), 0);
                 const groupTarget = all.reduce((n, s) => n + s.colors.length * 3, 0);
                 return <Card key={group.source} title={<span className="block truncate">{group.source}</span>} aside={<>
-                    {group.source === nextSource?.[0] && !needBling && <span className="rounded-lg bg-accent/10 px-1.5 py-0.5 text-[11px] text-accent">今日推荐</span>}
+                    {group.source === nextSource?.[0] && !needBling && <span className="rounded-lg bg-accent/10 px-1.5 py-0.5 text-[11px] text-accent">{t('blessing.recommended')}</span>}
                     <span className="text-xs tabular-nums text-text-secondary">{progress.known ? groupCount : '—'} / {groupTarget}</span>
                     <div className="h-1 w-14 overflow-hidden rounded-full bg-bg-tertiary"><div className="h-full rounded-full bg-accent" style={{ width: `${groupCount / groupTarget * 100}%` }} /></div>
                   </>}>
                   <table className="w-full table-fixed text-xs">
-                    <thead className="text-text-muted"><tr><th className="w-24 px-3 py-1.5 text-left font-normal">套组</th>{slots.map((slot) => <th key={slot} className="py-1.5 font-normal">{slot}</th>)}</tr></thead>
+                    <thead className="text-text-muted"><tr><th className="w-24 px-3 py-1.5 text-left font-normal">{t('blessing.setColumn')}</th>{slots.map((slot) => <th key={slot} className="py-1.5 font-normal">{slotLabel(slot)}</th>)}</tr></thead>
                     <tbody>{group.sets.map((set) => <tr key={set.name} className="border-t border-border/50 hover:bg-bg-hover/30">
                       <th scope="row" className="truncate px-3 py-2 text-left text-sm font-normal" title={set.name}>{set.name}</th>
                       {slots.map((slot) => <td key={slot} className="py-2"><div className="flex justify-center gap-1">{set.colors.map((color) => {
                         const collected = has(set.name, slot, color);
-                        return <ColorDot key={color} color={color} collected={collected} label={`${set.name} · ${slot} · ${color}色：${collected ? '已收集' : progress.known ? '未收集' : '未记录'}`} />;
+                        const state = collected ? t('blessing.collected') : progress.known ? t('blessing.notCollected') : t('blessing.unrecorded');
+                        return <ColorDot key={color} color={color} collected={collected} label={t('blessing.colorState', { name: set.name, slot: slotLabel(slot), color: colorLabel(color), state })} />;
                       })}</div></td>)}
                     </tr>)}</tbody>
                   </table>
                 </Card>;
               })}
             </div>
-            {data && !groups.length && <p className="py-6 text-center text-xs text-text-muted">没有符合条件的套组</p>}
+            {data && !groups.length && <p className="py-6 text-center text-xs text-text-muted">{t('blessing.noMatch')}</p>}
           </section>
     </FeaturePage>
   );

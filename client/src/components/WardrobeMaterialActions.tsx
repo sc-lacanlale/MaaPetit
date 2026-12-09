@@ -1,14 +1,16 @@
+import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, Check, Flame, ListPlus, Star } from 'lucide-react';
 import clsx from 'clsx';
 import { toast } from 'sonner';
 import { useAppStore } from '@/stores/appStore';
+import i18n from '@/i18n';
 import { saveMaterialPlan } from '@/services/scoring/api';
 import { MATERIAL_REALM_TARGETS } from '@/services/scoring/heartPresets';
 import type { BatchCalculationResult, MaterialsState, ScoringCatalog } from '@/services/scoring/types';
 
 const card = 'rounded-xl border border-border bg-bg-secondary p-4';
 const number = (value: number) => value.toLocaleString('zh-CN', { maximumFractionDigits: 2 });
-const levelLabel = (level: number | null) => level === null ? '等级未知' : level === 11 ? '已焕新' : `${level} 级`;
+const levelLabel = (level: number | null) => level === null ? i18n.t('wardrobe.levelUnknown') : level === 11 ? i18n.t('wardrobe.radiant') : i18n.t('wardrobe.level', { level });
 
 export function WardrobeMaterialList({ cost, catalog, accountKey, materials, sourceLabel, onMaterialsChange }: {
   cost: Record<string, number>;
@@ -18,6 +20,7 @@ export function WardrobeMaterialList({ cost, catalog, accountKey, materials, sou
   sourceLabel?: string;
   onMaterialsChange?: (next: MaterialsState) => void;
 }) {
+  const { t } = useTranslation();
   const instances = useAppStore((state) => state.instances);
   const activeInstanceId = useAppStore((state) => state.activeInstanceId);
   const setTaskOptionValue = useAppStore((state) => state.setTaskOptionValue);
@@ -36,14 +39,14 @@ export function WardrobeMaterialList({ cost, catalog, accountKey, materials, sou
     const target = MATERIAL_REALM_TARGETS[materialId];
     if (!target) return;
     if (!activeInstance || !realmTask) {
-      toast.error('当前配置页签中尚未添加「幻境挑战」任务，请先在主界面添加。');
+      toast.error(t('wardrobe.material.noRealm'));
       return;
     }
     setTaskOptionValue(activeInstance.id, realmTask.id, 'CollectionMode', { type: 'switch', value: false });
     setTaskOptionValue(activeInstance.id, realmTask.id, 'CraftingCollectionMode', { type: 'switch', value: false });
     setTaskOptionValue(activeInstance.id, realmTask.id, 'RealmTypes', { type: 'select', caseName: target.realmType });
     setTaskOptionValue(activeInstance.id, realmTask.id, target.optionKey, { type: 'select', caseName: target.caseName });
-    toast.success(`已将当前配置的幻境挑战设为「${target.label}」`);
+    toast.success(t('wardrobe.material.realmSet', { label: target.label }));
   }
 
   async function applyGlowPrepPlan(mode: 'replace' | 'add') {
@@ -62,7 +65,7 @@ export function WardrobeMaterialList({ cost, catalog, accountKey, materials, sou
       glow_plan: {
         enabled: true,
         completed: false,
-        source_label: mode === 'add' ? `${sourceLabel || '搭配计算'}（已累加）` : (sourceLabel || '搭配计算目标'),
+        source_label: mode === 'add' ? t('wardrobe.material.sourceAdded', { source: sourceLabel || t('wardrobe.page.calc') }) : (sourceLabel || t('wardrobe.material.calcGoal')),
         targets,
         updated_at: new Date().toISOString(),
       },
@@ -85,30 +88,30 @@ export function WardrobeMaterialList({ cost, catalog, accountKey, materials, sou
         }
       }
       toast.success(mode === 'add'
-        ? '已将本套材料差额累加至「焕新材料筹备」任务目标！'
-        : '已将本套材料差额设为「焕新材料筹备」任务目标！');
+        ? t('wardrobe.material.addedGoal')
+        : t('wardrobe.material.setGoal'));
     } catch (err) {
       toast.error(String(err));
     }
   }
 
   if (!entries.length) {
-    return <p className="mt-2 text-xs text-text-secondary">已知等级的部件暂无材料差额</p>;
+    return <p className="mt-2 text-xs text-text-secondary">{t('wardrobe.material.noGap')}</p>;
   }
 
   return (
     <div className="mt-2.5 space-y-2.5">
       {accountKey && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-accent/30 bg-accent/5 px-3 py-2 text-xs">
-          <span className="text-text-secondary">下发给独立任务「焕新材料筹备」（也可在任务栏手动改数量）：</span>
+          <span className="text-text-secondary">{t('wardrobe.material.sendHint')}</span>
           <div className="flex flex-wrap gap-1.5">
             <button type="button" onClick={() => void applyGlowPrepPlan('replace')}
               className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-accent px-2.5 py-1 text-xs font-medium text-on-accent hover:bg-accent-hover">
-              <ListPlus className="h-3.5 w-3.5" />设为筹备目标
+              <ListPlus className="h-3.5 w-3.5" />{t('wardrobe.material.setPrep')}
             </button>
             <button type="button" onClick={() => void applyGlowPrepPlan('add')}
               className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-accent/40 bg-bg-secondary px-2.5 py-1 text-xs font-medium text-accent hover:bg-accent/10">
-              + 累加到现有目标
+              {t('wardrobe.material.addPrep')}
             </button>
           </div>
         </div>
@@ -135,9 +138,9 @@ export function WardrobeMaterialList({ cost, catalog, accountKey, materials, sou
                   isCurrentTarget
                     ? 'bg-accent/15 font-medium text-accent'
                     : 'border border-border bg-bg-secondary text-text-secondary hover:border-accent hover:text-accent')}
-                title={`将幻境挑战设为：${target.label}`}>
+                title={t('wardrobe.material.setRealmTitle', { label: target.label })}>
                 {isCurrentTarget ? <Check className="h-3 w-3" /> : <Flame className="h-3 w-3" />}
-                {isCurrentTarget ? '当前目标' : '单刷此项'}
+                {isCurrentTarget ? t('wardrobe.material.currentTarget') : t('wardrobe.material.farmOne')}
               </button>
             )}
           </div>
@@ -158,14 +161,15 @@ export function WardrobeBatchPlanView({ batch, catalog, activeMatchId, onSelectS
   sourceLabel?: string;
   onMaterialsChange?: (next: MaterialsState) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <section className={clsx(card, 'space-y-4 border-accent/40')}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold">整期多场次合并规划（共 {batch.stages.length} 场）</h3>
-          <p className="mt-0.5 text-xs text-text-secondary">跨场次复用的衣服已按所需最高等级自动去重，点击下方场次可切换查看单场搭配细节。</p>
+          <h3 className="text-sm font-semibold">{t('wardrobe.material.seriesTitle', { count: batch.stages.length })}</h3>
+          <p className="mt-0.5 text-xs text-text-secondary">{t('wardrobe.material.seriesHint')}</p>
         </div>
-        <span className="text-xs tabular-nums text-text-muted">合并用时 {(batch.elapsedMs / 1000).toFixed(1)} 秒</span>
+        <span className="text-xs tabular-nums text-text-muted">{t('wardrobe.material.mergedTime', { seconds: (batch.elapsedMs / 1000).toFixed(1) })}</span>
       </div>
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -191,7 +195,7 @@ export function WardrobeBatchPlanView({ batch, catalog, activeMatchId, onSelectS
       </div>
 
       <div>
-        <h4 className="text-xs font-semibold text-text-secondary">跨场次优先升哪件（按登场场次数与累计提分排序）</h4>
+        <h4 className="text-xs font-semibold text-text-secondary">{t('wardrobe.material.upgradeFirst')}</h4>
         {batch.upgrades.length ? (
           <ol className="mt-2 space-y-1.5 text-xs">
             {batch.upgrades.slice(0, 10).map((up) => (
@@ -202,22 +206,22 @@ export function WardrobeBatchPlanView({ batch, catalog, activeMatchId, onSelectS
                   <span className="ml-2 font-normal text-text-muted">{levelLabel(up.from)} → {levelLabel(up.to)}</span>
                 </span>
                 <span className="rounded bg-accent/10 px-1.5 py-0.5 text-[11px] text-accent">
-                  用于 {up.stages.length} 场（{up.stages.join('、')}）
+                  {t('wardrobe.material.usedIn', { count: up.stages.length, names: up.stages.join(t('wardrobe.sep')) })}
                 </span>
                 <strong className="w-20 text-right tabular-nums text-accent">+{number(up.totalGain)}</strong>
               </li>
             ))}
           </ol>
         ) : (
-          <p className="mt-2 text-xs text-text-secondary">整期所有场次用到的已知等级部件均已满级。</p>
+          <p className="mt-2 text-xs text-text-secondary">{t('wardrobe.material.allMaxed')}</p>
         )}
       </div>
 
       <div>
-        <h4 className="text-xs font-semibold text-text-secondary">整期去重总材料差额</h4>
+        <h4 className="text-xs font-semibold text-text-secondary">{t('wardrobe.material.totalGap')}</h4>
         <WardrobeMaterialList cost={batch.cost} catalog={catalog} accountKey={accountKey} materials={materials} sourceLabel={sourceLabel} onMaterialsChange={onMaterialsChange} />
         {!!batch.unknownCostGroups.length && (
-          <p className="mt-2 text-xs text-text-secondary">另有 {batch.unknownCostGroups.length} 组登场部件等级未知，在下方补充等级后即可计入整期总材料差额。</p>
+          <p className="mt-2 text-xs text-text-secondary">{t('wardrobe.material.unknownPieces', { count: batch.unknownCostGroups.length })}</p>
         )}
       </div>
     </section>

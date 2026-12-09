@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AlertCircle, ArrowUpRight, Ban, Calculator, Check, ClipboardCopy, Loader2, RefreshCw, RotateCcw, Search, Sparkles, Square, Star, X } from 'lucide-react';
 import clsx from 'clsx';
 import { openUrl } from '@tauri-apps/plugin-opener';
+import i18n from '@/i18n';
 import { useAccountStateStore } from '@/stores/accountStateStore';
 import { isTauri } from '@/utils/paths';
 import { loadScoring, saveScoring } from '@/services/scoring/api';
@@ -18,19 +20,20 @@ import { ImageIcon, WardrobePhotoCardModal } from './WardrobePhotoCardModal';
 const field = 'w-full rounded-lg border border-border bg-bg-primary px-3 py-2 text-sm outline-none focus:border-accent';
 const card = 'rounded-xl border border-border bg-bg-secondary p-4';
 const number = (value: number) => value.toLocaleString('zh-CN', { maximumFractionDigits: 2 });
-const levelLabel = (level: number | null) => level === null ? '等级未知' : level === 11 ? '已焕新' : `${level} 级`;
+const levelLabel = (level: number | null) => level === null ? i18n.t('wardrobe.levelUnknown') : level === 11 ? i18n.t('wardrobe.radiant') : i18n.t('wardrobe.level', { level });
 const bonusLabel = (bonus: FieldBonus) => bonus.description.replaceAll('{1}', String(bonus.value ?? bonus.multiplier));
-const rankName = (rank: number) => ({ 2: '一般', 4: '优秀', 5: '完美' }[rank] ?? `评价 ${rank}`);
+const rankName = (rank: number) => rank === 2 ? i18n.t('wardrobe.rankNormal') : rank === 4 ? i18n.t('wardrobe.rankGreat') : rank === 5 ? i18n.t('wardrobe.rankPerfect') : i18n.t('wardrobe.rankNamed', { rank });
 const starLabel = (match: Match, index: number) => match.stars[index].description || match.stars[index].groups.map((group) =>
-  group.map((rule) => rule.kind === 'rank' ? `获得${rankName(rule.rank)}评价` : rule.kind === 'suit' ? '满足套装要求' : `穿戴 ${rule.count} 件符合要求的部件`).join('，')).join('；或');
+  group.map((rule) => rule.kind === 'rank' ? i18n.t('wardrobe.calc.earnRank', { rank: rankName(rule.rank) }) : rule.kind === 'suit' ? i18n.t('wardrobe.calc.meetSuit') : i18n.t('wardrobe.calc.wearPieces', { count: rule.count })).join(i18n.t('wardrobe.sepComma'))).join(i18n.t('wardrobe.sepOr'));
 const ranksIn = (match: Match | undefined) => [...new Set(match?.stars.flatMap((star) =>
   star.groups.flatMap((group) => group.flatMap((rule) => rule.kind === 'rank' ? [rule.rank] : []))) ?? [])].sort((a, b) => a - b);
 const LEVEL_PAGE = 60;
 
 /** Type 0-10, or 11 for refreshed; clearing the field marks the level unknown. */
 function LevelInput({ value, onChange, inferred }: { value: number | null; onChange: (level: number | null) => void; inferred?: string | null }) {
-  if (inferred) return <span className="shrink-0 rounded-lg bg-accent/10 px-2 py-1 text-xs text-accent">已焕新</span>;
-  return <input aria-label="共享养成等级，0 到 10，11 表示已焕新" type="number" min="0" max="11" placeholder="未知" value={value ?? ''}
+  const { t } = useTranslation();
+  if (inferred) return <span className="shrink-0 rounded-lg bg-accent/10 px-2 py-1 text-xs text-accent">{t('wardrobe.radiant')}</span>;
+  return <input aria-label={t('wardrobe.calc.levelAria')} type="number" min="0" max="11" placeholder={t('wardrobe.unknown')} value={value ?? ''}
     className={clsx(field, '!w-16 shrink-0 !px-2 !py-1 text-center !text-xs tabular-nums')}
     onChange={(event) => {
       const raw = event.target.value;
@@ -41,14 +44,16 @@ function LevelInput({ value, onChange, inferred }: { value: number | null; onCha
 }
 
 function Stars({ outfit, match }: { outfit: OutfitResult; match: Match }) {
+  const { t } = useTranslation();
   if (!outfit.stars.length) return null;
-  return <div className="flex gap-1.5" aria-label="星级条件结果">{outfit.stars.map((passed, index) =>
-    <span key={index} title={`${starLabel(match, index)}：${passed === null ? '待填写分数门槛' : passed ? '满足' : '未满足'}`}>
+  return <div className="flex gap-1.5" aria-label={t('wardrobe.calc.starResults')}>{outfit.stars.map((passed, index) =>
+    <span key={index} title={t('wardrobe.calc.starTitle', { label: starLabel(match, index), status: passed === null ? t('wardrobe.calc.scoreUnset') : passed ? t('wardrobe.calc.met') : t('wardrobe.calc.unmet') })}>
       <Star className={clsx('h-4 w-4', passed === true ? 'fill-accent text-accent' : passed === null ? 'text-text-muted' : 'text-text-muted/40')} />
     </span>)}</div>;
 }
 
 function MatchBrief({ match, catalog }: { match: Match; catalog: ScoringCatalog }) {
+  const { t } = useTranslation();
   const strongest = Math.max(...match.weights);
   const tagEntries = Object.entries(match.tags);
   return <section className={card}>
@@ -60,9 +65,9 @@ function MatchBrief({ match, catalog }: { match: Match; catalog: ScoringCatalog 
       {match.thresholds?.['5'] && (
         <div className="text-right text-[11px] text-text-muted">
           <span className="rounded-md bg-accent/10 px-2 py-0.5 font-medium text-accent">
-            参考完美线 {number(match.thresholds['5'])}
+            {t('wardrobe.calc.perfectLine', { score: number(match.thresholds['5']) })}
           </span>
-          {match.max_score && <span className="ml-1.5">满槽 {number(match.max_score)}</span>}
+          {match.max_score && <span className="ml-1.5">{t('wardrobe.calc.fullSlots', { score: number(match.max_score) })}</span>}
         </div>
       )}
     </div>
@@ -76,7 +81,7 @@ function MatchBrief({ match, catalog }: { match: Match; catalog: ScoringCatalog 
       <div className="mt-3 flex flex-wrap gap-1.5">
         {tagEntries.map(([tagId, weights]) => (
           <span key={`tag-${tagId}`} className="rounded-lg border border-accent/30 bg-accent/5 px-2 py-0.5 text-xs text-accent">
-            标签 · {tagLabel(catalog, tagId)} ×{weights.join('/')}
+            {t('wardrobe.calc.tagLine', { name: tagLabel(catalog, tagId), weights: weights.join('/') })}
           </span>
         ))}
         {match.bonuses.map((bonus, index) => (
@@ -114,6 +119,7 @@ function UnmetStarsPanel({
   setLevelsBatch: (updates: Record<string, number | null>, autoRun?: boolean) => void;
   onMaterialsChange: (next: ScoringPayload['materials']) => void;
 }) {
+  const { t } = useTranslation();
   const diagnostics = useMemo(
     () => analyzeUnmetStars(payload.catalog, profile, settings, matchId, match, outfit),
     [payload.catalog, profile, settings, matchId, match, outfit],
@@ -139,9 +145,9 @@ function UnmetStarsPanel({
       <div className="flex items-center justify-between gap-2">
         <h3 className="flex items-center gap-1.5 text-sm font-semibold text-warning">
           <AlertCircle className="h-4 w-4 shrink-0" />
-          未满星原因与补齐建议（{potential ? '全部焕新后' : '已知等级'}）
+          {t('wardrobe.calc.unmetTitle', { mode: potential ? t('wardrobe.afterRadiant') : t('wardrobe.knownLevels') })}
         </h3>
-        <span className="text-xs text-text-muted">共 {diagnostics.length} 颗星待达成</span>
+        <span className="text-xs text-text-muted">{t('wardrobe.calc.starsLeft', { count: diagnostics.length })}</span>
       </div>
 
       {minPlan && (
@@ -151,46 +157,30 @@ function UnmetStarsPanel({
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1 rounded-md bg-accent px-2 py-0.5 text-xs font-semibold text-on-accent">
                   <Sparkles className="h-3 w-3" />
-                  满星最少养成方案
+                  {t('wardrobe.calc.minPlan')}
                 </span>
                 <strong className="text-sm text-text-primary">
                   {minPlan.upgradeItems.length > 0
-                    ? `最少需升级 ${minPlan.upgradeItems.length} 件衣服${
-                        minPlan.mandatorySuitName &&
-                        minPlan.upgradeItems.every((i) => i.mandatorySuitRefresh)
-                          ? `（将「${minPlan.mandatorySuitName}」升至已焕新）`
-                          : ''
-                      }`
-                    : '无需升级任何衣服（最少升 0 件）！'}
+                    ? t('wardrobe.calc.upgradeMin', {
+                        count: minPlan.upgradeItems.length,
+                        suffix: minPlan.mandatorySuitName && minPlan.upgradeItems.every((i) => i.mandatorySuitRefresh)
+                          ? t('wardrobe.calc.upgradeSuitSuffix', { name: minPlan.mandatorySuitName })
+                          : '',
+                      })
+                    : t('wardrobe.calc.noUpgrade')}
                 </strong>
               </div>
               <p className="leading-5 text-text-secondary">
-                {minPlan.mandatorySuitName &&
-                minPlan.upgradeItems.every((i) => i.mandatorySuitRefresh) ? (
-                  <>
-                    本关星级要求穿戴<strong>整套焕新套装</strong>，你已集齐{' '}
-                    <strong className="text-text-primary">「{minPlan.mandatorySuitName}」</strong>，
-                    按规则必须将以下{' '}
-                    <strong className="text-accent">{minPlan.upgradeItems.length} 件</strong>{' '}
-                    套装部件全部升至<strong>已焕新 (11级)</strong> 才能触发套装条件（少升 1 件均无法达成）；其余散件无需额外升级。
-                  </>
-                ) : minPlan.upgradeItems.length > 0 ? (
-                  <>
-                    无需将全身衣服全部升满！按单件提分性价比从高到低计算，
-                    <strong>最少只需升级以下 {minPlan.upgradeItems.length} 件衣服</strong>
-                    （其余部件保持当前或 0 级即可），即可同时满足星级条件并跨过分数线。
-                  </>
-                ) : (
-                  <>
-                    你已拥有满足星级条件的全部部件，即使保持 <strong>0 级不升级</strong> 穿戴也能直接满星，只需为以下未填等级的部件填入当前等级（如 0 级）并重新计算即可。
-                  </>
-                )}{' '}
-                达标后预计总分{' '}
-                <strong className="tabular-nums text-accent">{number(minPlan.achievedScore)}</strong> 分
-                {minPlan.targetScore !== undefined && (
-                  <>（完美线 {number(minPlan.targetScore)} 分）</>
-                )}
-                ，可直接达成 <strong>{minPlan.targetStars} 星</strong>。
+                {minPlan.mandatorySuitName && minPlan.upgradeItems.every((i) => i.mandatorySuitRefresh)
+                  ? t('wardrobe.calc.mandatorySuit', { name: minPlan.mandatorySuitName, count: minPlan.upgradeItems.length })
+                  : minPlan.upgradeItems.length > 0
+                    ? t('wardrobe.calc.valueUpgrade', { count: minPlan.upgradeItems.length })
+                    : t('wardrobe.calc.zeroWear')}{' '}
+                {t('wardrobe.calc.expectedTotal', {
+                  score: number(minPlan.achievedScore),
+                  perfect: minPlan.targetScore !== undefined ? t('wardrobe.calc.perfectParen', { score: number(minPlan.targetScore) }) : '',
+                  stars: minPlan.targetStars,
+                })}
               </p>
             </div>
 
@@ -210,7 +200,7 @@ function UnmetStarsPanel({
                   }}
                   className="rounded-lg border border-border bg-bg-secondary px-2.5 py-1 text-xs font-medium text-text-primary hover:border-accent hover:text-accent"
                 >
-                  未填项设为 0 级并重算
+                  {t('wardrobe.setBlankZeroRerun')}
                 </button>
               )}
               {(minPlan.upgradeItems.length > 0 || minPlan.zeroLevelWearItems.length > 0) && (
@@ -229,8 +219,8 @@ function UnmetStarsPanel({
                   className="rounded-lg bg-accent px-2.5 py-1 text-xs font-medium text-on-accent hover:bg-accent-hover"
                 >
                   {minPlan.upgradeItems.length > 0
-                    ? `一键标记这 ${minPlan.upgradeItems.length} 件已达标并重算`
-                    : '一键设为 0 级并重算'}
+                    ? t('wardrobe.calc.markReached', { count: minPlan.upgradeItems.length })
+                    : t('wardrobe.calc.markZero')}
                 </button>
               )}
             </div>
@@ -259,14 +249,14 @@ function UnmetStarsPanel({
                       </span>
                     </div>
                     <p className="mt-0.5 text-[11px] text-text-muted">
-                      当前：{item.fromLevel === null ? '等级未知（按 0 级计）' : levelLabel(item.fromLevel)}{' '}
-                      → 需升至 <strong className="text-accent">{levelLabel(item.toLevel)}</strong>
-                      {' · '}单件得分 {number(item.scoreAtFrom)} → {number(item.scoreAtTo)}{' '}
+                      {t('wardrobe.calc.nowLevel', { level: item.fromLevel === null ? t('wardrobe.levelAsZero') : levelLabel(item.fromLevel) })}{' '}
+                      → <strong className="text-accent">{t('wardrobe.calc.needLevel', { level: levelLabel(item.toLevel) })}</strong>
+                      {' · '}{t('wardrobe.calc.pieceScore', { from: number(item.scoreAtFrom), to: number(item.scoreAtTo) })}{' '}
                       <span className="font-medium text-accent">(+{number(item.gain)})</span>
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] text-text-muted">当前实际等级</span>
+                    <span className="text-[11px] text-text-muted">{t('wardrobe.currentLevel')}</span>
                     <LevelInput
                       value={settings.levels[item.groupId] ?? null}
                       onChange={(lvl) => setLevel(item.groupId, lvl)}
@@ -280,7 +270,7 @@ function UnmetStarsPanel({
           {!!minPlan.zeroLevelWearItems.length && (
             <div className="rounded-lg border border-border bg-bg-secondary p-2.5 space-y-1.5">
               <p className="font-medium text-text-primary">
-                另有 {minPlan.zeroLevelWearItems.length} 件部件无需升级（0 级穿戴即可满足条件，填入实际等级即可参战）：
+                {t('wardrobe.calc.zeroWearMore', { count: minPlan.zeroLevelWearItems.length })}
               </p>
               <div className="divide-y divide-border/60">
                 {minPlan.zeroLevelWearItems.map((item) => (
@@ -303,14 +293,14 @@ function UnmetStarsPanel({
           {Object.keys(minPlan.totalCost).length > 0 && (
             <div className="rounded-lg border border-border bg-bg-secondary p-3 space-y-2">
               <p className="font-medium text-text-primary">
-                升级以上 {minPlan.upgradeItems.length} 件衣服预计所需材料（未填等级部件按 0 级起步估算）：
+                {t('wardrobe.calc.materialEstimate', { count: minPlan.upgradeItems.length })}
               </p>
               <WardrobeMaterialList
                 cost={minPlan.totalCost}
                 catalog={payload.catalog}
                 accountKey={payload.account_key}
                 materials={payload.materials}
-                sourceLabel={`${match.group} · ${match.name}（满星最少升级）`}
+                sourceLabel={t('wardrobe.calc.sourceMin', { group: match.group, name: match.name })}
                 onMaterialsChange={onMaterialsChange}
               />
             </div>
@@ -323,10 +313,10 @@ function UnmetStarsPanel({
           <div key={star.starIndex} className="rounded-lg border border-border bg-bg-secondary p-3 space-y-2.5 text-xs">
             <div className="flex items-center justify-between gap-2">
               <span className="font-medium text-text-primary">
-                第 {star.starIndex} 星：{star.description}
+                {t('wardrobe.calc.starN', { n: star.starIndex, desc: star.description })}
               </span>
               <span className="shrink-0 rounded bg-warning/15 px-1.5 py-0.5 text-[11px] text-warning">
-                {star.status === null ? '待填门槛' : '未达成'}
+                {star.status === null ? t('wardrobe.calc.pendingLine') : t('wardrobe.calc.notReached')}
               </span>
             </div>
 
@@ -336,7 +326,7 @@ function UnmetStarsPanel({
                   return (
                     <p key={rIdx} className="flex items-center gap-1.5 text-success">
                       <Check className="h-3.5 w-3.5 shrink-0" />
-                      {rule.rankLabel}评价分数已达标（当前 {number(rule.currentScore)} / 目标 {number(rule.targetScore ?? 0)}）
+                      {t('wardrobe.calc.rankMet', { rank: rule.rankLabel, current: number(rule.currentScore), target: number(rule.targetScore ?? 0) })}
                     </p>
                   );
                 }
@@ -348,22 +338,23 @@ function UnmetStarsPanel({
                 return (
                   <div key={rIdx} className="space-y-1.5 text-text-secondary">
                     <p>
-                      <span className="font-medium text-text-primary">分数差距：</span>
+                      <span className="font-medium text-text-primary">{t('wardrobe.calc.scoreGapLabel')}</span>
                       {rule.targetScore !== undefined ? (
-                        <>
-                          当前 <strong className="tabular-nums text-text-primary">{number(rule.currentScore)}</strong> 分，
-                          距离{rule.isCustom ? '自定义' : '参考'}{rule.rankLabel}线{' '}
-                          <strong className="tabular-nums text-text-primary">{number(rule.targetScore)}</strong> 分还差{' '}
-                          <strong className="tabular-nums text-warning">{number(rule.deficit ?? 0)}</strong> 分
-                          {rule.maxScore ? `（客户端满槽 ${number(rule.maxScore)}）` : ''}。
-                        </>
+                        t('wardrobe.calc.scoreGap', {
+                          current: number(rule.currentScore),
+                          kind: rule.isCustom ? t('wardrobe.calc.kindCustom') : t('wardrobe.calc.kindRef'),
+                          rank: rule.rankLabel,
+                          target: number(rule.targetScore),
+                          deficit: number(rule.deficit ?? 0),
+                          max: rule.maxScore ? t('wardrobe.calc.maxSlot', { score: number(rule.maxScore) }) : '',
+                        })
                       ) : (
-                        '尚未设置该评价的分数门槛，可在左侧填写。'
+                        t('wardrobe.calc.noThreshold')
                       )}
                     </p>
                     {potentialBeats && (
                       <p className="text-accent">
-                        全部焕新后可达 <strong>{number(potentialOutfit!.score)}</strong> 分（已越过{rule.rankLabel}线），升级/焕新当前部件或补填未知等级即可过线。
+                        {t('wardrobe.calc.afterRadiantReach', { score: number(potentialOutfit!.score), rank: rule.rankLabel })}
                       </p>
                     )}
                   </div>
@@ -375,19 +366,21 @@ function UnmetStarsPanel({
                   <div key={rIdx} className="space-y-2 border-t border-border/60 pt-2 first:border-0 first:pt-0">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-text-secondary">
-                        部件条件：要求穿戴 <strong>{rule.requiredCount}</strong> 件{rule.filterLabel}部件
+                        {t('wardrobe.calc.pieceRule', { count: rule.requiredCount, filter: rule.filterLabel })}
                       </span>
                       <span className={clsx('font-medium', rule.satisfied ? 'text-success' : 'text-warning')}>
-                        当前已穿戴 {rule.equippedCount} / {rule.requiredCount} 件
-                        {rule.satisfied ? '（部件数已达标）' : ''}
+                        {t('wardrobe.calc.worn', {
+                          have: rule.equippedCount,
+                          need: rule.requiredCount,
+                          met: rule.satisfied ? t('wardrobe.calc.countMet') : '',
+                        })}
                       </span>
                     </div>
 
                     {!!rule.unknownGroups.length && (
                       <div className="rounded-lg border border-accent/30 bg-accent/5 p-2.5 space-y-2">
                         <p className="text-text-secondary">
-                          你已拥有 <strong className="text-accent">{rule.unknownGroups.length}</strong> 组符合{rule.filterLabel}的部件，但因
-                          <strong className="text-text-primary">未填写等级</strong>在「已知等级」模式下被跳过。直接在此填入等级即可参与配装：
+                          {t('wardrobe.calc.unknownOwned', { count: rule.unknownGroups.length, filter: rule.filterLabel })}
                         </p>
                         <div className="divide-y divide-border/60">
                           {rule.unknownGroups.slice(0, 8).map((group) => (
@@ -410,12 +403,11 @@ function UnmetStarsPanel({
                     {rule.maxEquipableOwnedCount < rule.requiredCount && (
                       <div className="rounded-lg border border-warning/30 bg-bg-primary/60 p-2.5 space-y-1.5">
                         <p className="text-warning">
-                          衣柜库存不足：你当前拥有的{rule.filterLabel}部件在部位不冲突的前提下最多只能同时穿戴{' '}
-                          <strong>{rule.maxEquipableOwnedCount}</strong> 件（需要 {rule.requiredCount} 件）。
+                          {t('wardrobe.calc.stockShort', { filter: rule.filterLabel, have: rule.maxEquipableOwnedCount, need: rule.requiredCount })}
                         </p>
                         {!!rule.recommendedUnowned.length && (
                           <>
-                            <p className="text-text-secondary">建议优先获取以下缺失部位的符合条件部件：</p>
+                            <p className="text-text-secondary">{t('wardrobe.calc.suggestGet')}</p>
                             <ul className="space-y-1 text-text-secondary">
                               {rule.recommendedUnowned.map((rec) => (
                                 <li key={rec.id} className="flex flex-wrap items-center justify-between gap-2 rounded bg-bg-secondary px-2 py-1">
@@ -423,10 +415,10 @@ function UnmetStarsPanel({
                                     <strong className="text-text-primary">{rec.name}</strong>
                                     <span className="ml-1.5 text-text-muted">{rec.partName} · {rec.quality}★</span>
                                     {rec.slotNeeded && (
-                                      <span className="ml-1.5 rounded bg-accent/10 px-1.5 py-0.2 text-[10px] text-accent">空缺部位</span>
+                                      <span className="ml-1.5 rounded bg-accent/10 px-1.5 py-0.2 text-[10px] text-accent">{t('wardrobe.calc.emptySlot')}</span>
                                     )}
                                   </span>
-                                  <span className="text-[11px] text-text-muted">{rec.source ?? '常驻/活动获取'}</span>
+                                  <span className="text-[11px] text-text-muted">{rec.source ?? t('wardrobe.calc.defaultSource')}</span>
                                 </li>
                               ))}
                             </ul>
@@ -437,9 +429,10 @@ function UnmetStarsPanel({
 
                     {rule.satisfied && !!rule.upgradeableEquipped.length && (
                       <p className="text-text-secondary">
-                        为满足{rule.filterLabel}件数穿戴了未满级部件（
-                        {rule.upgradeableEquipped.map((p) => `${p.item.name} ${levelLabel(p.level)}`).join('、')}
-                        ），优先强化它们可在保持满星条件的同时提高总分。
+                        {t('wardrobe.calc.upgradeHint', {
+                          filter: rule.filterLabel,
+                          names: rule.upgradeableEquipped.map((p) => t('wardrobe.calc.pieceLevelName', { name: p.item.name, level: levelLabel(p.level) })).join(t('wardrobe.sep')),
+                        })}
                       </p>
                     )}
                   </div>
@@ -451,10 +444,10 @@ function UnmetStarsPanel({
                 <div key={rIdx} className="space-y-2 border-t border-border/60 pt-2 first:border-0 first:pt-0">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-text-secondary">
-                      套装条件：要求穿戴完整 <strong>{rule.filterLabel}</strong>
+                      {t('wardrobe.calc.suitRule', { filter: rule.filterLabel })}
                     </span>
                     <span className={clsx('font-medium', rule.satisfied ? 'text-success' : 'text-warning')}>
-                      {rule.satisfied ? '套装条件已满足' : '套装条件未满足'}
+                      {rule.satisfied ? t('wardrobe.calc.suitMet') : t('wardrobe.calc.suitUnmet')}
                     </span>
                   </div>
 
@@ -471,14 +464,14 @@ function UnmetStarsPanel({
                               <div className="flex flex-wrap items-center gap-2">
                                 {cand.complete && (
                                   <span className="text-[11px] text-text-secondary">
-                                    已达标 <strong className="text-text-primary">{cand.readyCount}</strong> / {cand.requiredCount} 件
+                                    {t('wardrobe.calc.readyCount', { ready: cand.readyCount, need: cand.requiredCount })}
                                     {pendingGroups.length > 0 && (
-                                      <span className="ml-1 text-warning">（还需升满/填写 {pendingGroups.length} 件）</span>
+                                      <span className="ml-1 text-warning">{t('wardrobe.calc.pendingMore', { count: pendingGroups.length })}</span>
                                     )}
                                   </span>
                                 )}
                                 <span className={clsx('text-[11px] font-medium', cand.complete ? 'text-success' : 'text-warning')}>
-                                  已收集 {cand.ownedCount} / {cand.totalCount} 件
+                                  {t('wardrobe.calc.collectedCount', { owned: cand.ownedCount, total: cand.totalCount })}
                                 </span>
                               </div>
                             </div>
@@ -487,16 +480,9 @@ function UnmetStarsPanel({
                               <div className="space-y-1.5">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                   <p className="text-text-secondary">
-                                    {rule.refreshed ? (
-                                      <>
-                                        已集齐该套装，本关要求<strong>整套 {cand.requiredCount} 件全部焕新 (11级)</strong>，以下{' '}
-                                        <strong className="text-warning">{pendingGroups.length}</strong> 件尚未焕新或未填等级：
-                                      </>
-                                    ) : (
-                                      <>
-                                        已集齐该套装，以下 <strong className="text-accent">{pendingGroups.length}</strong> 件尚未填写等级（填入 0～11 即可参战）：
-                                      </>
-                                    )}
+                                    {rule.refreshed
+                                      ? t('wardrobe.calc.suitNeedRadiant', { count: cand.requiredCount, pending: pendingGroups.length })
+                                      : t('wardrobe.calc.suitNeedLevel', { pending: pendingGroups.length })}
                                   </p>
                                   <div className="flex items-center gap-1.5">
                                     {!!cand.unknownGroups.length && (
@@ -509,7 +495,7 @@ function UnmetStarsPanel({
                                         }}
                                         className="rounded border border-border bg-bg-secondary px-2 py-0.5 text-[11px] text-text-secondary hover:border-accent hover:text-accent"
                                       >
-                                        未填项设为 0 级
+                                        {t('wardrobe.setBlankZero')}
                                       </button>
                                     )}
                                     <button
@@ -521,7 +507,7 @@ function UnmetStarsPanel({
                                       }}
                                       className="rounded bg-accent/15 px-2 py-0.5 text-[11px] font-medium text-accent hover:bg-accent/25"
                                     >
-                                      {rule.refreshed ? '整套标记已焕新(11级)' : '整套设为 0 级'}
+                                      {rule.refreshed ? t('wardrobe.calc.markRadiant') : t('wardrobe.calc.markSuitZero')}
                                     </button>
                                   </div>
                                 </div>
@@ -531,8 +517,11 @@ function UnmetStarsPanel({
                                       <span>
                                         <strong className="text-text-primary">{g.name}</strong>{' '}
                                         <span className="text-text-muted">
-                                          · {g.part}（当前：{levelLabel(g.level)}
-                                          {rule.refreshed ? ' → 需升至 已焕新' : ''}）
+                                          {t('wardrobe.calc.levelNow', {
+                                            part: g.part,
+                                            level: levelLabel(g.level),
+                                            need: rule.refreshed ? t('wardrobe.calc.needRadiant') : '',
+                                          })}
                                         </span>
                                       </span>
                                       <LevelInput
@@ -548,12 +537,12 @@ function UnmetStarsPanel({
 
                             {!cand.complete && !!cand.missingParts.length && (
                               <div className="space-y-1">
-                                <p className="text-text-secondary">缺失部件（共 {cand.missingParts.length} 件）：</p>
+                                <p className="text-text-secondary">{t('wardrobe.calc.missingParts', { count: cand.missingParts.length })}</p>
                                 <ul className="space-y-1">
                                   {cand.missingParts.slice(0, 5).map((mp) => (
                                     <li key={mp.id} className="flex flex-wrap items-center justify-between gap-2 text-text-secondary">
                                       <span><strong className="text-text-primary">{mp.name}</strong> · {mp.partName}</span>
-                                      <span className="text-[11px] text-text-muted">{mp.source ?? '套装获取'}</span>
+                                      <span className="text-[11px] text-text-muted">{mp.source ?? t('wardrobe.calc.suitSource')}</span>
                                     </li>
                                   ))}
                                 </ul>
@@ -564,7 +553,7 @@ function UnmetStarsPanel({
                       })}
                     </div>
                   ) : (
-                    <p className="text-text-muted">图鉴中暂未找到匹配的套装记录。</p>
+                    <p className="text-text-muted">{t('wardrobe.calc.noSuitRecord')}</p>
                   )}
                 </div>
               );
@@ -584,8 +573,9 @@ function OutfitView({ outfit, potentialOutfit, payload, profile, settings, match
   onToggleExclude: (id: string) => void;
   onMaterialsChange: (next: ScoringPayload['materials']) => void;
 }) {
+  const { t } = useTranslation();
   if (!outfit) return <div className={clsx(card, 'py-9 text-center text-sm text-text-secondary')}>
-    {potential ? '暂未找到可用的完整搭配，请检查衣柜对齐情况或恢复已排除部件。' : '已知等级的衣服暂未组成完整搭配，可在下方补充等级或查看焕新潜力。'}
+    {potential ? t('wardrobe.calc.noOutfitPotential') : t('wardrobe.calc.noOutfitCurrent')}
   </div>;
   const { catalog } = payload;
   const top = Math.max(...outfit.pieces.map((piece) => piece.score), 1);
@@ -605,8 +595,8 @@ function OutfitView({ outfit, potentialOutfit, payload, profile, settings, match
       onMaterialsChange={onMaterialsChange}
     />
     <section className="overflow-hidden rounded-xl border border-border bg-bg-secondary">
-      {!outfit.exact && <p className="border-b border-border px-4 py-2 text-xs text-text-secondary">搜索时间已到，展示当前找到的可行方案。</p>}
-      {outfit.choice !== null && <p className="border-b border-border px-4 py-2 text-xs text-text-secondary">场地加成：{bonusLabel(match.choices[outfit.choice])}</p>}
+      {!outfit.exact && <p className="border-b border-border px-4 py-2 text-xs text-text-secondary">{t('wardrobe.calc.searchTimeout')}</p>}
+      {outfit.choice !== null && <p className="border-b border-border px-4 py-2 text-xs text-text-secondary">{t('wardrobe.calc.fieldBonusValue', { bonus: bonusLabel(match.choices[outfit.choice]) })}</p>}
       {outfit.pieces.map((piece) => {
         const isExcluded = excludedIds.includes(piece.item.id);
         const itemTags = catalog.items[piece.item.id]?.visibleTags ?? [];
@@ -630,36 +620,36 @@ function OutfitView({ outfit, potentialOutfit, payload, profile, settings, match
             <div className="flex flex-wrap items-center justify-between gap-2">
               {piece.item.group ? (
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-text-secondary">当前共享等级{piece.item.evidence && ` · ${piece.item.evidence}`}</span>
+                  <span className="text-text-secondary">{t('wardrobe.calc.sharedLevel', { evidence: piece.item.evidence ? t('wardrobe.calc.evidence', { text: piece.item.evidence }) : '' })}</span>
                   <LevelInput value={settings.levels[piece.item.group] ?? null} inferred={piece.item.refreshReward}
                     onChange={(level) => setLevel(piece.item.group!, level)} />
                 </div>
-              ) : <span className="text-text-secondary">{piece.item.evidence || '祝福闪光'}</span>}
+              ) : <span className="text-text-secondary">{piece.item.evidence || t('wardrobe.eureka')}</span>}
               <button type="button" onClick={() => onToggleExclude(piece.item.id)}
                 className={clsx('inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs transition-colors',
                   isExcluded
                     ? 'border-accent bg-accent/10 text-accent'
                     : 'border-border bg-bg-secondary text-text-secondary hover:border-warning hover:text-warning')}>
-                <Ban className="h-3 w-3" />{isExcluded ? '已排除（点击恢复）' : '排除此件并重算'}
+                <Ban className="h-3 w-3" />{isExcluded ? t('wardrobe.calc.excluded') : t('wardrobe.calc.exclude')}
               </button>
             </div>
             <div className="grid grid-cols-5 gap-2">{ATTRIBUTES.map((name, index) => <div key={name}>
               <p className="text-text-muted">{name}</p><p className="mt-1 tabular-nums">{number(piece.attributeScores[index])}</p>
-              <p className="mt-1 text-text-muted">属性 {number(piece.grownAttributes[index])}</p>
+              <p className="mt-1 text-text-muted">{t('wardrobe.calc.attrValue', { value: number(piece.grownAttributes[index]) })}</p>
             </div>)}</div>
-            <p className="leading-5 text-text-secondary">标签分 {number(piece.tagScore)} · 最终倍率 ×{number(piece.multiplier)} · 单件向上取整</p>
+            <p className="leading-5 text-text-secondary">{t('wardrobe.calc.tagMath', { tag: number(piece.tagScore), mult: number(piece.multiplier) })}</p>
           </div>
         </details>;
       })}
-      {outfit.globalScore !== 0 && <p className="px-4 py-3 text-xs text-text-secondary">全局固定加分 {number(outfit.globalScore)}</p>}
+      {outfit.globalScore !== 0 && <p className="px-4 py-3 text-xs text-text-secondary">{t('wardrobe.calc.globalScore', { score: number(outfit.globalScore) })}</p>}
     </section>
-    {potential && <section className={card}><h3 className="text-sm font-medium">先升哪件</h3>
+    {potential && <section className={card}><h3 className="text-sm font-medium">{t('wardrobe.calc.upgradeWhich')}</h3>
       {upgrades.length ? <ol className="mt-3 space-y-2 text-xs">{upgrades.slice(0, 8).map((piece) =>
         <li key={`${piece.item.id}:${piece.item.group ?? ''}`} className="flex items-center gap-2"><ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-accent" />
           <span className="min-w-0 flex-1 truncate">{piece.item.name}<span className="ml-2 text-text-muted">{levelLabel(piece.from)} → {levelLabel(piece.level)}</span></span>
           <strong className="tabular-nums text-accent">+{number(piece.gain!)}</strong></li>)}</ol>
-        : <p className="mt-2 text-xs text-text-secondary">已知等级的部件都已到位。</p>}
-      <h3 className="mt-4 text-sm font-medium">养成材料差额</h3>
+        : <p className="mt-2 text-xs text-text-secondary">{t('wardrobe.calc.allInPlace')}</p>}
+      <h3 className="mt-4 text-sm font-medium">{t('wardrobe.calc.materialGap')}</h3>
       <WardrobeMaterialList
         cost={outfit.cost}
         catalog={catalog}
@@ -668,12 +658,13 @@ function OutfitView({ outfit, potentialOutfit, payload, profile, settings, match
         sourceLabel={`${match.group} · ${match.name}`}
         onMaterialsChange={onMaterialsChange}
       />
-      {!!outfit.unknownCostGroups.length && <p className="mt-3 text-xs text-text-secondary">另有 {outfit.unknownCostGroups.length} 个部件等级未知（上方提升值与材料已按 0 级起步估算，补充实际等级后更精确）。</p>}
+      {!!outfit.unknownCostGroups.length && <p className="mt-3 text-xs text-text-secondary">{t('wardrobe.calc.unknownCost', { count: outfit.unknownCostGroups.length })}</p>}
     </section>}
   </div>;
 }
 
 export function WardrobeCalculator({ refreshToken, onOpenRead }: { refreshToken: number; onOpenRead: () => void }) {
+  const { t } = useTranslation();
   const activeUid = useAccountStateStore((state) => state.data?.uid);
   const [payload, setPayload] = useState<ScoringPayload | null>(null);
   const [settings, setSettings] = useState<ScoringSettings>(emptySettings);
@@ -716,7 +707,7 @@ export function WardrobeCalculator({ refreshToken, onOpenRead }: { refreshToken:
       setSaved(preserveDraft ? previousDraft.saved : JSON.stringify(next.settings ?? emptySettings()));
       const matches = Object.entries(next.catalog.matches);
       // Prefer the newest dated peak contest available in the bundled data.
-      const latest = matches.filter(([, match]) => match.group.includes('巅峰赛')).sort((a, b) => b[1].group.localeCompare(a[1].group));
+      const latest = matches.filter(([, match]) => match.group.includes(i18n.t('wardrobe.data.peak', { lng: 'zh-CN' }))).sort((a, b) => b[1].group.localeCompare(a[1].group));
       setMatchId((previous) => previousKey === next.account_key && next.catalog.matches[previous] ? previous : ([...latest, ...matches][0] ?? [''])[0]);
       if (previousKey !== next.account_key) { setChoice(null); setCompleted(null); }
     }).catch((cause: unknown) => { if (!cancelled) setError(String(cause)); })
@@ -823,7 +814,7 @@ export function WardrobeCalculator({ refreshToken, onOpenRead }: { refreshToken:
     const activeExcluded = overrideExcluded ?? excludedIds;
     worker.current?.terminate();
     const task = new Worker(new URL('../services/scoring/calculator.worker.ts', import.meta.url), { type: 'module' });
-    worker.current = task; setError(''); setStage('正在准备搭配');
+    worker.current = task; setError(''); setStage(t('wardrobe.calc.preparing'));
     const key = contextKey;
     const target = matchId;
     task.onmessage = (event: MessageEvent<{ stage?: string; result?: CalculationResult; error?: string }>) => {
@@ -835,7 +826,7 @@ export function WardrobeCalculator({ refreshToken, onOpenRead }: { refreshToken:
     };
     task.onerror = (event) => {
       if (worker.current !== task) return;
-      setError(event.message || '计算进程启动失败，请重试。'); setStage(''); task.terminate(); worker.current = null;
+      setError(event.message || t('wardrobe.calc.workerFail')); setStage(''); task.terminate(); worker.current = null;
     };
     task.postMessage({
       catalog: payload.catalog,
@@ -858,50 +849,50 @@ export function WardrobeCalculator({ refreshToken, onOpenRead }: { refreshToken:
   async function copyOutfit() {
     const outfit = result?.[mode];
     if (!outfit || !resultMatch || !payload) return;
-    const lines = [`${resultMatch.group} · ${resultMatch.name}`, `${mode === 'current' ? '已知等级' : '焕新潜力'}估分 ${number(outfit.score)}`,
-      ...outfit.pieces.map((piece) => `${(payload.catalog.part_names[piece.type] ?? '').split(' / ').pop()}：${piece.item.name}（${levelLabel(piece.level)}）`)];
+    const lines = [`${resultMatch.group} · ${resultMatch.name}`, t('wardrobe.calc.copyScore', { mode: mode === 'current' ? t('wardrobe.knownLevels') : t('wardrobe.radiantPotential'), score: number(outfit.score) }),
+      ...outfit.pieces.map((piece) => t('wardrobe.calc.copyPiece', { part: (payload.catalog.part_names[piece.type] ?? '').split(' / ').pop(), name: piece.item.name, level: levelLabel(piece.level) }))];
     try {
       await navigator.clipboard.writeText(lines.join('\n'));
       setCopied(true); setTimeout(() => setCopied(false), 1500);
     } catch (cause) { setError(String(cause)); }
   }
 
-  if (loading) return <div className="flex items-center justify-center gap-2 py-16 text-sm text-text-secondary"><Loader2 className="h-4 w-4 animate-spin" />正在读取账号衣柜与计分资料</div>;
-  if (!payload || !profile) return <p className={clsx(card, 'text-sm text-warning')} role="alert">{error || '请先读取衣柜。'}</p>;
+  if (loading) return <div className="flex items-center justify-center gap-2 py-16 text-sm text-text-secondary"><Loader2 className="h-4 w-4 animate-spin" />{t('wardrobe.calc.loading')}</div>;
+  if (!payload || !profile) return <p className={clsx(card, 'text-sm text-warning')} role="alert">{error || t('wardrobe.calc.readFirstShort')}</p>;
 
   return <div className="space-y-4">
     <WardrobeMatchPicker matches={payload.catalog.matches} value={matchId} onChange={(id) => { setMatchId(id); setChoice(null); }} />
     <div className="grid items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
     <aside className="space-y-3 lg:sticky lg:top-0">
       <section className={clsx(card, 'space-y-3')}>
-        <label className="block space-y-1.5 text-xs text-text-secondary"><span>计算目标</span>
-          <select className={field} value={goal} onChange={(event) => setGoal(event.target.value as typeof goal)}><option value="stars">优先满足星级条件</option><option value="score">最高评分</option></select></label>
+        <label className="block space-y-1.5 text-xs text-text-secondary"><span>{t('wardrobe.calc.goal')}</span>
+          <select className={field} value={goal} onChange={(event) => setGoal(event.target.value as typeof goal)}><option value="stars">{t('wardrobe.calc.goalStars')}</option><option value="score">{t('wardrobe.calc.goalScore')}</option></select></label>
         {seriesMatchIds.length > 1 && (
-          <label className="block space-y-1.5 text-xs text-text-secondary"><span>规划范围</span>
+          <label className="block space-y-1.5 text-xs text-text-secondary"><span>{t('wardrobe.calc.scope')}</span>
             <select className={field} value={planScope} onChange={(event) => setPlanScope(event.target.value as typeof planScope)}>
-              <option value="single">仅当前选中场次</option>
-              <option value="series">同系列整期合并规划（共 {seriesMatchIds.length} 场）</option>
+              <option value="single">{t('wardrobe.calc.scopeSingle')}</option>
+              <option value="series">{t('wardrobe.calc.scopeSeries', { count: seriesMatchIds.length })}</option>
             </select>
           </label>
         )}
-        {!!match?.choices.length && <label className="block space-y-1.5 text-xs text-text-secondary"><span>场地加成</span>
+        {!!match?.choices.length && <label className="block space-y-1.5 text-xs text-text-secondary"><span>{t('wardrobe.fieldBonus')}</span>
           <select className={field} value={choice ?? ''} onChange={(event) => setChoice(event.target.value === '' ? null : Number(event.target.value))}>
-            <option value="">自动选择</option>
+            <option value="">{t('wardrobe.calc.autoChoice')}</option>
             {match.choices.map((bonus, index) => <option value={index} key={index}>{bonusLabel(bonus)}</option>)}
           </select></label>}
         {!!ranksIn(match).length && <div className="space-y-1.5">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-text-secondary">评价分数门槛 <span className="text-text-muted">（已内置参考线，可覆盖）</span></span>
+            <span className="text-text-secondary">{t('wardrobe.calc.thresholds')} <span className="text-text-muted">{t('wardrobe.calc.thresholdsHint')}</span></span>
             {!!Object.keys(settings.rank_thresholds[matchId] ?? {}).length && (
               <button type="button" className="text-[11px] text-accent hover:underline" onClick={() => changeSettings((previous) => {
                 const next = { ...previous.rank_thresholds };
                 delete next[matchId];
                 return { ...previous, rank_thresholds: next };
-              })}>恢复默认</button>
+              })}>{t('wardrobe.calc.restore')}</button>
             )}
           </div>
           <div className="grid grid-cols-3 gap-2">{ranksIn(match).map((rank) => <label key={rank} className="space-y-1 text-[11px] text-text-muted"><span>{rankName(rank)}</span>
-            <input type="number" min="0" className={clsx(field, '!px-2 !py-1.5 !text-xs')} placeholder={String(match?.thresholds?.[rank] ?? '待填')} value={settings.rank_thresholds[matchId]?.[rank] ?? ''} onChange={(event) => {
+            <input type="number" min="0" className={clsx(field, '!px-2 !py-1.5 !text-xs')} placeholder={String(match?.thresholds?.[rank] ?? t('wardrobe.calc.thresholdPlaceholder'))} value={settings.rank_thresholds[matchId]?.[rank] ?? ''} onChange={(event) => {
               const raw = event.target.value;
               const value = Number(raw);
               if (raw !== '' && (!Number.isFinite(value) || value < 0)) return;
@@ -914,18 +905,18 @@ export function WardrobeCalculator({ refreshToken, onOpenRead }: { refreshToken:
           </label>)}</div></div>}
         <button onClick={stage ? () => { worker.current?.terminate(); worker.current = null; setStage(''); } : () => run()} disabled={!profile.items.length || !match}
           className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-on-accent hover:bg-accent-hover disabled:opacity-40">
-          {stage ? <Square className="h-4 w-4" /> : stale ? <RefreshCw className="h-4 w-4" /> : <Calculator className="h-4 w-4" />}{stage ? '停止计算' : stale ? '重新计算' : planScope === 'series' && seriesMatchIds.length > 1 ? `计算当前及整期 ${seriesMatchIds.length} 场` : '开始计算'}</button>
+          {stage ? <Square className="h-4 w-4" /> : stale ? <RefreshCw className="h-4 w-4" /> : <Calculator className="h-4 w-4" />}{stage ? t('wardrobe.calc.stop') : stale ? t('wardrobe.calc.recalc') : planScope === 'series' && seriesMatchIds.length > 1 ? t('wardrobe.calc.runSeries', { count: seriesMatchIds.length }) : t('wardrobe.calc.run')}</button>
         {stage && <p className="flex items-center gap-1.5 text-xs text-text-secondary"><Loader2 className="h-3.5 w-3.5 animate-spin" />{stage}</p>}
         {error && <p className="flex items-start gap-1.5 text-xs text-warning" role="alert"><AlertCircle className="h-4 w-4 shrink-0" />{error}</p>}
       </section>
       <section className={clsx(card, 'space-y-2 text-xs text-text-secondary')}>
-        <div className="flex justify-between"><span>可用衣服</span><strong className="text-text-primary tabular-nums">{profile.aligned} 件</strong></div>
-        <div className="flex justify-between"><span>等级未知</span><strong className={clsx('tabular-nums', unknownCount ? 'text-warning' : 'text-text-primary')}>{unknownCount} 组</strong></div>
-        <div className="flex justify-between"><span>已读祝福闪光</span><strong className="text-text-primary tabular-nums">{profile.items.filter((item) => !item.group).length} 种</strong></div>
-        {(!payload.snapshot || !payload.snapshot.complete) && <button onClick={onOpenRead} className="text-accent hover:underline">{payload.snapshot ? '衣柜未读完，继续读取' : '还没有衣柜记录，去读取'}</button>}
-        {!!profile.skipped.length && <details><summary className="cursor-pointer">{profile.skipped.length} 件待确认身份</summary>
+        <div className="flex justify-between"><span>{t('wardrobe.calc.usable')}</span><strong className="text-text-primary tabular-nums">{t('wardrobe.calc.usableCount', { count: profile.aligned })}</strong></div>
+        <div className="flex justify-between"><span>{t('wardrobe.levelUnknown')}</span><strong className={clsx('tabular-nums', unknownCount ? 'text-warning' : 'text-text-primary')}>{t('wardrobe.calc.unknownGroups', { count: unknownCount })}</strong></div>
+        <div className="flex justify-between"><span>{t('wardrobe.calc.eurekaRead')}</span><strong className="text-text-primary tabular-nums">{t('wardrobe.calc.eurekaCount', { count: profile.items.filter((item) => !item.group).length })}</strong></div>
+        {(!payload.snapshot || !payload.snapshot.complete) && <button onClick={onOpenRead} className="text-accent hover:underline">{payload.snapshot ? t('wardrobe.calc.scanResume') : t('wardrobe.calc.scanNone')}</button>}
+        {!!profile.skipped.length && <details><summary className="cursor-pointer">{t('wardrobe.calc.pendingId', { count: profile.skipped.length })}</summary>
           <div className="mt-2 max-h-32 space-y-1 overflow-auto">{profile.skipped.map((item, index) => <p key={index}>{item.part} · {item.name} · {item.reason}</p>)}</div></details>}
-        <p className="border-t border-border pt-2 text-[11px] text-text-muted">{saving ? '正在保存…' : dirty ? '设置待保存' : '设置已自动保存'} · 资料 {payload.catalog.version} · <a className="hover:underline" href={payload.catalog.source.url} target="_blank" rel="noreferrer" onClick={(event) => {
+        <p className="border-t border-border pt-2 text-[11px] text-text-muted">{saving ? t('wardrobe.calc.saving') : dirty ? t('wardrobe.calc.pendingSave') : t('wardrobe.calc.saved')} · {t('wardrobe.calc.dataVersion', { version: payload.catalog.version })} · <a className="hover:underline" href={payload.catalog.source.url} target="_blank" rel="noreferrer" onClick={(event) => {
           if (!isTauri()) return;
           event.preventDefault();
           void openUrl(payload.catalog.source.url).catch((cause: unknown) => setError(String(cause)));
@@ -938,13 +929,13 @@ export function WardrobeCalculator({ refreshToken, onOpenRead }: { refreshToken:
       {!!excludedIds.length && (
         <section className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-warning/30 bg-warning/5 px-3.5 py-2.5 text-xs">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-medium text-warning">已排除 {excludedIds.length} 件：</span>
+            <span className="font-medium text-warning">{t('wardrobe.calc.excludedBanner', { count: excludedIds.length })}</span>
             {excludedIds.map((id) => {
               const name = payload.catalog.items[id]?.name ?? id;
               return (
                 <button key={id} type="button" onClick={() => toggleExclude(id)}
                   className="inline-flex items-center gap-1 rounded-md border border-border bg-bg-secondary px-2 py-0.5 text-text-primary hover:border-accent"
-                  title="点击恢复此部件">
+                  title={t('wardrobe.calc.restoreOne')}>
                   {name}<X className="h-3 w-3 text-text-muted" />
                 </button>
               );
@@ -952,12 +943,12 @@ export function WardrobeCalculator({ refreshToken, onOpenRead }: { refreshToken:
           </div>
           <button type="button" onClick={() => { setExcludedIds([]); setTimeout(() => run([]), 0); }}
             className="inline-flex items-center gap-1 text-text-secondary hover:text-text-primary">
-            <RotateCcw className="h-3 w-3" />恢复全部
+            <RotateCcw className="h-3 w-3" />{t('wardrobe.calc.restoreAll')}
           </button>
         </section>
       )}
       {result && resultMatch ? <>
-        {stale && <p className="flex items-center gap-1.5 rounded-lg bg-warning/10 px-3 py-2 text-xs text-warning"><AlertCircle className="h-3.5 w-3.5" />设置已更改，以下是上次的结果{completed!.matchId !== matchId ? `（${resultMatch.name}）` : ''}，重新计算后更新。</p>}
+        {stale && <p className="flex items-center gap-1.5 rounded-lg bg-warning/10 px-3 py-2 text-xs text-warning"><AlertCircle className="h-3.5 w-3.5" />{t('wardrobe.calc.stale', { which: completed!.matchId !== matchId ? t('wardrobe.calc.staleWhich', { name: resultMatch.name }) : '' })}</p>}
         {result.batch && (
           <WardrobeBatchPlanView
             batch={result.batch}
@@ -966,7 +957,7 @@ export function WardrobeCalculator({ refreshToken, onOpenRead }: { refreshToken:
             onSelectStage={(id) => { setMatchId(id); setChoice(null); }}
             accountKey={payload.account_key}
             materials={payload.materials}
-            sourceLabel={`${resultMatch.group}（整期 ${result.batch.stages.length} 场）`}
+            sourceLabel={t('wardrobe.calc.seriesSource', { group: resultMatch.group, count: result.batch.stages.length })}
             onMaterialsChange={(next) => setPayload((prev) => prev ? { ...prev, materials: next } : prev)}
           />
         )}
@@ -974,15 +965,15 @@ export function WardrobeCalculator({ refreshToken, onOpenRead }: { refreshToken:
           const outfit = result[key];
           return <button key={key} role="tab" aria-selected={mode === key} onClick={() => setMode(key)}
             className={clsx('rounded-xl border p-3 text-left', mode === key ? 'border-accent bg-accent/10' : 'border-border bg-bg-secondary hover:bg-bg-hover')}>
-            <span className="flex items-center gap-1.5 text-xs text-text-secondary">{key === 'potential' && <Sparkles className="h-3.5 w-3.5 text-accent" />}{key === 'current' ? '已知等级' : '全部焕新后'}</span>
+            <span className="flex items-center gap-1.5 text-xs text-text-secondary">{key === 'potential' && <Sparkles className="h-3.5 w-3.5 text-accent" />}{key === 'current' ? t('wardrobe.knownLevels') : t('wardrobe.afterRadiant')}</span>
             <span className="mt-1.5 flex items-center gap-3"><strong className={clsx('text-2xl font-semibold tabular-nums', mode === key && 'text-accent')}>{outfit ? number(outfit.score) : '—'}</strong>{outfit && <Stars outfit={outfit} match={resultMatch} />}</span>
-            {key === 'potential' && outfit && result.current && <span className="mt-1 block text-xs text-text-muted">比已知等级高 {number(outfit.score - result.current.score)}</span>}
+            {key === 'potential' && outfit && result.current && <span className="mt-1 block text-xs text-text-muted">{t('wardrobe.calc.aboveKnown', { score: number(outfit.score - result.current.score) })}</span>}
           </button>;
         })}</div>
-        <div className="flex items-center justify-between text-xs text-text-muted"><span>计算用时 {result.elapsedMs < 100 ? '不足 0.1' : (result.elapsedMs / 1000).toFixed(1)} 秒 · 点击部件行可展开查看属性或临时排除</span>
+        <div className="flex items-center justify-between text-xs text-text-muted"><span>{t('wardrobe.calc.elapsed', { time: result.elapsedMs < 100 ? t('wardrobe.calc.underTenth') : (result.elapsedMs / 1000).toFixed(1) })}</span>
           <div className="flex items-center gap-3">
-            <button type="button" onClick={() => setShareOpen(true)} disabled={!result[mode]} className="flex items-center gap-1 hover:text-text-primary disabled:opacity-40"><ImageIcon className="h-3.5 w-3.5" />生成分享图</button>
-            <button onClick={() => void copyOutfit()} disabled={!result[mode]} className="flex items-center gap-1 hover:text-text-primary disabled:opacity-40">{copied ? <Check className="h-3.5 w-3.5" /> : <ClipboardCopy className="h-3.5 w-3.5" />}{copied ? '已复制' : '复制搭配'}</button>
+            <button type="button" onClick={() => setShareOpen(true)} disabled={!result[mode]} className="flex items-center gap-1 hover:text-text-primary disabled:opacity-40"><ImageIcon className="h-3.5 w-3.5" />{t('wardrobe.calc.shareImage')}</button>
+            <button onClick={() => void copyOutfit()} disabled={!result[mode]} className="flex items-center gap-1 hover:text-text-primary disabled:opacity-40">{copied ? <Check className="h-3.5 w-3.5" /> : <ClipboardCopy className="h-3.5 w-3.5" />}{copied ? t('wardrobe.copied') : t('wardrobe.calc.copyOutfit')}</button>
           </div>
         </div>
         {result[mode] && (
@@ -992,18 +983,18 @@ export function WardrobeCalculator({ refreshToken, onOpenRead }: { refreshToken:
             outfit={result[mode]!}
             match={resultMatch}
             catalog={payload.catalog}
-            modeLabel={mode === 'current' ? '已知等级' : '全部焕新后'}
+            modeLabel={mode === 'current' ? t('wardrobe.knownLevels') : t('wardrobe.afterRadiant')}
           />
         )}
         <div className={clsx(stale && 'opacity-60')}><OutfitView outfit={result[mode]} potentialOutfit={result.potential} payload={payload} profile={profile} settings={settings} matchId={completed?.matchId ?? matchId} match={resultMatch} potential={mode === 'potential'} setLevel={setLevel} setLevelsBatch={setLevelsBatch} excludedIds={excludedIds} onToggleExclude={toggleExclude} onMaterialsChange={(next) => setPayload((prev) => prev ? { ...prev, materials: next } : prev)} /></div>
-      </> : <div className={clsx(card, 'py-10 text-center text-sm text-text-secondary')}>{profile.items.length ? '选好场次后开始计算，这里会显示推荐搭配。' : '读取衣柜后才能计算搭配。'}</div>}
+      </> : <div className={clsx(card, 'py-10 text-center text-sm text-text-secondary')}>{profile.items.length ? t('wardrobe.calc.pickStage') : t('wardrobe.calc.needScan')}</div>}
 
-      <details className={card} open={unknownCount > 0 && !result}><summary className="cursor-pointer text-sm font-medium">补充衣服等级 <span className="ml-1 text-xs font-normal text-text-muted">{profile.groups.length} 组，{unknownCount} 组未知</span></summary>
-        <p className="mt-3 text-xs leading-5 text-text-secondary">同一养成组的各颜色共享等级。当前关卡星级条件涉及的衣服已优先置顶，其余按焕新分数从高到低排列；填 0～10，11 表示已焕新，用 Tab 跳到下一项。</p>
+      <details className={card} open={unknownCount > 0 && !result}><summary className="cursor-pointer text-sm font-medium">{t('wardrobe.calc.fillLevels')} <span className="ml-1 text-xs font-normal text-text-muted">{t('wardrobe.calc.fillSummary', { groups: profile.groups.length, unknown: unknownCount })}</span></summary>
+        <p className="mt-3 text-xs leading-5 text-text-secondary">{t('wardrobe.calc.fillHelp')}</p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <div className="flex gap-1 rounded-lg bg-bg-primary p-0.5">{([['unknown', '未知'], ['used', '当前搭配'], ['all', '全部']] as const).map(([id, label]) =>
+          <div className="flex gap-1 rounded-lg bg-bg-primary p-0.5">{([['unknown', t('wardrobe.unknown')], ['used', t('wardrobe.calc.filterUsed')], ['all', t('wardrobe.all')]] as const).map(([id, label]) =>
             <button key={id} onClick={() => setLevelFilter(id)} className={clsx('rounded-lg px-2.5 py-1 text-xs', levelFilter === id ? 'bg-accent/10 font-medium text-accent' : 'text-text-secondary hover:text-text-primary')}>{label}</button>)}</div>
-          <label className="flex min-w-40 flex-1 items-center gap-2"><Search className="h-4 w-4 shrink-0 text-text-muted" /><input className={clsx(field, '!py-1.5 !text-xs')} placeholder="搜索衣服名称或部位" aria-label="搜索养成组" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
+          <label className="flex min-w-40 flex-1 items-center gap-2"><Search className="h-4 w-4 shrink-0 text-text-muted" /><input className={clsx(field, '!py-1.5 !text-xs')} placeholder={t('wardrobe.calc.searchPieces')} aria-label={t('wardrobe.calc.searchGroups')} value={query} onChange={(event) => setQuery(event.target.value)} /></label>
         </div>
         <div className="mt-3 divide-y divide-border">{matching.slice(0, levelLimit).map((group) => {
           const badges = starBadges.get(group.id);
@@ -1017,14 +1008,14 @@ export function WardrobeCalculator({ refreshToken, onOpenRead }: { refreshToken:
                   </span>
                 ))}
               </div>
-              <p className="mt-0.5 truncate text-xs text-text-muted">{group.part} · 已有 {group.owned} 色{group.inferred ? ` · 焕新赠送款：${group.inferred}` : ''}</p>
+              <p className="mt-0.5 truncate text-xs text-text-muted">{t('wardrobe.calc.ownedColors', { part: group.part, count: group.owned, gift: group.inferred ? t('wardrobe.calc.radiantGift', { name: group.inferred }) : '' })}</p>
             </div>
             <span className="shrink-0 text-xs tabular-nums text-text-muted">{number(groupValue.get(group.id) ?? 0)}</span>
             <LevelInput value={settings.levels[group.id] ?? null} inferred={group.inferred} onChange={(level) => setLevel(group.id, level)} />
           </div>;
         })}
-        {!matching.length && <p className="py-4 text-center text-xs text-text-muted">{levelFilter === 'used' && !result ? '计算后可只看当前搭配用到的衣服。' : '没有符合条件的衣服。'}</p>}</div>
-        {matching.length > levelLimit && <button onClick={() => setLevelLimit((previous) => previous + LEVEL_PAGE)} className="mt-2 w-full rounded-lg border border-border py-1.5 text-xs hover:bg-bg-hover">再显示 {Math.min(LEVEL_PAGE, matching.length - levelLimit)} 组（共 {matching.length} 组）</button>}
+        {!matching.length && <p className="py-4 text-center text-xs text-text-muted">{levelFilter === 'used' && !result ? t('wardrobe.calc.usedEmpty') : t('wardrobe.calc.noneMatch')}</p>}</div>
+        {matching.length > levelLimit && <button onClick={() => setLevelLimit((previous) => previous + LEVEL_PAGE)} className="mt-2 w-full rounded-lg border border-border py-1.5 text-xs hover:bg-bg-hover">{t('wardrobe.calc.showMore', { count: Math.min(LEVEL_PAGE, matching.length - levelLimit), total: matching.length })}</button>}
       </details>
 
       <WardrobeHeartEditor

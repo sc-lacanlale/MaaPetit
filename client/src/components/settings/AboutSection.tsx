@@ -145,7 +145,7 @@ export function AboutSection() {
                         if (isTauri()) {
                           event.preventDefault();
                           void openUrl(officialRepositoryUrl).catch((error) => {
-                            loggers.ui.error('打开项目仓库失败:', error);
+                            loggers.ui.error('Failed to open project repository:', error);
                           });
                         }
                       }}
@@ -172,7 +172,7 @@ export function AboutSection() {
                   if (isTauri()) {
                     event.preventDefault();
                     void openUrl(repositoryUrl).catch((error) => {
-                      loggers.ui.error('打开项目仓库失败:', error);
+                      loggers.ui.error('Failed to open project repository:', error);
                     });
                   }
                 }}

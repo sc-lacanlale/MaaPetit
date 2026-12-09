@@ -155,7 +155,7 @@ function useImportConfigActions(instanceId: string) {
           const taskDef = mergedDefs.find((t) => t.name === task.taskName);
           if (!taskDef) {
             loggers.config.warn(
-              `导入标签页配置时，任务 "${task.taskName}" 在当前 Project Interface 中不存在，已跳过`,
+              `While importing tab config, task "${task.taskName}" is missing from the current Project Interface and was skipped`,
             );
             return null;
           }

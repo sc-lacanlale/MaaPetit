@@ -342,16 +342,31 @@ function OptionListRenderer({
 export function TaskItem({ instanceId, task }: TaskItemProps) {
   const account = useAccountStateStore((s) => s.data);
   const accountError = useAccountStateStore((s) => s.error);
+  const { t } = useTranslation();
   const crownTarget = crownTargetStars(task.optionValues);
   const completedPeriod = periodCompleted(account, task.taskName, crownTarget);
   const progress = task.taskName === 'crown' ? crownProgress(account) : null;
-  const crownStatus = completedPeriod ? '已完成'
-    : task.enabled || task.runOnce ? (progress && progress.stars >= crownTarget ? '待领奖' : '将挑战')
-    : '未勾选';
+  const periodSelected = Boolean(task.enabled || task.runOnce);
+  const crownStatus = completedPeriod ? t('taskItem.crownDone')
+    : periodSelected ? (progress && progress.stars >= crownTarget ? t('taskItem.crownClaim') : t('taskItem.crownWillRun'))
+    : t('taskItem.crownUnchecked');
+  const periodKind = task.taskName === 'weekly_free_gifts'
+    ? 'taskItem.thisWeek'
+    : task.taskName === 'crown'
+      ? 'taskItem.thisPeriod'
+      : 'taskItem.thisMonth';
   const periodLabel = progress
-    ? `本期 ${progress.stars}/${progress.total} 星 · ${crownStatus}`
-    : periodTaskLabel(task.taskName, completedPeriod, Boolean(task.enabled || task.runOnce));
-  const { t } = useTranslation();
+    ? t('taskItem.crownPeriod', { stars: progress.stars, total: progress.total, status: crownStatus })
+    : periodTaskLabel(task.taskName, completedPeriod, periodSelected)
+      ? t('taskItem.periodLabel', {
+          period: t(periodKind),
+          state: completedPeriod
+            ? t('taskItem.periodDone')
+            : periodSelected
+              ? t('taskItem.periodWillRun')
+              : t('taskItem.periodUnchecked'),
+        })
+      : null;
   const [isEditing, setIsEditing] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [editName, setEditName] = useState('');
@@ -489,7 +504,7 @@ export function TaskItem({ instanceId, task }: TaskItemProps) {
     if (isBackgroundIncompatible) {
       hints.push(t('taskRuntime.foregroundOnlyDetailHint'));
     }
-    return hints.join('；');
+    return hints.join(t('taskItem.hintSep'));
   }, [
     isControllerIncompatible,
     isBackgroundIncompatible,
@@ -1071,8 +1086,8 @@ export function TaskItem({ instanceId, task }: TaskItemProps) {
                 </span>
                 {periodLabel && (
                   <span className="shrink-0 text-[11px] text-text-muted rounded-lg bg-bg-tertiary px-1.5 py-0.5"
-                    title={accountError ? `账号状态读取失败：${accountError}` : completedPeriod ? "保留勾选，当前周期自动跳过；下个周期自动恢复。" : "执行前会再次读取账号状态。"}>
-                    {accountError ? "状态读取失败" : periodLabel}
+                    title={accountError ? t('taskItem.accountErrorTitle', { error: accountError }) : completedPeriod ? t('taskItem.keepChecked') : t('taskItem.recheckStatus')}>
+                    {accountError ? t('taskItem.statusReadFailed') : periodLabel}
                   </span>
                 )}
                 {task.customName && (

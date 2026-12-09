@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
 import { useSaveWorkbenchProgress } from '@/hooks/useSaveWorkbenchProgress';
 import clsx from 'clsx';
 import {
@@ -99,18 +100,19 @@ function loadCropMeta(): StoredCropMeta {
   return { plantingLevel: 6, pityCount: 0 };
 }
 
-function formatDuration(minutes: number, isZh: boolean): string {
-  if (minutes <= 0) return isZh ? '0 分钟' : '0m';
+function formatDuration(minutes: number): string {
+  if (minutes <= 0) return i18n.t('cropWorkbench.durationZero');
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
-  if (isZh) {
-    if (h > 0 && m > 0) return `${h} 小时 ${m} 分钟`;
-    if (h > 0) return `${h} 小时`;
-    return `${m} 分钟`;
-  }
-  if (h > 0 && m > 0) return `${h}h ${m}m`;
-  if (h > 0) return `${h}h`;
-  return `${m}m`;
+  if (h > 0 && m > 0) return i18n.t('cropWorkbench.durationHM', { hours: h, minutes: m });
+  if (h > 0) return i18n.t('cropWorkbench.durationH', { hours: h });
+  return i18n.t('cropWorkbench.durationM', { minutes: m });
+}
+
+function shortColorTag(tag: MutantColorTag): string {
+  const info = getColorTagInfo(tag);
+  if (i18n.language.toLowerCase().startsWith('zh')) return info.tag.slice(2);
+  return info.enLabel.replace(/^Mutant\s+/, '');
 }
 
 export function CropWorkbenchModal({
@@ -319,7 +321,12 @@ export function CropWorkbenchModal({
 
   if (!open) return null;
 
-  const rankLabels = isZh ? ['普通', '良', '特优(紫)', '特等(金)'] : ['Normal', 'Good', 'Purple', 'Gold'];
+  const rankLabels = [
+    t('cropWorkbench.rankNormal'),
+    t('cropWorkbench.rankGood'),
+    t('cropWorkbench.rankPurple'),
+    t('cropWorkbench.rankGold'),
+  ];
 
   return createPortal(
     <div
@@ -837,41 +844,55 @@ export function CropWorkbenchModal({
 
                     {/* 示意图网格 */}
                     {(() => {
-                      const primaryTag = selectedMutant?.colorTags[0] ?? '变异红';
+                      const primaryTag = selectedMutant?.colorTags[0] ?? MUTANT_COLOR_TAGS[0].tag;
                       const tagMeta = getColorTagInfo(primaryTag);
-                      const cells =
+                      type CellId = 'A' | 'A*' | 'B' | 'C' | 'giant' | 'alien' | 'empty' | 'pending' | 'king' | 'giantShort' | 'alienShort';
+                      const cells: CellId[] =
                         formationId === 'giant'
-                          ? [
-                              'A', 'A', 'A',
-                              'A', 'A*', 'A',
-                              'A', 'A', 'A',
-                            ]
+                          ? ['A', 'A', 'A', 'A', 'A*', 'A', 'A', 'A', 'A']
                           : formationId === 'alien'
-                            ? [
-                                'B', 'A', 'B',
-                                'A', 'B', 'A',
-                                'B', 'A', 'B',
-                              ]
+                            ? ['B', 'A', 'B', 'A', 'B', 'A', 'B', 'A', 'B']
                             : formationId === 'king'
-                              ? [
-                                  '丰硕', '奇异', '留空',
-                                  '待冲', '待冲', '留空',
-                                  '丰硕', '奇异', '留空',
-                                ]
-                              : [
-                                  'C', 'C', 'C',
-                                  'C', '王', '丰',
-                                  'C', '奇', 'C',
-                                ];
+                              ? ['giant', 'alien', 'empty', 'pending', 'pending', 'empty', 'giant', 'alien', 'empty']
+                              : ['C', 'C', 'C', 'C', 'king', 'giantShort', 'C', 'alienShort', 'C'];
+                      const cellText = (label: CellId): string => {
+                        switch (label) {
+                          case 'A':
+                          case 'A*':
+                            return selectedCrop.name.slice(0, 2);
+                          case 'B':
+                            return t('cropWorkbench.otherCropShort');
+                          case 'C':
+                            return shortColorTag(primaryTag);
+                          case 'giant':
+                            return t('cropWorkbench.cellGiant');
+                          case 'alien':
+                            return t('cropWorkbench.cellAlien');
+                          case 'empty':
+                            return t('cropWorkbench.cellEmpty');
+                          case 'pending':
+                            return t('cropWorkbench.cellPending');
+                          case 'king':
+                            return t('cropWorkbench.cellKing');
+                          case 'giantShort':
+                            return t('cropWorkbench.cellGiantShort');
+                          case 'alienShort':
+                            return t('cropWorkbench.cellAlienShort');
+                          default: {
+                            const neverLabel: never = label;
+                            return neverLabel;
+                          }
+                        }
+                      };
 
                       return (
                         <div className="space-y-2.5">
                           <div className="mx-auto grid max-w-[230px] grid-cols-3 gap-1.5">
                             {cells.map((label, i) => {
                               const isColor = label === 'C';
-                              const isKing = label === '王' || label === '待冲' || label === 'A*';
-                              const isAlt = label === 'B' || label === '奇异' || label === '奇';
-                              const isEmpty = label === '留空';
+                              const isKing = label === 'king' || label === 'pending' || label === 'A*';
+                              const isAlt = label === 'B' || label === 'alien' || label === 'alienShort';
+                              const isEmpty = label === 'empty';
                               return (
                                 <div
                                   key={i}
@@ -893,13 +914,7 @@ export function CropWorkbenchModal({
                                       : undefined
                                   }
                                 >
-                                  {isColor
-                                    ? getColorTagDisplay(primaryTag).replace('变异', '')
-                                    : label === 'A' || label === 'A*'
-                                      ? selectedCrop.name.slice(0, 2)
-                                      : label === 'B'
-                                        ? t('cropWorkbench.otherCropShort')
-                                        : label}
+                                  {cellText(label)}
                                 </div>
                               );
                             })}
@@ -986,7 +1001,7 @@ export function CropWorkbenchModal({
                           {t('cropWorkbench.tierOption', {
                             bags: tr.bags,
                             score: tr.scoreBar,
-                            time: formatDuration(tr.minutes, isZh),
+                            time: formatDuration(tr.minutes),
                           })}
                         </option>
                       ))}
@@ -1013,7 +1028,7 @@ export function CropWorkbenchModal({
                           {t('cropWorkbench.fermentTimeLabel')}
                         </p>
                         <p className="mt-0.5 text-base font-bold text-text-primary tabular-nums">
-                          {formatDuration(blendEval.fermentMinutes, isZh)}
+                          {formatDuration(blendEval.fermentMinutes)}
                         </p>
                       </div>
                       <div className="rounded-xl border border-border/70 bg-bg-secondary/75 px-3 py-2.5">

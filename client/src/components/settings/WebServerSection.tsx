@@ -97,7 +97,7 @@ export function WebServerSection() {
       const { restartApp } = await import('@/services/updateService.ts');
       await restartApp();
     } catch (err) {
-      loggers.ui.error('重启失败:', err);
+      loggers.ui.error('Restart failed:', err);
     }
   }, []);
 

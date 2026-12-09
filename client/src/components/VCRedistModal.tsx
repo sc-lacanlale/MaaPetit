@@ -66,12 +66,12 @@ export function VCRedistModal({ show, onClose }: VCRedistModalProps) {
       // 获取系统架构并选择对应的下载地址
       const architecture = await invoke<string>('get_arch');
       const { url: vcredistUrl, filename: vcredistFilename } = getVCRedistInfo(architecture);
-      log.info(`系统架构: ${architecture}, 下载: ${vcredistFilename}`);
+      log.info(`Arch: ${architecture}, download: ${vcredistFilename}`);
 
       const cacheDir = await getCacheDir();
       const downloadPath = joinPath(cacheDir, vcredistFilename);
 
-      log.info(`开始下载 VC++ 运行库: ${vcredistUrl} -> ${downloadPath}`);
+      log.info(`Downloading VC++ runtime: ${vcredistUrl} -> ${downloadPath}`);
 
       const sessionId = await invoke<number>('download_file', {
         url: vcredistUrl,
@@ -80,30 +80,30 @@ export function VCRedistModal({ show, onClose }: VCRedistModalProps) {
       });
 
       currentSessionId.current = sessionId;
-      log.info('VC++ 运行库下载完成');
+      log.info('VC++ runtime download finished');
 
       // 2. 运行安装程序并等待
       setStatus('installing');
-      log.info(`运行安装程序: ${downloadPath}`);
+      log.info(`Running installer: ${downloadPath}`);
 
       const exitCode = await invoke<number>('run_and_wait', { filePath: downloadPath });
-      log.info(`安装程序退出，退出码: ${exitCode}`);
+      log.info(`Installer exited, code: ${exitCode}`);
 
       // 3. 重试加载 DLL
       setStatus('retrying');
-      log.info('尝试重新加载 MaaFramework...');
+      log.info('Retrying MaaFramework load...');
 
       try {
         const version = await invoke<string>('retry_load_maa_library');
-        log.info(`MaaFramework 加载成功，版本: ${version}`);
+        log.info(`MaaFramework loaded, version: ${version}`);
         setStatus('success');
       } catch (retryErr) {
-        log.warn('重新加载 MaaFramework 失败:', retryErr);
+        log.warn('MaaFramework reload failed:', retryErr);
         setStatus('failed');
-        setError(t('vcredist.stillFailed', '安装完成，但加载仍然失败。请重启电脑后再试。'));
+        setError(t('vcredist.stillFailed'));
       }
     } catch (err) {
-      log.error('VC++ 运行库安装流程失败:', err);
+      log.error('VC++ runtime install failed:', err);
       setStatus('download_failed');
       setError(err instanceof Error ? err.message : String(err));
     }
@@ -174,7 +174,7 @@ export function VCRedistModal({ show, onClose }: VCRedistModalProps) {
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-5 h-5 text-warning" />
             <span className="text-sm font-medium text-text-primary">
-              {t('vcredist.title', '缺少运行库或版本过旧')}
+              {t('vcredist.title')}
             </span>
           </div>
           {canClose && (
@@ -192,10 +192,7 @@ export function VCRedistModal({ show, onClose }: VCRedistModalProps) {
           {/* 说明文字 */}
           <div className="text-sm text-text-secondary">
             <p>
-              {t(
-                'vcredist.description',
-                'MaaFramework 需要最新版本的 Microsoft Visual C++ 运行库才能正常工作。',
-              )}
+              {t('vcredist.description')}
             </p>
           </div>
 
@@ -204,7 +201,7 @@ export function VCRedistModal({ show, onClose }: VCRedistModalProps) {
             <div className="space-y-3">
               <div className="flex items-center gap-2 text-sm text-text-primary">
                 <Loader2 className="w-4 h-4 animate-spin text-accent" />
-                <span>{t('vcredist.downloading', '正在下载运行库...')}</span>
+                <span>{t('vcredist.downloading')}</span>
               </div>
               {downloadProgress && (
                 <div className="space-y-2">
@@ -231,7 +228,7 @@ export function VCRedistModal({ show, onClose }: VCRedistModalProps) {
             <div className="space-y-3">
               <div className="flex items-center gap-2 p-3 bg-error/10 text-error rounded-lg">
                 <XCircle className="w-5 h-5 shrink-0" />
-                <span className="text-sm">{t('vcredist.downloadFailed', '下载失败')}</span>
+                <span className="text-sm">{t('vcredist.downloadFailed')}</span>
               </div>
               <p className="text-xs text-text-muted">{error}</p>
             </div>
@@ -242,7 +239,7 @@ export function VCRedistModal({ show, onClose }: VCRedistModalProps) {
             <div className="flex items-center gap-2 text-sm text-text-primary">
               <Loader2 className="w-4 h-4 animate-spin text-accent" />
               <span>
-                {t('vcredist.waitingInstall', '正在等待安装完成，请在弹出的安装程序中完成安装...')}
+                {t('vcredist.waitingInstall')}
               </span>
             </div>
           )}
@@ -251,7 +248,7 @@ export function VCRedistModal({ show, onClose }: VCRedistModalProps) {
           {status === 'retrying' && (
             <div className="flex items-center gap-2 text-sm text-text-primary">
               <Loader2 className="w-4 h-4 animate-spin text-accent" />
-              <span>{t('vcredist.retrying', '正在重新加载...')}</span>
+              <span>{t('vcredist.retrying')}</span>
             </div>
           )}
 
@@ -259,7 +256,7 @@ export function VCRedistModal({ show, onClose }: VCRedistModalProps) {
           {status === 'success' && (
             <div className="flex items-center gap-2 p-3 bg-success/10 text-success rounded-lg">
               <CheckCircle className="w-5 h-5" />
-              <span className="text-sm">{t('vcredist.success', '运行库安装成功！')}</span>
+              <span className="text-sm">{t('vcredist.success')}</span>
             </div>
           )}
 
@@ -271,7 +268,7 @@ export function VCRedistModal({ show, onClose }: VCRedistModalProps) {
                 <span className="text-sm">{error}</span>
               </div>
               <p className="text-xs text-text-muted">
-                {t('vcredist.restartHint', '如果问题仍然存在，请重启电脑后再试。')}
+                {t('vcredist.restartHint')}
               </p>
             </div>
           )}
@@ -286,7 +283,7 @@ export function VCRedistModal({ show, onClose }: VCRedistModalProps) {
                 onClick={onClose}
                 className="px-4 py-2 text-sm text-text-secondary hover:bg-bg-hover rounded-lg transition-colors"
               >
-                {t('common.close', '关闭')}
+                {t('common.close')}
               </button>
               <button
                 onClick={() => {
@@ -295,7 +292,7 @@ export function VCRedistModal({ show, onClose }: VCRedistModalProps) {
                 }}
                 className="px-4 py-2 text-sm bg-accent text-on-accent hover:bg-accent-hover rounded-lg transition-colors"
               >
-                {t('vcredist.retry', '重试')}
+                {t('vcredist.retry')}
               </button>
             </>
           )}
@@ -306,7 +303,7 @@ export function VCRedistModal({ show, onClose }: VCRedistModalProps) {
               onClick={onClose}
               className="px-4 py-2 text-sm bg-accent text-on-accent hover:bg-accent-hover rounded-lg transition-colors"
             >
-              {t('common.confirm', '确定')}
+              {t('common.confirm')}
             </button>
           )}
         </div>

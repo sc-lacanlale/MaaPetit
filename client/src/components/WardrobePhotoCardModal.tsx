@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Camera, Check, ClipboardCopy, Download, FolderOpen, Image as ImageIcon, X } from 'lucide-react';
 import { invoke } from '@tauri-apps/api/core';
 import { toast } from 'sonner';
+import i18n from '@/i18n';
 import { isTauri } from '@/utils/paths';
 import type { Match, OutfitResult, ScoringCatalog } from '@/services/scoring/types';
 import { ModalPortal, useModalFocusTrap } from './ui/Modal';
@@ -15,7 +17,7 @@ interface GamePhotoItem {
   modified: number;
 }
 
-const levelLabel = (level: number | null) => level === null ? '等级未知' : level === 11 ? '已焕新' : `${level} 级`;
+const levelLabel = (level: number | null) => level === null ? i18n.t('wardrobe.levelUnknown') : level === 11 ? i18n.t('wardrobe.radiant') : i18n.t('wardrobe.level', { level });
 const num = (v: number) => v.toLocaleString('zh-CN', { maximumFractionDigits: 0 });
 
 export function WardrobePhotoCardModal({ open, onClose, outfit, match, catalog, modeLabel, customHeadline }: {
@@ -27,6 +29,7 @@ export function WardrobePhotoCardModal({ open, onClose, outfit, match, catalog, 
   modeLabel: string;
   customHeadline?: string;
 }) {
+  const { t } = useTranslation();
   const [photos, setPhotos] = useState<GamePhotoItem[]>([]);
   const [selectedPath, setSelectedPath] = useState('');
   const [photoImg, setPhotoImg] = useState<HTMLImageElement | null>(null);
@@ -113,7 +116,7 @@ export function WardrobePhotoCardModal({ open, onClose, outfit, match, catalog, 
 
     ctx.fillStyle = '#e06388';
     ctx.font = `bold 42px ${font}`;
-    ctx.fillText(customHeadline ?? `估分 ${num(outfit.score)}`, rx, 164);
+    ctx.fillText(customHeadline ?? t('wardrobe.photo.estimate', { score: num(outfit.score) }), rx, 164);
 
     if (note.trim()) {
       ctx.fillStyle = '#6b5563';
@@ -144,14 +147,14 @@ export function WardrobePhotoCardModal({ open, onClose, outfit, match, catalog, 
       ctx.fillStyle = customHeadline && piece.score === 0 ? '#9ca3af' : '#e06388';
       ctx.font = `bold 16px ${font}`;
       ctx.textAlign = 'right';
-      ctx.fillText(customHeadline ? (piece.score > 0 ? '已拥有' : '未获得') : num(piece.score), rx + rw - 14, y + 23);
+      ctx.fillText(customHeadline ? (piece.score > 0 ? t('wardrobe.owned') : t('wardrobe.notObtained')) : num(piece.score), rx + rw - 14, y + 23);
       ctx.textAlign = 'left';
     });
 
     ctx.fillStyle = '#8b7a85';
     ctx.font = `16px ${font}`;
-    ctx.fillText('MaaPetit · 搭配与相册分享卡', rx, H - 28);
-  }, [open, outfit, match, catalog, modeLabel, customHeadline, photoImg, note]);
+    ctx.fillText(t('wardrobe.photo.footer'), rx, H - 28);
+  }, [open, outfit, match, catalog, modeLabel, customHeadline, photoImg, note, t, i18n.language]);
 
   function onPickLocalFile(file?: File) {
     if (!file) return;
@@ -171,13 +174,13 @@ export function WardrobePhotoCardModal({ open, onClose, outfit, match, catalog, 
     if (!canvas) return;
     try {
       const blob = await new Promise<Blob>((resolve, reject) =>
-        canvas.toBlob((b) => b ? resolve(b) : reject(new Error('生成失败')), 'image/png'));
+        canvas.toBlob((b) => b ? resolve(b) : reject(new Error('render failed')), 'image/png'));
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
-      toast.success('穿搭分享卡已复制，可直接粘贴分享');
+      toast.success(t('wardrobe.photo.copied'));
     } catch {
-      toast.error('复制分享卡失败');
+      toast.error(t('wardrobe.photo.copyFail'));
     }
   }
 
@@ -185,7 +188,7 @@ export function WardrobePhotoCardModal({ open, onClose, outfit, match, catalog, 
     const canvas = canvasRef.current;
     if (!canvas) return;
     const link = document.createElement('a');
-    link.download = `MaaPetit-穿搭分享-${match.name}.png`;
+    link.download = `MaaPetit-outfit-${match.name}.png`;
     link.href = canvas.toDataURL('image/png');
     link.click();
   }
@@ -195,19 +198,19 @@ export function WardrobePhotoCardModal({ open, onClose, outfit, match, catalog, 
   return (
     <ModalPortal>
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs" onClick={onClose}>
-        <div ref={panelRef} role="dialog" aria-modal="true" aria-label="生成穿搭与相册分享卡"
+        <div ref={panelRef} role="dialog" aria-modal="true" aria-label={t('wardrobe.photo.dialog')}
           className="w-full max-w-3xl rounded-2xl border border-border bg-bg-secondary p-5 text-text-primary shadow-xl"
           onClick={(e) => e.stopPropagation()}>
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-base font-semibold">生成穿搭与相册分享卡</h3>
-            <button type="button" onClick={onClose} aria-label="关闭" className="rounded-lg p-1.5 text-text-muted hover:bg-bg-hover hover:text-text-primary">
+            <h3 className="text-base font-semibold">{t('wardrobe.photo.dialog')}</h3>
+            <button type="button" onClick={onClose} aria-label={t('wardrobe.close')} className="rounded-lg p-1.5 text-text-muted hover:bg-bg-hover hover:text-text-primary">
               <X className="h-4 w-4" />
             </button>
           </div>
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               {photos.length > 0 && (
-                <select aria-label="选择游戏本地相册照片" value={selectedPath}
+                <select aria-label={t('wardrobe.photo.pickGame')} value={selectedPath}
                   onChange={(e) => {
                     initializedRef.current = true;
                     const val = e.target.value;
@@ -216,14 +219,14 @@ export function WardrobePhotoCardModal({ open, onClose, outfit, match, catalog, 
                     if (fileRef.current) fileRef.current.value = '';
                   }}
                   className="max-w-xs rounded-lg border border-border bg-bg-primary px-2.5 py-1.5 text-xs outline-none focus:border-accent">
-                  <option value="">不附带照片（仅纯文字卡片）</option>
+                  <option value="">{t('wardrobe.photo.noPhoto')}</option>
                   {photos.map((p) => (
                     <option key={p.path} value={p.path}>[{p.source}] {p.filename}</option>
                   ))}
                 </select>
               )}
               <button type="button" onClick={() => fileRef.current?.click()} className={secondaryButton}>
-                <FolderOpen className="h-3.5 w-3.5" />选择本地照片
+                <FolderOpen className="h-3.5 w-3.5" />{t('wardrobe.photo.pickLocal')}
               </button>
               {photoImg && (
                 <button type="button" onClick={() => {
@@ -233,11 +236,11 @@ export function WardrobePhotoCardModal({ open, onClose, outfit, match, catalog, 
                   if (fileRef.current) fileRef.current.value = '';
                 }}
                   className="rounded-lg border border-border px-2.5 py-1.5 text-xs text-text-secondary hover:bg-bg-hover">
-                  移除照片
+                  {t('wardrobe.photo.remove')}
                 </button>
               )}
               <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => onPickLocalFile(e.target.files?.[0])} />
-              <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="可选备注（如：相机参数 / 染色码）"
+              <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('wardrobe.photo.note')}
                 className="min-w-44 flex-1 rounded-lg border border-border bg-bg-primary px-2.5 py-1.5 text-xs outline-none focus:border-accent" />
             </div>
 
@@ -248,15 +251,15 @@ export function WardrobePhotoCardModal({ open, onClose, outfit, match, catalog, 
             <div className="flex items-center justify-between text-xs text-text-muted">
               <span className="flex items-center gap-1.5">
                 <Camera className="h-3.5 w-3.5" />
-                {photos.length ? `已自动关联游戏相册（最近 ${photos.length} 张照片）` : '可点击「选择本地照片」附加游戏摄影原图'}
+                {photos.length ? t('wardrobe.photo.linked', { count: photos.length }) : t('wardrobe.photo.attachHint')}
               </span>
               <div className="flex gap-2">
                 <button type="button" onClick={downloadCard} className={secondaryButton}>
-                  <Download className="h-3.5 w-3.5" />保存图片
+                  <Download className="h-3.5 w-3.5" />{t('wardrobe.photo.save')}
                 </button>
                 <button type="button" onClick={() => void copyCard()} className={primaryButton}>
                   {copied ? <Check className="h-3.5 w-3.5" /> : <ClipboardCopy className="h-3.5 w-3.5" />}
-                  {copied ? '已复制' : '复制分享图'}
+                  {copied ? t('wardrobe.copied') : t('wardrobe.photo.copy')}
                 </button>
               </div>
             </div>

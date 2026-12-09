@@ -284,7 +284,7 @@ export function AddTaskPanel() {
       reason = reasons.join(', ');
     }
 
-    return { isIncompatible, reason, supportedControllerHint: hints.join('；') };
+    return { isIncompatible, reason, supportedControllerHint: hints.join(t('shellUi.hintJoiner')) };
   };
 
   /**
@@ -319,7 +319,7 @@ export function AddTaskPanel() {
         const addedTask = updatedInstance?.selectedTasks.find((t) => t.id === taskId);
 
         if (!addedTask) {
-          log.warn(`无法找到刚添加的特殊任务: ${specialTask.taskName}`);
+          log.warn(`Could not find the special task just added: ${specialTask.taskName}`);
           return;
         }
 
@@ -332,7 +332,7 @@ export function AddTaskPanel() {
           useAppStore.getState().globalOptionValues,
         );
 
-        log.info(`运行中追加特殊任务 ${specialTask.entry}, pipelineOverride:`, pipelineOverride);
+        log.info(`Appending special task while running ${specialTask.entry}, pipelineOverride:`, pipelineOverride);
 
         // 调用 PostTask（使用注册表中的 entry）
         const maaTaskId = await maaService.runTask(
@@ -342,7 +342,7 @@ export function AddTaskPanel() {
           addedTask.id,
         );
 
-        log.info(`特殊任务已追加, maaTaskId:`, maaTaskId);
+        log.info(`Special task appended, maaTaskId:`, maaTaskId);
 
         // 注册 task_id 与任务名的映射（用于日志显示）
         registerTaskIdName(
@@ -350,7 +350,7 @@ export function AddTaskPanel() {
           addedTask.customName || t(specialTask.taskDef.label || specialTask.taskName),
         );
       } catch (err) {
-        log.error(`追加特殊任务失败:`, err);
+        log.error(`Failed to append special task:`, err);
       }
     }
   };
@@ -383,7 +383,7 @@ export function AddTaskPanel() {
           .pop();
 
         if (!addedTask) {
-          log.warn('无法找到刚添加的任务');
+          log.warn('Could not find the task just added');
           return;
         }
 
@@ -396,7 +396,7 @@ export function AddTaskPanel() {
           useAppStore.getState().globalOptionValues,
         );
 
-        log.info('运行中追加任务:', task.entry, ', pipelineOverride:', pipelineOverride);
+        log.info('Appending task while running:', task.entry, ', pipelineOverride:', pipelineOverride);
 
         // 调用 PostTask
         const maaTaskId = await maaService.runTask(
@@ -406,14 +406,14 @@ export function AddTaskPanel() {
           addedTask.id,
         );
 
-        log.info('任务已追加, maaTaskId:', maaTaskId);
+        log.info('Task appended, maaTaskId:', maaTaskId);
 
         // 注册 task_id 与任务名的映射（用于日志显示）
         const taskDisplayName =
           addedTask.customName || resolveI18nText(task.label, langKey) || addedTask.taskName;
         registerTaskIdName(maaTaskId, taskDisplayName);
       } catch (err) {
-        log.error('追加任务失败:', err);
+        log.error('Failed to append task:', err);
       }
     }
   };

@@ -84,7 +84,7 @@ function useWelcomeContent() {
         html = await markdownToHtmlWithLocalImages(resolvedContent, basePath);
       } catch (err) {
         if (cancelled) return;
-        loggers.ui.warn('Welcome markdown 转 HTML 失败，降级为纯 markdown 渲染:', err);
+        loggers.ui.warn('Welcome markdown to HTML failed, falling back to raw markdown:', err);
         html = markdownToHtml(resolvedContent);
       }
 
@@ -163,7 +163,7 @@ function WelcomeDialogView({ html, isLoading = false, onClose, title }: WelcomeD
                   if (href && /^https?:\/\//i.test(href)) {
                     event.preventDefault();
                     void openUrl(href).catch((err) => {
-                      loggers.ui.error('打开欢迎页链接失败:', err);
+                      loggers.ui.error('Failed to open welcome link:', err);
                     });
                   }
                 }}

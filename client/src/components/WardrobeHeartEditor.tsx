@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Check, RotateCcw, Sparkles } from 'lucide-react';
 import clsx from 'clsx';
 import { ATTRIBUTES, HEART_GROUPS, type HeartSettings } from '@/services/scoring/types';
@@ -27,6 +28,7 @@ export function WardrobeHeartEditor({ heart, onChange }: {
   heart: HeartSettings;
   onChange: (updater: (previous: HeartSettings) => HeartSettings) => void;
 }) {
+  const { t } = useTranslation();
   const [regionTab, setRegionTab] = useState<'wishfield' | 'starsea' | 'manual'>('wishfield');
   const inferred = useMemo(() => inferNodesFromHeart(heart), [heart]);
   const unlockedSet = useMemo(() => new Set(inferred.unlocked), [inferred.unlocked]);
@@ -65,26 +67,26 @@ export function WardrobeHeartEditor({ heart, onChange }: {
 
   return <details className={card}>
     <summary className="cursor-pointer text-sm font-medium">
-      无限之心加成
+      {t('wardrobe.heart.title')}
       <span className="ml-1.5 text-xs font-normal text-text-muted">
-        {heartFilled ? `心愿原野 ${wishfieldCount}/15 · 星海 ${starseaCount}/5 · 展示 +${heart.display}%` : '未填写'}
+        {heartFilled ? t('wardrobe.heart.summary', { wish: wishfieldCount, sea: starseaCount, display: heart.display }) : t('wardrobe.heart.empty')}
       </span>
     </summary>
     <div className="mt-3 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs leading-5 text-text-secondary">可按区域节点直接勾选或一键满级，自动折算为各项加成；也可切换到手动微调。</p>
+        <p className="text-xs leading-5 text-text-secondary">{t('wardrobe.heart.help')}</p>
         <div className="flex flex-wrap gap-1.5">
           <button type="button" onClick={() => applySelection(ALL_HEART_NODES.map((n) => n.id), [10, 10, 10, 10, 10])}
             className="inline-flex items-center gap-1 rounded-lg bg-accent/10 px-2.5 py-1 text-xs font-medium text-accent hover:bg-accent/20">
-            <Sparkles className="h-3.5 w-3.5" />全部满级
+            <Sparkles className="h-3.5 w-3.5" />{t('wardrobe.heart.maxAll')}
           </button>
           <button type="button" onClick={() => applySelection(WISHFIELD_NODES.map((n) => n.id), [10, 10, 10, 10, 10])}
             className="rounded-lg border border-border bg-bg-primary px-2.5 py-1 text-xs text-text-secondary hover:bg-bg-hover">
-            仅心愿原野满级
+            {t('wardrobe.heart.maxWish')}
           </button>
           <button type="button" onClick={() => applySelection([], [0, 0, 0, 0, 0])}
             className="inline-flex items-center gap-1 rounded-lg border border-border bg-bg-primary px-2.5 py-1 text-xs text-text-secondary hover:bg-bg-hover">
-            <RotateCcw className="h-3 w-3" />清空
+            <RotateCcw className="h-3 w-3" />{t('wardrobe.clear')}
           </button>
         </div>
       </div>
@@ -92,9 +94,9 @@ export function WardrobeHeartEditor({ heart, onChange }: {
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
         <div className="flex gap-1 rounded-lg bg-bg-primary p-0.5">
           {([
-            ['wishfield', `心愿原野碎片 (${wishfieldCount}/15)`],
-            ['starsea', `星海碎片 (${starseaCount}/5)`],
-            ['manual', '手动微调数值'],
+            ['wishfield', t('wardrobe.heart.wishShards', { count: wishfieldCount })],
+            ['starsea', t('wardrobe.heart.seaShards', { count: starseaCount })],
+            ['manual', t('wardrobe.heart.manual')],
           ] as const).map(([id, label]) => (
             <button key={id} type="button" onClick={() => setRegionTab(id)}
               className={clsx('rounded-lg px-2.5 py-1 text-xs transition-colors',
@@ -107,11 +109,11 @@ export function WardrobeHeartEditor({ heart, onChange }: {
           <div className="flex gap-1.5">
             <button type="button" onClick={() => setRegionAll(activeNodes, true, regionTab === 'wishfield')}
               className="rounded-lg border border-border px-2 py-1 text-[11px] text-text-secondary hover:bg-bg-hover">
-              本区全满
+              {t('wardrobe.heart.regionMax')}
             </button>
             <button type="button" onClick={() => setRegionAll(activeNodes, false, regionTab === 'wishfield')}
               className="rounded-lg border border-border px-2 py-1 text-[11px] text-text-secondary hover:bg-bg-hover">
-              本区清空
+              {t('wardrobe.heart.regionClear')}
             </button>
           </div>
         )}
@@ -137,7 +139,7 @@ export function WardrobeHeartEditor({ heart, onChange }: {
           </div>
           {regionTab === 'wishfield' && (
             <div className="border-t border-border pt-3">
-              <p className="mb-2 text-xs font-medium text-text-secondary">五维造型节点等级（每级 +10 固定属性，上限 +100）</p>
+              <p className="mb-2 text-xs font-medium text-text-secondary">{t('wardrobe.heart.nodeHelp')}</p>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
                 {ATTRIBUTES.map((name, index) => (
                   <label key={name} className="space-y-1 text-xs text-text-secondary">
@@ -145,7 +147,7 @@ export function WardrobeHeartEditor({ heart, onChange }: {
                     <select className={clsx(field, '!py-1.5 !text-xs tabular-nums')} value={inferred.flatLevels[index] ?? 0}
                       onChange={(e) => setFlatLevel(index, Number(e.target.value))}>
                       {Array.from({ length: 11 }, (_, lv) => (
-                        <option key={lv} value={lv}>{lv === 0 ? '未解锁 (0)' : `${lv} 级 (+${lv * 10})`}</option>
+                        <option key={lv} value={lv}>{lv === 0 ? t('wardrobe.heart.locked') : t('wardrobe.heart.nodeLevel', { level: lv, bonus: lv * 10 })}</option>
                       ))}
                     </select>
                   </label>
@@ -157,16 +159,16 @@ export function WardrobeHeartEditor({ heart, onChange }: {
       ) : (
         <div className="space-y-3">
           <div>
-            <p className="mb-2 text-xs font-medium">固定属性</p>
+            <p className="mb-2 text-xs font-medium">{t('wardrobe.heart.flat')}</p>
             <div className="grid grid-cols-5 gap-2">{ATTRIBUTES.map((name, index) => <NumberField key={name} label={name} value={heart.flat[index]}
               onChange={(value) => onChange((prev) => ({ ...prev, flat: prev.flat.map((old, i) => i === index ? value : old) }))} />)}</div>
           </div>
           {(['stat', 'part'] as const).map((kind) => <div key={kind}>
-            <p className="mb-2 text-xs font-medium">{kind === 'stat' ? '属性加成 %（含通用节点）' : '部位加成 %'}</p>
+            <p className="mb-2 text-xs font-medium">{kind === 'stat' ? t('wardrobe.heart.statPct') : t('wardrobe.heart.partPct')}</p>
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">{HEART_GROUPS.map((name, index) => <NumberField key={name} label={name} value={heart[kind][index]}
               onChange={(value) => onChange((prev) => ({ ...prev, [kind]: prev[kind].map((old, i) => i === index ? value : old) }))} />)}</div>
           </div>)}
-          <div className="max-w-40"><NumberField label="展示加成 %" value={heart.display}
+          <div className="max-w-40"><NumberField label={t('wardrobe.heart.displayPct')} value={heart.display}
             onChange={(display) => onChange((prev) => ({ ...prev, display }))} /></div>
         </div>
       )}

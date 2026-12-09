@@ -1530,8 +1530,7 @@ export function FlowerWorkbenchModal({
                       </h3>
                     </div>
                     <span className="rounded-lg bg-accent/12 px-2.5 py-1 text-xs font-semibold text-accent tabular-nums">
-                      {t('flowerWorkbench.effectiveRateLabel')}：
-                      {(yieldEstimate.effectiveRate * 100).toFixed(1)}%
+                      {t('shellUi.labelColonValue', { label: t('flowerWorkbench.effectiveRateLabel'), value: `${(yieldEstimate.effectiveRate * 100).toFixed(1)}%` })}
                     </span>
                   </div>
 

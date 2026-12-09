@@ -75,7 +75,7 @@ export function DebugSection() {
       });
       setStorageUsage(report);
     } catch (error) {
-      loggers.ui.warn('查询本地存储占用失败:', error);
+      loggers.ui.warn('Failed to query local storage usage:', error);
     } finally {
       setLoadingStorage(false);
     }
@@ -97,7 +97,7 @@ export function DebugSection() {
       toast.success(t('debug.clearLogFilesDone'));
       void refreshStorageUsage();
     } catch (error) {
-      loggers.ui.error('清理日志文件失败:', error);
+      loggers.ui.error('Failed to clean log files:', error);
       toast.error(t('debug.clearLogFilesFailed'));
     } finally {
       setClearingLogs(false);
@@ -125,7 +125,7 @@ export function DebugSection() {
       }
       void refreshStorageUsage();
     } catch (error) {
-      loggers.ui.error('清理本地缓存失败:', error);
+      loggers.ui.error('Failed to clear local cache:', error);
       toast.error(t('debug.clearCacheFailed'));
     } finally {
       setClearingCache(false);
@@ -145,7 +145,7 @@ export function DebugSection() {
       );
       void refreshStorageUsage();
     } catch (error) {
-      loggers.ui.error('删除未使用的 WebView2 运行时失败:', error);
+      loggers.ui.error('Failed to delete unused WebView2 runtime:', error);
       toast.error(t('debug.clearWebviewRuntimeFailed'));
     } finally {
       setClearingRuntime(false);
@@ -235,32 +235,32 @@ export function DebugSection() {
   // 调试：打开配置目录
   const handleOpenConfigDir = async () => {
     if (!isTauri() || !dataPath) {
-      loggers.ui.warn('仅 Tauri 环境支持打开目录, dataPath:', dataPath);
+      loggers.ui.warn('Opening a directory is only supported in Tauri, dataPath:', dataPath);
       return;
     }
 
     try {
       const configPath = await getConfigDir();
-      loggers.ui.info('打开配置目录:', configPath);
+      loggers.ui.info('Opening config directory:', configPath);
       await openDirectory(configPath);
     } catch (err) {
-      loggers.ui.error('打开配置目录失败:', err);
+      loggers.ui.error('Failed to open config directory:', err);
     }
   };
 
   // 调试：打开日志目录
   const handleOpenLogDir = async () => {
     if (!isTauri() || !dataPath) {
-      loggers.ui.warn('仅 Tauri 环境支持打开目录, dataPath:', dataPath);
+      loggers.ui.warn('Opening a directory is only supported in Tauri, dataPath:', dataPath);
       return;
     }
 
     try {
       const logPath = await getDebugDir();
-      loggers.ui.info('打开日志目录:', logPath);
+      loggers.ui.info('Opening log directory:', logPath);
       await openDirectory(logPath);
     } catch (err) {
-      loggers.ui.error('打开日志目录失败:', err);
+      loggers.ui.error('Failed to open log directory:', err);
     }
   };
 

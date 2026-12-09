@@ -473,7 +473,7 @@ function App() {
     // 同时更新托盘 tooltip（只显示项目名称）
     if (isTauri()) {
       invoke('update_tray_tooltip', { tooltip: projectInterface.name }).catch((err) => {
-        log.warn('设置托盘 tooltip 失败:', err);
+        log.warn('Failed to set tray tooltip:', err);
       });
     }
   }, [projectInterface, language, interfaceTranslations]);
@@ -487,7 +487,7 @@ function App() {
       stop: t('tray.stopTasks'),
       quit: t('tray.quit'),
     }).catch((err) => {
-      log.warn('更新托盘菜单语言失败:', err);
+      log.warn('Failed to update tray menu language:', err);
     });
   }, [language, t]);
 
@@ -511,15 +511,15 @@ function App() {
           const { getCurrentWindow } = await import('@tauri-apps/api/window');
           const currentWindow = getCurrentWindow();
           await currentWindow.setIcon(fullIconPath);
-          log.info('窗口图标已设置:', fullIconPath);
+          log.info('Window icon set:', fullIconPath);
         } catch (err) {
-          log.warn('设置窗口图标失败:', err);
+          log.warn('Failed to set window icon:', err);
         }
 
         try {
           await invoke('update_tray_icon', { iconPath: fullIconPath });
         } catch (err) {
-          log.warn('设置托盘图标失败:', err);
+          log.warn('Failed to set tray icon:', err);
         }
       };
 
@@ -547,7 +547,7 @@ function App() {
     setErrorMessage('');
 
     try {
-      log.info('加载 interface.json...');
+      log.info('Loading interface.json...');
       const result = await autoLoadInterface();
       setProjectInterface(result.interface);
       // 资源目录可能被换掉：先失效图标 data URL 缓存，避免复用旧资源包的图标
@@ -568,7 +568,7 @@ function App() {
 
       // loadConfig 已保证返回结构有效，这里再兜一层，避免任何路径把非法值传到下游
       if (!isValidMxuConfig(config)) {
-        log.error('配置结构异常，回退到默认配置');
+        log.error('Invalid config structure, using defaults');
         config = defaultConfig;
       }
 
@@ -582,7 +582,7 @@ function App() {
             'take_config_recovery_notice',
           );
         } catch (err) {
-          log.debug('获取后端配置自愈通知失败:', err);
+          log.debug('Failed to read config recovery notice:', err);
         }
       }
       const recovery = tsRecovery ?? backendRecovery;
@@ -636,7 +636,7 @@ function App() {
         if (isValidWindowSize(width, height)) {
           await setWindowSize(width, height);
         } else {
-          log.warn('保存的窗口大小无效，已回退默认值:', { width, height });
+          log.warn('Saved window size invalid, using defaults:', { width, height });
           setWindowSizeStore(defaultWindowSize);
           await setWindowSize(defaultWindowSize.width, defaultWindowSize.height);
         }
@@ -663,7 +663,7 @@ function App() {
             setWindowPositionStore(undefined);
           }
         } catch (err) {
-          log.warn('检查窗口位置失败，居中显示:', err);
+          log.warn('Failed to check window position, centering:', err);
           try {
             const { getCurrentWindow } = await import('@tauri-apps/api/window');
             await getCurrentWindow().center();
@@ -682,7 +682,7 @@ function App() {
             useAppStore.getState().setIsAutoStartMode(true);
           }
         } catch (err) {
-          log.warn('检查开机自启动状态失败:', err);
+          log.warn('Failed to check autostart:', err);
         }
       }
 
@@ -692,9 +692,9 @@ function App() {
         try {
           const { getCurrentWindow } = await import('@tauri-apps/api/window');
           await getCurrentWindow().hide();
-          log.info('自启动模式：启动时保持主窗口隐藏');
+          log.info('Autostart: keep the main window hidden');
         } catch (err) {
-          log.warn('自启动时隐藏主窗口失败:', err);
+          log.warn('Failed to hide main window on autostart:', err);
         }
       }
 
@@ -703,16 +703,16 @@ function App() {
         const backendStates = await maaService.getAllStates();
         if (backendStates) {
           restoreBackendStates(backendStates);
-          log.info('已恢复后端状态:', Object.keys(backendStates.instances).length, '个实例');
+          log.info('Restored backend state:', Object.keys(backendStates.instances).length, 'instances');
         }
       } catch (err) {
-        log.warn('恢复后端状态失败:', err);
+        log.warn('Failed to restore backend state:', err);
       }
 
       // 从后端恢复运行日志（跨页面刷新持久化）
       try {
         const backendLogs: Record<string, LogEntryDto[]> = await getAllLogsFromBackend().catch((error) => {
-          log.warn('读取运行日志缓冲区失败:', error);
+          log.warn('Failed to read runtime log buffer:', error);
           return {};
         });
         const store = useAppStore.getState();
@@ -734,7 +734,7 @@ function App() {
             store.clearLogs(instanceId);
           }
           clearPersistedRuntimeLogs();
-          log.info('已清空前端日志展示');
+          log.info('Cleared displayed logs');
         } else {
           const restoredPersistentLogs = loadPersistedRuntimeLogs(store.maxLogsPerInstance);
           const mergedLogs = mergeRuntimeLogs(
@@ -752,7 +752,7 @@ function App() {
           }
         }
       } catch (err) {
-        log.warn('恢复运行日志失败:', err);
+        log.warn('Failed to restore runtime logs:', err);
       }
 
       // 每次启动在运行日志首行展示免费开源防骗声明（按固定 ID 去重，避免跨会话堆积）
@@ -791,9 +791,9 @@ function App() {
         const versionCheck = await maaService.checkVersion();
         if (!versionCheck.is_compatible) {
           log.warn(
-            'MaaFramework 版本过低:',
+            'MaaFramework version too low:',
             versionCheck.current,
-            '< 最低要求:',
+            '< minimum:',
             versionCheck.minimum,
           );
           setVersionWarning({
@@ -802,7 +802,7 @@ function App() {
           });
         }
       } catch (err) {
-        log.warn('版本检查失败:', err);
+        log.warn('Version check failed:', err);
         if (isTauri()) {
           try {
             const failure = await invoke<{ message: string; recovery: string } | null>(
@@ -816,30 +816,30 @@ function App() {
                 duration: Infinity,
                 action: failure.recovery === 'download_full_package'
                   ? {
-                    label: t('framework.downloadFullPackage', '下载完整包'),
+                    label: t('badPath.downloadFull'),
                     onClick: () => {
                       void import('@tauri-apps/plugin-opener')
                         .then(({ openUrl }) => openUrl('https://github.com/architect9331/MaaPetit/releases'))
-                        .catch((error) => log.warn('打开下载页面失败:', error));
+                        .catch((error) => log.warn('Failed to open download page:', error));
                     },
                   }
                   : {
-                    label: t('common.retry', '重试'),
+                    label: t('loadingScreen.retry'),
                     onClick: () => {
                       void maaService.init()
-                        .then(() => toast.success(t('framework.loaded', '框架加载成功')))
+                        .then(() => toast.success(t('appShell.frameworkLoaded')))
                         .catch((error) => toast.error(String(error)));
                     },
                   },
               });
             }
           } catch (error) {
-            log.warn('读取框架加载诊断失败:', error);
+            log.warn('Failed to read framework load diagnostics:', error);
           }
         }
       }
 
-      log.info('加载完成, 项目:', result.interface.name);
+      log.info('Load complete, project:', result.interface.name);
       setLoadingState('success');
       // 完成配置加载后，允许后续状态变更自动保存
       setConfigPersistenceReady(true);
@@ -905,10 +905,10 @@ function App() {
                 .getState()
                 .instances.find((i) => i.name === startInstance);
               if (matched) {
-                log.info('命令行 --instance 参数：匹配实例:', startInstance);
+                log.info('CLI --instance matched:', startInstance);
                 cliInstanceId = matched.id;
               } else {
-                log.warn('命令行 --instance 参数：未找到名为', startInstance, '的实例');
+                log.warn('CLI --instance: instance not found:', startInstance);
               }
             }
           }
@@ -923,19 +923,19 @@ function App() {
               .getState()
               .instances.find((i) => i.id === targetInstanceId);
             if (targetInstance) {
-              const source = isAutoStart ? '开机自启动' : '手动启动';
-              log.info(`${source}：激活配置并启动任务:`, targetInstance.name);
+              const source = isAutoStart ? 'autostart' : 'manual launch';
+              log.info(`${source}: activate config and start tasks:`, targetInstance.name);
               useAppStore.getState().setActiveInstance(targetInstanceId);
 
               // 检查 -q/--quit-after-run 参数：任务完成后关闭自身
               const shouldQuit = await invoke<boolean>('has_quit_after_run_flag');
               if (shouldQuit) {
-                log.info('命令行 --quit-after-run 参数：任务完成后将关闭自身');
+                log.info('CLI --quit-after-run: will exit after tasks finish');
                 const unsub = useAppStore.subscribe(
                   (state) => state.instances.find((i) => i.id === targetInstanceId)?.isRunning,
                   (isRunning, prevIsRunning) => {
                     if (prevIsRunning && !isRunning) {
-                      log.info('自动执行任务完成，关闭自身');
+                      log.info('Auto-run finished, exiting');
                       unsub();
                       import('@tauri-apps/plugin-process').then(({ exit }) => exit(0));
                     }
@@ -945,11 +945,11 @@ function App() {
 
               autoStartTasksPending = true;
             } else {
-              log.warn('自动执行：目标实例不存在，跳过自动执行');
+              log.warn('Auto-run: target instance missing, skipped');
             }
           }
         } catch (err) {
-          log.warn('检查开机自启动状态失败:', err);
+          log.warn('Failed to check autostart:', err);
         }
       }
 
@@ -1001,7 +1001,7 @@ function App() {
           if (isTauri()) {
             void cleanupOrphanCache(pendingUpdatePath);
           }
-          log.info('检测到待安装更新:', pendingUpdate.versionName);
+          log.info('Pending update found:', pendingUpdate.versionName);
           // 恢复更新状态
           setUpdateInfo({
             hasUpdate: true,
@@ -1027,7 +1027,7 @@ function App() {
       dispatchPendingAutoStartTasks();
       setUpdateStartupReady(true);
     } catch (err) {
-      log.error('加载 interface.json 失败:', err);
+      log.error('Failed to load interface.json:', err);
       setErrorMessage(err instanceof Error ? err.message : t('taskRuntime.loadFailed'));
       setLoadingState('error');
       // 加载失败时保持禁用自动持久化，防止错误状态覆盖用户配置
@@ -1081,16 +1081,13 @@ function App() {
         try {
           const pathIssue = await invoke<string | null>('check_exe_path');
           if (pathIssue === 'patch_overlay') {
-            log.warn('检测到目录残留增量更新包标记 changes.json（疑似手动覆盖解压增量包）');
+            log.warn('Leftover patch marker changes.json (manual patch extract)');
             toast.warning(
-              t(
-                'badPath.patchOverlayToast',
-                '检测到目录残留增量包文件（changes.json），请使用软件内自动更新或下载完整包覆盖，避免文件错乱。',
-              ),
+              t('badPath.patchOverlayToast'),
               { id: 'patch-overlay-warning', duration: 12000 },
             );
           } else if (pathIssue) {
-            log.warn('检测到程序路径或运行目录问题:', pathIssue);
+            log.warn('Bad program path or runtime directory:', pathIssue);
             setBadPathType(pathIssue as BadPathType);
             setShowBadPathModal(true);
             // 路径或运行目录有问题就不继续加载了，但仍需显示窗口以呈现错误界面
@@ -1098,7 +1095,7 @@ function App() {
             return;
           }
         } catch (err) {
-          log.warn('检查程序路径失败:', err);
+          log.warn('Failed to check program path:', err);
         }
       }
 
@@ -1167,14 +1164,14 @@ function App() {
   useEffect(() => {
     const handleConfigChanged = async () => {
       if (consumeSelfSave()) {
-        log.debug('跳过本客户端自身触发的 config-changed');
+        log.debug('Skip config-changed from this client');
         return;
       }
       if (hasPendingConfigSave()) {
-        log.debug('本端存在防抖窗口内尚未落盘的修改，跳过在途旧配置快照');
+        log.debug('Local unsaved edits, skip in-flight config snapshot');
         return;
       }
-      log.info('收到 config-changed（来自其他客户端），重新拉取配置...');
+      log.info('config-changed from another client, reloading config...');
       try {
         const config = isTauri()
           ? await loadConfig(
@@ -1183,17 +1180,17 @@ function App() {
             )
           : await apiGet<import('@/types/config').MxuConfig>('/config');
         if (hasPendingConfigSave()) {
-          log.debug('拉取配置期间本端产生新的未落盘修改，跳过旧快照导入');
+          log.debug('New local edits during reload, skip old snapshot');
           return;
         }
         if (config) {
           useAppStore.getState().importConfig(config, { preserveLocalState: true });
-          log.info(isTauri() ? '配置已从磁盘重新同步' : '配置已从后端重新同步');
+          log.info(isTauri() ? 'Config reloaded from disk' : 'Config reloaded from backend');
         }
         // importConfig 后立即从后端刷新真实运行时状态
         await refreshBackendStates(true);
       } catch (err) {
-        log.warn('重新拉取配置失败:', err);
+        log.warn('Failed to reload config:', err);
       }
     };
 
@@ -1201,7 +1198,7 @@ function App() {
       'config-changed-external',
       () => void handleConfigChanged(),
       () => wsService.onConfigChanged(handleConfigChanged),
-      (err) => log.warn('注册 config-changed 监听失败:', err),
+      (err) => log.warn('Failed to listen for config-changed:', err),
     );
   }, [refreshBackendStates]);
 
@@ -1237,10 +1234,10 @@ function App() {
           // 前端已设置的 isRunning（start 流程中前端先于后端设置状态）
           const applied = await refreshBackendStates(shouldSyncRunning);
           if (applied) {
-            log.debug('收到 state-changed，已刷新运行时状态, kind:', kind);
+            log.debug('state-changed, runtime refreshed, kind:', kind);
           }
         } catch (err) {
-          log.warn('state-changed 后刷新状态失败:', err);
+          log.warn('Failed to refresh after state-changed:', err);
         }
       }, 300);
     };
@@ -1249,7 +1246,7 @@ function App() {
       'state-changed',
       (payload) => handleStateChanged(payload.instance_id, payload.kind),
       () => wsService.onStateChanged(handleStateChanged),
-      (err) => log.warn('注册 state-changed 监听失败:', err),
+      (err) => log.warn('Failed to listen for state-changed:', err),
     );
 
     return () => {
@@ -1265,11 +1262,11 @@ function App() {
     try {
       const missing = await invoke<boolean>('check_vcredist_missing');
       if (missing) {
-        log.warn('检测到 VC++ 运行库缺失');
+        log.warn('VC++ runtime missing');
         setShowVCRedistModal(true);
       }
     } catch (err) {
-      log.warn('检查 VC++ 运行库缺失失败:', err);
+      log.warn('Failed to check VC++ runtime:', err);
     }
   }, []);
 
@@ -1335,7 +1332,7 @@ function App() {
           }, 500);
         });
       } catch (err) {
-        log.warn('监听窗口大小/位置变化失败:', err);
+        log.warn('Failed to watch window size/position:', err);
       }
     };
 
@@ -1659,10 +1656,10 @@ function App() {
           });
         }
 
-        log.info('全局快捷键已注册:', startKey, stopKey, toggleDialogueKey);
+        log.info('Global hotkeys registered:', startKey, stopKey, toggleDialogueKey);
         setGlobalHotkeyError(null);
       } catch (err) {
-        log.error('注册全局快捷键失败:', err);
+        log.error('Failed to register global hotkeys:', err);
 
         const message = err instanceof Error ? err.message : String(err);
         let conflict = /already registered/i.test(message);
@@ -1698,20 +1695,20 @@ function App() {
         const { listen } = await import('@tauri-apps/api/event');
 
         unlistenStart = await listen('tray-start-tasks', () => {
-          log.info('收到托盘开始任务事件');
+          log.info('Tray start-tasks event');
           document.dispatchEvent(
             new CustomEvent('mxu-start-tasks', { detail: { source: 'tray' } }),
           );
         });
 
         unlistenStop = await listen('tray-stop-tasks', () => {
-          log.info('收到托盘停止任务事件');
+          log.info('Tray stop-tasks event');
           document.dispatchEvent(new CustomEvent('mxu-stop-tasks', { detail: { source: 'tray' } }));
         });
 
-        log.info('托盘事件监听已注册');
+        log.info('Tray events registered');
       } catch (err) {
-        log.warn('注册托盘事件监听失败:', err);
+        log.warn('Failed to listen for tray events:', err);
       }
     };
 
@@ -1731,18 +1728,18 @@ function App() {
     const setupSelfStopListener = async () => {
       try {
         unlisten = await maaService.onSelfStopRequested(async ({ instanceId }) => {
-          log.info(`[self-stop#${instanceId}] 收到停止自身请求`);
+          log.info(`[self-stop#${instanceId}] stop-self requested`);
           try {
             const stopped = await stopInstanceTasksAndExitApp(instanceId);
             if (!stopped) {
-              log.warn(`[self-stop#${instanceId}] 停止超时，取消退出应用`);
+              log.warn(`[self-stop#${instanceId}] stop timed out, cancel exit`);
             }
           } catch (error) {
-            log.error(`[self-stop#${instanceId}] 停止自身流程失败:`, error);
+            log.error(`[self-stop#${instanceId}] stop-self failed:`, error);
           }
         });
       } catch (error) {
-        log.warn('注册停止自身事件监听失败:', error);
+        log.warn('Failed to listen for stop-self:', error);
       }
     };
 
@@ -1840,7 +1837,7 @@ function App() {
 
   // 计算显示标题（根据 ProjectInterface V2 协议）
   const getDisplayTitle = () => {
-    if (!projectInterface) return { title: 'MXU', subtitle: 'MaaFramework 下一代通用 GUI' };
+    if (!projectInterface) return { title: 'MXU', subtitle: t('appShell.subtitle') };
 
     const langKey = getInterfaceLangKey(language);
     const translations = interfaceTranslations[langKey];
@@ -1858,7 +1855,7 @@ function App() {
     // 副标题：使用 description（支持国际化）或默认
     const subtitle = projectInterface.description
       ? resolveI18nText(projectInterface.description, translations)
-      : 'MaaFramework 下一代通用 GUI';
+      : t('appShell.subtitle');
 
     return { title, subtitle };
   };
@@ -2045,7 +2042,7 @@ function App() {
             <div
               className={`${rightPanelCollapsed ? 'w-4' : 'w-1'} hover:bg-accent/50 cursor-col-resize flex items-center justify-center group shrink-0 transition-all select-none bg-transparent`}
               onMouseDown={handleResizeStart}
-              title={t('common.resizeOrCollapse', '拖动调整宽度，向右拖动到底可折叠')}
+              title={t('common.resizeOrCollapse')}
             >
               {/* 可视化把手 */}
               <div className="w-[2px] h-8 rounded-full transition-colors bg-border group-hover:bg-accent" />
