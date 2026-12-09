@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from game_text import text_has
+
 
 @dataclass(frozen=True)
 class ModuleResult:
@@ -231,7 +233,7 @@ def classify_daily_mission(title: str) -> str | None:
     """Return automation tier ('A'/'B'/'C'/'D') if title matches a known daily mission."""
     for tier, names in DAILY_MISSION_TIERS.items():
         for name in names:
-            if name in title:
+            if text_has(title, name):
                 return tier
     return None
 
@@ -239,6 +241,6 @@ def classify_daily_mission(title: str) -> str | None:
 def route_for_daily_mission(title: str) -> str | None:
     """Return target MaaPetit handler key for an automatable rotating daily mission."""
     for name, route in DAILY_MISSION_ROUTES.items():
-        if name in title:
+        if text_has(title, name):
             return route
     return None

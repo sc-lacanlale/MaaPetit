@@ -21,6 +21,7 @@ import numpy as np
 from maa.custom_action import CustomAction
 
 from account_state import load_account_state, save_account_state
+from game_text import text_has, text_has_any
 from claim_assist import (
     FOOTPRINTS_SCROLL_DURATION_MS,
     FOOTPRINTS_SCROLL_END,
@@ -373,9 +374,12 @@ class ClaimEventsAction(CustomAction):
             for kw in SAFE_CLAIM_KEYWORDS:
                 for hit in hits:
                     text = hit.text.strip()
-                    if any(bad in text for bad in FORBIDDEN_BUTTON_KEYWORDS):
+                    if text_has_any(text, FORBIDDEN_BUTTON_KEYWORDS):
                         continue
-                    if text == kw or (len(text) <= 6 and kw in text):
+                    # Buttons are short: Chinese labels up to 6 chars, translated ones up to 16.
+                    if text_has(text, kw, exact=True) or (
+                        text_has(text, kw) and len(text) <= (6 if kw in text else 16)
+                    ):
                         target = hit
                         break
                 if target is not None:
@@ -457,16 +461,13 @@ class ClaimEventsAction(CustomAction):
                 px, py, pw, ph = box
                 pill_roi = (max(0, px - 25), max(0, py - 22), min(250, pw + 75), min(70, ph + 36))
                 should_visit = (
-                    "七日" in label
-                    or "七盏茶" in label
-                    or "成长礼" in label
-                    or "签到" in label
+                    text_has_any(label, ("七日", "七盏茶", "成长礼", "签到"))
                     or _has_red_dot(frame, pill_roi)
                 )
                 if not should_visit:
                     continue
                 runtime.click_box(box, post_delay=0.75)
-                if "七日" in label or "七盏茶" in label:
+                if text_has_any(label, ("七日", "七盏茶")):
                     total_claimed += self._handle_seven_tea(runtime)
                 total_claimed += self._claim_safe_buttons(runtime)
                 frame = runtime.capture()
@@ -1039,13 +1040,13 @@ def _is_terminal_redeem_message(msg_text: str) -> bool:
     if not text:
         return False
     # Explicit transient / maintenance / pre-open notices must never blacklist a code.
-    if any(kw in text for kw in ("未开启", "尚未开启", "暂未开启")):
+    if text_has_any(text, ("未开启", "尚未开启", "暂未开启")):
         return False
-    if any(kw in text for kw in REDEEM_DEFINITE_TERMINAL_KEYWORDS):
+    if text_has_any(text, REDEEM_DEFINITE_TERMINAL_KEYWORDS):
         return True
-    if any(kw in text for kw in REDEEM_NON_TERMINAL_HINTS):
+    if text_has_any(text, REDEEM_NON_TERMINAL_HINTS):
         return False
-    return any(kw in text for kw in REDEEM_FALLBACK_TERMINAL_KEYWORDS)
+    return text_has_any(text, REDEEM_FALLBACK_TERMINAL_KEYWORDS)
 
 
 def _has_redeem_inline_error(frame: np.ndarray) -> bool:
@@ -1063,7 +1064,7 @@ def _wait_redeem_submit_ready(runtime: Runtime, timeout: float = 7.5) -> bool:
         frame = runtime.capture()
         hits = runtime.ocr(roi=REDEEM_SUBMIT_ROI, frame=frame)
         text = "".join(h.text.strip() for h in hits)
-        if "兑换" in text and not any(ch in text for ch in ("(", "（", "s", "S", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9")):
+        if text_has(text, "兑换") and not any(ch in text for ch in ("(", "（", "s", "S", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9")):
             return True
         if task_time.monotonic() >= deadline:
             return False
@@ -1208,7 +1209,7 @@ class RedeemCodesAction(CustomAction):
                     if runtime.find_text(("兑换提示", "确认"), roi=(420, 180, 440, 340), frame=res_frame) is not None:
                         body_hits = runtime.ocr(roi=REDEEM_RESULT_TEXT_ROI, frame=res_frame)
                         msg_text = " ".join(h.text.strip() for h in body_hits if h.text.strip())
-                        if "成功" in msg_text:
+                        if text_has(msg_text, "成功"):
                             succeeded += 1
                         if _is_terminal_redeem_message(msg_text):
                             _mark_redeem_code_done(code)

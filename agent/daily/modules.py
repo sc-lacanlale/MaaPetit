@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from typing import Callable
 
+from game_text import text_has, text_has_any
+
 from .catalog import (
     ACTIVITY_DAILY_TABS,
     ModuleResult,
@@ -20,7 +22,7 @@ def run_vip_card(runtime: Runtime, config: dict) -> ModuleResult:
     frame = runtime.capture()
     hits = runtime.ocr(frame=frame)
     vip_visible = any(
-        any(kw in hit.text for kw in ("种星月卡", "月卡", "露芽", "每日福利"))
+        text_has_any(hit.text, ("种星月卡", "月卡", "露芽", "每日福利"))
         for hit in hits
     )
     if vip_visible:
@@ -59,7 +61,10 @@ def run_activity_center(runtime: Runtime, config: dict) -> ModuleResult:
             for tab_name in ACTIVITY_DAILY_TABS:
                 if tab_name in visited_tabs or runtime.stopped:
                     continue
-                match = next((h for h in tab_hits if tab_name[:4] in h.text or h.text in tab_name), None)
+                match = next(
+                    (h for h in tab_hits if tab_name[:4] in h.text or h.text in tab_name or text_has(h.text, tab_name)),
+                    None,
+                )
                 if match is None:
                     continue
                 visited_tabs.append(tab_name)

@@ -4,6 +4,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Sequence
 
+from game_text import text_has, text_has_any
+
 from .catalog import PHONE_APPS
 from .runtime import FULL_ROI, OCRHit
 
@@ -60,7 +62,7 @@ class GameUI:
         matched_apps = set()
         for app_id, labels in PHONE_APPS.items():
             for hit in hits:
-                if any(label in hit.text for label in labels):
+                if text_has_any(hit.text, labels):
                     matched_apps.add(app_id)
                     break
         # Phone desktop shows multiple App labels simultaneously.
@@ -68,12 +70,12 @@ class GameUI:
 
     def _dismiss_exit_dialog(self, hits: Sequence[OCRHit]) -> bool:
         joined = "".join(hit.text for hit in hits)
-        if any(kw in joined for kw in ("重新连接", "网络异常", "网络波动", "请重新登录")):
+        if text_has_any(joined, ("重新连接", "网络异常", "网络波动", "请重新登录")):
             return False
-        if any(any(kw in hit.text for kw in EXIT_DIALOG_KEYWORDS) for hit in hits):
+        if any(text_has_any(hit.text, EXIT_DIALOG_KEYWORDS) for hit in hits):
             for kw in CANCEL_KEYWORDS:
                 for hit in hits:
-                    if kw in hit.text:
+                    if text_has(hit.text, kw):
                         self.runtime.click_box(hit.box, post_delay=0.5)
                         return True
             self.runtime.press_key("menu", post_delay=0.5)
@@ -97,9 +99,9 @@ class GameUI:
             clicked = False
             for kw in keywords:
                 for hit in hits:
-                    if kw in hit.text:
+                    if text_has(hit.text, kw):
                         # Avoid clicking makeup sign-in or destructive buttons.
-                        if any(danger in hit.text for danger in ("补签", "购买", "充值", "支付", "续费", "退出")):
+                        if text_has_any(hit.text, ("补签", "购买", "充值", "支付", "续费", "退出")):
                             continue
                         if kw in (
                             "点击任意处领取奖励",
@@ -229,9 +231,9 @@ class GameUI:
             target: OCRHit | None = None
             for kw in keywords:
                 for hit in hits:
-                    if kw not in hit.text:
+                    if not text_has(hit.text, kw):
                         continue
-                    if any(bad in hit.text for bad in forbid_keywords):
+                    if text_has_any(hit.text, forbid_keywords):
                         continue
                     target = hit
                     break

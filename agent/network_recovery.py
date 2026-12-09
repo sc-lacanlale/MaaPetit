@@ -16,6 +16,7 @@ from typing import Callable, Iterable, Sequence
 import numpy as np
 
 from client_config import node_action_params
+from game_text import text_has_any
 from task_control import task_time
 
 
@@ -438,9 +439,9 @@ def classify_network_disconnect_hits(
     for text, center in parsed:
         if center is None or center[1] < button_min_y:
             continue
-        if any(bad in text for bad in NETWORK_BUTTON_FORBID_KEYWORDS):
+        if text_has_any(text, NETWORK_BUTTON_FORBID_KEYWORDS):
             forbidden_centers.append(center)
-            if left_exit_cx is None and center[0] < 620 and any(bad in text for bad in ("退出游戏", "退出", "离开")):
+            if left_exit_cx is None and center[0] < 620 and text_has_any(text, ("退出游戏", "退出", "离开")):
                 left_exit_cx = center[0]
 
     def _safe_from_forbidden(center: tuple[int, int]) -> bool:
@@ -455,17 +456,17 @@ def classify_network_disconnect_hits(
     for text, center in parsed:
         if center is None or center[1] < button_min_y:
             continue
-        if any(bad in text for bad in NETWORK_BUTTON_FORBID_KEYWORDS):
+        if text_has_any(text, NETWORK_BUTTON_FORBID_KEYWORDS):
             continue
-        if any(kw in text for kw in NETWORK_RECONNECT_BUTTON_KEYWORDS):
+        if text_has_any(text, NETWORK_RECONNECT_BUTTON_KEYWORDS):
             if not _safe_from_forbidden(center):
                 continue
             reconnect_btn = (text, center)
             break
 
-    has_network_body = any(kw in joined for kw in NETWORK_DISCONNECT_TEXT_KEYWORDS)
-    is_pure_exit = any(kw in joined for kw in PURE_EXIT_MODAL_KEYWORDS)
-    has_payment_body = any(bad in joined for bad in ("购买", "充值", "支付", "续费", "付款"))
+    has_network_body = text_has_any(joined, NETWORK_DISCONNECT_TEXT_KEYWORDS)
+    is_pure_exit = text_has_any(joined, PURE_EXIT_MODAL_KEYWORDS)
+    has_payment_body = text_has_any(joined, ("购买", "充值", "支付", "续费", "付款"))
     if is_pure_exit and reconnect_btn is None:
         return None
     if has_payment_body and reconnect_btn is None:
@@ -485,10 +486,13 @@ def classify_network_disconnect_hits(
         for text, center in parsed:
             if center is None or center[1] < button_min_y:
                 continue
-            if any(bad in text for bad in NETWORK_BUTTON_FORBID_KEYWORDS):
+            if text_has_any(text, NETWORK_BUTTON_FORBID_KEYWORDS):
                 continue
             clean_text = "".join(ch for ch in text if "\u4e00" <= ch <= "\u9fff")
-            if clean_text in NETWORK_CONFIRM_FALLBACK_KEYWORDS and _safe_from_forbidden(center):
+            is_confirm = clean_text in NETWORK_CONFIRM_FALLBACK_KEYWORDS or text_has_any(
+                text, NETWORK_CONFIRM_FALLBACK_KEYWORDS, exact=True
+            )
+            if is_confirm and _safe_from_forbidden(center):
                 return NetworkModalMatch(
                     kind="network_disconnect",
                     click_xy=center,
@@ -554,7 +558,7 @@ def _find_text_safe(runtime, patterns: Iterable[str], *, roi: Sequence[int], fra
     pat_list = [patterns] if isinstance(patterns, str) else list(patterns)
     for hit in ocr_fn(roi=roi, frame=frame):
         text = str(getattr(hit, "text", "") or "")
-        if any(p in text for p in pat_list):
+        if text_has_any(text, pat_list):
             return hit
     return None
 

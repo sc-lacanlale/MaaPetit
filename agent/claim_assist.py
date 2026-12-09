@@ -16,6 +16,7 @@ import cv2
 import numpy as np
 
 from daily.runtime import RESOURCE
+from game_text import text_has_any
 
 # Calibrated 1280x720 ROIs for 足迹手册 (Loomi Footprints).
 FOOTPRINTS_HEADER_ROI = (30, 15, 260, 75)
@@ -1247,7 +1248,7 @@ def find_hud_footprints_badge(
         if hit is None:
             continue
         matched_text = str(getattr(hit, "text", "") or "")
-        if any(bad in matched_text for bad in FOOTPRINTS_HUD_FORBID_KEYWORDS):
+        if text_has_any(matched_text, FOOTPRINTS_HUD_FORBID_KEYWORDS):
             continue
         click_x = max(20, min(fw - 20, bx - 24))
         click_y = max(20, min(fh - 20, by + 22))

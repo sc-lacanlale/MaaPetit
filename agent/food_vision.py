@@ -19,6 +19,7 @@ import cv2
 import numpy as np
 
 from daily.runtime import RESOURCE
+from game_text import text_has_any
 from task_control import task_time
 
 
@@ -80,7 +81,7 @@ def is_overeat_confirm_texts(texts: Iterable[str]) -> bool:
     joined = "".join(t.strip() for t in texts if isinstance(t, str) and t.strip())
     if not joined:
         return False
-    return any(kw in joined for kw in OVEREAT_CONFIRM_KEYWORDS)
+    return text_has_any(joined, OVEREAT_CONFIRM_KEYWORDS)
 
 
 def _detect_overeat_confirm(runtime, image: np.ndarray) -> tuple[bool, object | None]:
@@ -88,13 +89,13 @@ def _detect_overeat_confirm(runtime, image: np.ndarray) -> tuple[bool, object | 
     choice_hits = runtime.ocr(roi=OVEREAT_CHOICE_ROI, frame=image)
     choice_texts = [getattr(h, "text", "") for h in choice_hits]
     has_continue_choice = any(
-        any(kw in t for kw in OVEREAT_CONTINUE_KEYWORDS) for t in choice_texts
+        text_has_any(t, OVEREAT_CONTINUE_KEYWORDS) for t in choice_texts
     )
     cancel_hit = next(
         (
             h
             for h in choice_hits
-            if any(kw in getattr(h, "text", "") for kw in OVEREAT_CANCEL_KEYWORDS)
+            if text_has_any(getattr(h, "text", ""), OVEREAT_CANCEL_KEYWORDS)
             and getattr(h, "box", None)
         ),
         None,
@@ -110,7 +111,7 @@ def _detect_overeat_confirm(runtime, image: np.ndarray) -> tuple[bool, object | 
                 (
                     h
                     for h in bubble_hits
-                    if any(kw in getattr(h, "text", "") for kw in OVEREAT_CANCEL_KEYWORDS)
+                    if text_has_any(getattr(h, "text", ""), OVEREAT_CANCEL_KEYWORDS)
                     and getattr(h, "box", None)
                 ),
                 None,
@@ -148,7 +149,7 @@ def dismiss_overeat_confirm(runtime, frame: np.ndarray | None = None) -> bool:
                         (
                             h
                             for h in retry_hits
-                            if any(kw in getattr(h, "text", "") for kw in OVEREAT_CANCEL_KEYWORDS)
+                            if text_has_any(getattr(h, "text", ""), OVEREAT_CANCEL_KEYWORDS)
                             and getattr(h, "box", None)
                         ),
                         None,
