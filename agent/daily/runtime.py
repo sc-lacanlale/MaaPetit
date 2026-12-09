@@ -7,6 +7,7 @@ import time as _wall_time
 from typing import Iterable, Sequence
 
 from diagnostics import FailureEvidence
+import game_text
 from game_keys import DEFAULTS, GameKeys, parse_key
 from game_view import DisplayProfile, GameViewport, REFERENCE_VIEWPORT, display_profile, require_game_frame
 from message_log import write_message
@@ -447,9 +448,8 @@ class Runtime:
             return None
         hits = self.ocr(roi=roi, frame=frame)
         flags = re.IGNORECASE if ignore_case else 0
-        for pattern in pattern_list:
-            if ignore_case and not regex:
-                pattern = pattern.casefold()
+        for original in pattern_list:
+            pattern = original.casefold() if ignore_case and not regex else original
             for hit in hits:
                 if regex:
                     if re.search(pattern, hit.text, flags=flags):
@@ -459,6 +459,13 @@ class Runtime:
                 matches = text == pattern if exact else pattern in text
                 if matches:
                     return hit
+            if regex:
+                continue
+            # Non-Chinese clients: also try the official translations of this keyword.
+            for variant in game_text.translations(original):
+                for hit in hits:
+                    if game_text.variant_matches(hit.text, variant, exact=exact):
+                        return hit
         return None
 
     def click_text(
