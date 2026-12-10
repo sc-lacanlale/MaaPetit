@@ -15,6 +15,7 @@
 
 - (界面) 任务按「日常 / 游玩 / 试验」分组，名称和说明更短，欢迎语更短。新编译的桌面客户端默认使用暖纸色和叶绿色。复制 `interface.json`、`tasks/` 和 `resource/i18n/` 即可更新文案；颜色和图标需要重新编译 `MaaPetit.exe`。 @sc-lacanlale
 - (界面) 路线编辑、衣柜、渔获日报、祝福闪光和设置里原先写死的中文已进入客户端语言包。英文界面显示英文，简体界面保持原文。 @sc-lacanlale
+- (更新) 只从本分支 `sc-lacanlale/MaaPetit` 的 GitHub Release 检查和下载更新（包括后台静默更新）。仓库编译进 `MaaPetit.exe`，不再读取 `interface.json` 里的 `github`；其他仓库的 Release 一律拒绝下载，之前从别处下载、尚未安装的更新包会被清除。移除 Mirror酱（分发的是上游版本）：不再查询，设置里去掉 CDK 输入和慢速下载提示，保留更新频道。不移植上游的强制自动更新。 @sc-lacanlale
 
 ### 🐛 Bug 修复
 
