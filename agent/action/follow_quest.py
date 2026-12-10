@@ -18,12 +18,16 @@ from daily.exploration import DialogueDetector
 from daily.runtime import RESOURCE, Runtime
 from game_keys import GameKeys
 from log_i18n import say
+from mouse_guard import task_movement
 from navigation.beacon_nav import (
     BEACON_BEHIND_Y,
+    VK_LSHIFT,
     BeaconNavigator,
     _is_dialogue_open,
+    auto_sprint_enabled,
     follow_active_quest_beacon,
     navigate_to_named_neighbor,
+    sprint_button_state,
 )
 from navigation.controller import relative_camera
 from quest.approach import ApproachIO, TalkAttempt, approach_and_talk, prompt_names_target
@@ -37,6 +41,7 @@ from quest.npc_names import (
     rank_neighbors,
 )
 from quest.objective import TRACKER_ROI, TrackerText, objective_key, tracker_from_hits
+from quest.sprint import RingSprint
 from quest.marker_vision import (
     analyze_quest_marker,
     format_marker_log,
@@ -68,6 +73,14 @@ _TRACKER_SETTLE_S = 1.2
 def _release(runtime: Runtime, code: int, held: bool) -> None:
     if held:
         runtime.controller.post_key_up(code).wait()
+
+
+def _tap_sprint(runtime: Runtime) -> None:
+    runtime.controller.post_key_down(VK_LSHIFT).wait()
+    try:
+        wall_time.sleep(0.04)
+    finally:
+        runtime.controller.post_key_up(VK_LSHIFT).wait()
 
 
 def _read_tracker(runtime: Runtime, frame) -> TrackerText:
@@ -280,6 +293,10 @@ def _log_failed_talk(runtime: Runtime, label: str, result: TalkAttempt) -> None:
 @agent_action("maapetit.follow_quest_marker")
 class FollowQuestMarkerAction(CustomAction):
     def run(self, context, argv) -> bool:
+        with task_movement():
+            return self._follow(context, argv)
+
+    def _follow(self, context, argv) -> bool:
         options = parse_custom_param(getattr(argv, "custom_action_param", None))
         timeout = max(20.0, min(600.0, float(options.get("timeout", 180))))
         stop_meters = max(0.5, min(8.0, float(options.get("stop_meters", 2.0))))
@@ -297,6 +314,11 @@ class FollowQuestMarkerAction(CustomAction):
             say(runtime, "自动任务需要键盘上的前进键和交互键。", "Auto Quest needs keyboard binds for move-forward and interact.")
             return False
         dialogue = DialogueDetector()
+        sprint = RingSprint(
+            auto_sprint_enabled(context),
+            running=lambda shot: sprint_button_state(shot, vertical_scale=runtime.capture_vertical_scale),
+            toggle=lambda: _tap_sprint(runtime),
+        )
         stuck = StuckWatch()
         track = MarkerTrack()
         prompt = PromptWatch()
@@ -331,6 +353,8 @@ class FollowQuestMarkerAction(CustomAction):
             """Face ``target``, open the conversation, and read it through. ``choice``, ``talked`` or ``failed``."""
             nonlocal objectives
             label = target or "the quest target"
+            if sprint.enabled:
+                sprint.leave(runtime.capture(), wall_time.monotonic())
             io = _approach_io(runtime, dialogue, keys, interact.code, target)
             result = approach_and_talk(runtime, target, io, deadline=deadline)
             if result.status == "stopped":
@@ -364,6 +388,12 @@ class FollowQuestMarkerAction(CustomAction):
                 "实验性自动任务已开始：目标里有友邻名字就用地图寻路，否则跟随黄色圆环。",
                 "Experimental Auto Quest started. A neighbor named in the objective uses map navigation; otherwise the yellow ring is followed.",
             )
+            if sprint.enabled:
+                say(
+                    runtime,
+                    "自动疾跑已开启：地图寻路和远处的黄色圆环会疾跑，靠近目标和对话前改为步行。",
+                    "Auto-Sprint is on: map navigation and far yellow rings sprint; walking resumes near the target and before talking.",
+                )
             while wall_time.monotonic() < deadline and not runtime.stopped and objectives < max_objectives:
                 frame = runtime.capture()
                 if frame is None:
@@ -564,13 +594,17 @@ class FollowQuestMarkerAction(CustomAction):
                     return decision.stop == "choice"
                 if decision.camera_dx or decision.camera_dy:
                     relative_camera(runtime.controller, int(decision.camera_dx), int(decision.camera_dy))
+                sprint.walking(holding, now)
                 if decision.hold_forward and not holding:
                     runtime.controller.post_key_down(forward.code).wait()
                     holding = True
                 elif not decision.hold_forward and holding:
                     _release(runtime, forward.code, True)
                     holding = False
+                if holding:
+                    sprint.update(frame, distance, now)
                 if decision.sidestep:
+                    sprint.leave(frame, now)
                     _release(runtime, forward.code, holding)
                     holding = False
                     sidestep_code = left.code if decision.sidestep == "left" else right.code

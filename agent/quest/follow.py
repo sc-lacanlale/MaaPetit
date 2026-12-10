@@ -2,7 +2,8 @@
 
 Movement keys are the official PC defaults in ``game_keys.DEFAULTS``
 (W/A/S/D, Space to jump, F to interact and to advance dialogue, mouse-look
-for the camera). Sprint is the right mouse button and is not held here.
+for the camera). Sprint is not decided here; with Auto-Sprint on,
+``quest.sprint`` toggles it during the walk.
 """
 from __future__ import annotations
 
