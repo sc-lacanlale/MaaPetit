@@ -90,6 +90,14 @@ class AuthTests(unittest.TestCase):
         loose = BearerAuthMiddleware(_inner_app, TOKEN, allow_query_token=True)
         self.assertEqual(asgi(loose, headers={"host": "localhost"}, query=query)[0]["status"], 200)
 
+    def test_get_stream_refused_only_when_configured(self) -> None:
+        json_only = BearerAuthMiddleware(_inner_app, TOKEN, no_get_stream_path="/mcp")
+        auth = {"host": "localhost", "authorization": "Bearer " + TOKEN}
+        self.assertEqual(asgi(json_only, method="GET", headers=auth)[0]["status"], 405)
+        self.assertEqual(asgi(json_only, method="POST", headers=auth)[0]["status"], 200)
+        self.assertEqual(asgi(json_only, method="GET", headers={"host": "localhost"})[0]["status"], 401)
+        self.assertEqual(self.status(method="GET", headers=auth), 200)
+
     def test_websocket_and_lifespan(self) -> None:
         self.assertEqual(self.asgi(scope_type="websocket")[0]["type"], "websocket.close")
         self.assertEqual(self.asgi(scope_type="lifespan")[1]["body"], b"inner")

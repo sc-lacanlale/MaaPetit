@@ -497,14 +497,19 @@ def build_server(app: App) -> MCPServer:
 
 
 def http_app(server: MCPServer, settings: Settings, token: str) -> BearerAuthMiddleware:
-    """Streamable HTTP at /mcp behind the bearer-token and Host checks."""
+    """Streamable HTTP at /mcp behind the bearer-token and Host checks.
+
+    Without ``settings.sse`` every response is plain JSON, because Cloudflare quick tunnels
+    buffer text/event-stream until the stream closes."""
     starlette_app = server.streamable_http_app(
         streamable_http_path=MCP_PATH,
+        json_response=not settings.sse,
         transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
         host=settings.host,
     )
     return BearerAuthMiddleware(starlette_app, token, public_hosts=tuple(settings.public_hosts),
-                                allow_query_token=settings.allow_query_token)
+                                allow_query_token=settings.allow_query_token,
+                                no_get_stream_path=None if settings.sse else MCP_PATH)
 
 
 def _image_file(path: Path, scale: float) -> Image:

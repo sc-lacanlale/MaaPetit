@@ -76,6 +76,7 @@ class Settings:
     jpeg_every_s: float = 5.0
     public_hosts: list[str] = field(default_factory=list)
     allow_query_token: bool = False
+    sse: bool = False
     language: str = "en_us"
 
     @property

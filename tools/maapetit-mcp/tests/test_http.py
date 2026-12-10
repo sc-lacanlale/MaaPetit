@@ -29,13 +29,31 @@ def free_port() -> int:
         return sock.getsockname()[1]
 
 
+INITIALIZE = {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
+    "protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "test", "version": "0"}}}
+HEADERS = {"authorization": f"Bearer {TOKEN}", "accept": "application/json, text/event-stream"}
+
+
+async def client_round_trip(url: str):
+    http = create_mcp_http_client(headers={"Authorization": f"Bearer {TOKEN}"})
+    async with http:
+        async with Client(streamable_http_client(url, http_client=http)) as client:
+            tools = {tool.name for tool in (await client.list_tools()).tools}
+            tracker = await client.call_tool("read_quest_tracker", {})
+            key = await client.call_tool("press_key", {"key": "F"})
+            shot = await client.call_tool("screenshot", {"scale": 0.25})
+            return tools, tracker, key, shot
+
+
 class HttpEndToEndTests(unittest.TestCase):
+    sse = False
+
     @classmethod
     def setUpClass(cls) -> None:
         cls.root = make_root()
         cls.app, cls.server, cls.backend = make_app(cls.root)
         cls.port = free_port()
-        asgi = http_app(cls.server, Settings(root=cls.root, port=cls.port), TOKEN)
+        asgi = http_app(cls.server, Settings(root=cls.root, port=cls.port, sse=cls.sse), TOKEN)
         cls.uvicorn = uvicorn.Server(uvicorn.Config(asgi, host="127.0.0.1", port=cls.port, log_level="warning"))
         cls.thread = threading.Thread(target=cls.uvicorn.run, daemon=True)
         cls.thread.start()
@@ -66,17 +84,7 @@ class HttpEndToEndTests(unittest.TestCase):
         self.assertEqual(rebound.status_code, 421)
 
     def test_mcp_client_with_token(self) -> None:
-        async def run():
-            http = create_mcp_http_client(headers={"Authorization": f"Bearer {TOKEN}"})
-            async with http:
-                async with Client(streamable_http_client(self.base + MCP_PATH, http_client=http)) as client:
-                    tools = {tool.name for tool in (await client.list_tools()).tools}
-                    tracker = await client.call_tool("read_quest_tracker", {})
-                    key = await client.call_tool("press_key", {"key": "F"})
-                    shot = await client.call_tool("screenshot", {"scale": 0.25})
-                    return tools, tracker, key, shot
-
-        tools, tracker, key, shot = asyncio.run(run())
+        tools, tracker, key, shot = asyncio.run(client_round_trip(self.base + MCP_PATH))
         self.assertIn("get_state", tools)
         self.assertFalse(tracker.is_error)
         self.assertEqual(json.loads(tracker.content[0].text)["neighbor"], "Mobai")
@@ -87,6 +95,25 @@ class HttpEndToEndTests(unittest.TestCase):
     def test_tunnel_host_is_accepted(self) -> None:
         reply = httpx2.get(self.base + "/healthz", headers={"host": "quiet-river.trycloudflare.com"})
         self.assertEqual(reply.status_code, 200)
+
+    def test_default_responses_avoid_sse(self) -> None:
+        reply = httpx2.post(self.base + MCP_PATH, json=INITIALIZE, headers=HEADERS)
+        self.assertEqual(reply.status_code, 200)
+        self.assertTrue(reply.headers["content-type"].startswith("application/json"))
+        self.assertEqual(reply.json()["result"]["serverInfo"]["name"], "maapetit")
+        stream = httpx2.get(self.base + MCP_PATH, headers=HEADERS)
+        self.assertEqual(stream.status_code, 405)
+        self.assertEqual(stream.headers["allow"], "POST, DELETE")
+
+
+class HttpSseTests(HttpEndToEndTests):
+    """--sse: the SDK's default streaming responses still work for direct or named-tunnel use."""
+
+    sse = True
+
+    def test_default_responses_avoid_sse(self) -> None:
+        reply = httpx2.post(self.base + MCP_PATH, json=INITIALIZE, headers=HEADERS)
+        self.assertTrue(reply.headers["content-type"].startswith("text/event-stream"))
 
 
 if __name__ == "__main__":

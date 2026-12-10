@@ -47,13 +47,17 @@ def host_allowed(header: str, public_hosts: tuple[str, ...] = ()) -> bool:
 
 
 class BearerAuthMiddleware:
-    def __init__(self, app, token: str, *, public_hosts: tuple[str, ...] = (), allow_query_token: bool = False):
+    def __init__(self, app, token: str, *, public_hosts: tuple[str, ...] = (), allow_query_token: bool = False,
+                 no_get_stream_path: str | None = None):
+        """``no_get_stream_path``: answer GET there with 405 (no standalone SSE stream), which
+        streamable HTTP allows; Cloudflare quick tunnels buffer SSE, so such a stream would never deliver."""
         if not token:
             raise ValueError("A bearer token is required.")
         self.app = app
         self._token = token.encode("utf-8")
         self.public_hosts = tuple(public_hosts)
         self.allow_query_token = allow_query_token
+        self.no_get_stream_path = no_get_stream_path
 
     async def __call__(self, scope, receive, send):
         if scope.get("type") == "websocket":
@@ -71,6 +75,10 @@ class BearerAuthMiddleware:
             return
         if not self._authorized(scope, headers):
             await _reply(send, 401, {"error": "missing or invalid bearer token"}, {"www-authenticate": "Bearer"})
+            return
+        if (self.no_get_stream_path and scope.get("method") == "GET"
+                and scope.get("path", "").rstrip("/") == self.no_get_stream_path.rstrip("/")):
+            await _reply(send, 405, {"error": "no standalone SSE stream; responses are JSON"}, {"allow": "POST, DELETE"})
             return
         await self.app(scope, receive, send)
 

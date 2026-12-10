@@ -31,6 +31,8 @@ def parse_args(argv: list[str] | None = None) -> tuple[Settings, argparse.Namesp
                         help="extra Host header to accept (e.g. a named tunnel); *.trycloudflare.com is always accepted")
     parser.add_argument("--allow-query-token", action="store_true",
                         help="also accept ?token=... for clients that cannot set headers (off by default)")
+    parser.add_argument("--sse", action="store_true",
+                        help="stream responses as SSE (direct or named-tunnel use; quick tunnels buffer SSE, so JSON is the default)")
     parser.add_argument("--language", default="en_us", help="label language for list_tasks and the agent (PI_CLIENT_LANGUAGE)")
     parser.add_argument("--print-token", action="store_true", help="print the bearer token and exit")
     parser.add_argument("--version", action="version", version=__version__)
@@ -39,7 +41,7 @@ def parse_args(argv: list[str] | None = None) -> tuple[Settings, argparse.Namesp
         root=args.root.resolve(), transport=args.transport, host=args.host, port=args.port, backend=args.backend,
         replay=args.replay, data=args.data, game_dirs=list(args.game_dir), controller=args.controller,
         record=args.record, record_hz=args.record_hz, jpeg_every_s=args.jpeg_every, public_hosts=list(args.public_host),
-        allow_query_token=args.allow_query_token, language=args.language,
+        allow_query_token=args.allow_query_token, sse=args.sse, language=args.language,
     )
     return settings, args
 
