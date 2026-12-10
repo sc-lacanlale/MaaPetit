@@ -66,10 +66,17 @@ Each objective:
    Japanese, with a fuzzy English match), call `navigate_to_named_neighbor` — the
    same map-tracking path as Nav_CustomNpc. That follower tracks the cyan map
    bullseye (`nav/beacon_bullseye.png`), not the yellow quest ring.
+   A new objective is used only when two reads in a row agree. Scraps (one CJK
+   character, fewer than three Latin letters, `Task complete!`) are read again, and
+   while the HUD is hidden (cutscene) the task waits. The map is skipped when the
+   prompt already names the neighbor, the beacon label reads 3 m or less, or the
+   same neighbor was just talked to. Map navigation counts two beacon labels of
+   2 m or less as arrival, and a timeout next to the neighbor still goes to the talk.
 2. On arrival, press F once the prompt names the target, read the conversation through
    (advance lines, answer choices), then read the tracker again.
 3. If no neighbor matches, open the map, press Track on the active quest (or click
-   a yellow quest pin), close the map, and follow that same cyan beacon.
+   the quest pin: the roundest gold ring with a hollow middle, not the largest yellow
+   area), close the map, and follow that same cyan beacon.
 4. If the map has no quest track, color-find the yellow ring
    (`agent/quest/marker_vision.py`): light center, pale arrow, hue about 20–32.
    The tracker panel and the corner HUD icons are masked out.
@@ -83,7 +90,8 @@ Each objective:
    choices. Auto Quest never stops on a choice.
 9. Re-read the top-left tracker and log it.
 10. If the distance does not drop by 0.4 m over 4 seconds, sidestep, then jump, then stop after
-    three tries. The whole task stops at 180 seconds or 6 interacts.
+    three tries. The whole task stops at 600 seconds (`timeout`) or 6 interacts. A talk
+    that has started may run up to 25 seconds past that.
 
 ## What still needs a capture from the English client
 
