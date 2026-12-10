@@ -217,6 +217,38 @@ class TaskToolTests(ToolTestCase):
         self.assertTrue(result.is_error)
         self.assertIn("Win32", result.content[0].text)
 
+    def test_stopped_task_is_not_reported_as_succeeded(self) -> None:
+        class Job:
+            done = False
+            succeeded = False
+
+            def wait(self):
+                return self
+
+        job = Job()
+
+        class Tasker:
+            def post_task(self, entry, pipeline):
+                return job
+
+            def post_stop(self):
+                job.done = True
+                job.succeeded = True
+                return job
+
+        runner = self.app.runner
+        runner._ensure = lambda: runner._tasker or setattr(runner, "_tasker", Tasker()) or runner._tasker
+        self.assertEqual(runner.run("follow_quest")["state"], "running")
+        stopped = payload(call(self.server, "stop_task"))
+        self.assertTrue(stopped["stopped"])
+        self.assertEqual(stopped["state"], "stopped")
+        self.assertEqual(payload(call(self.server, "task_status"))["mcp_task"]["history"][-1]["result"], "stopped")
+        job.done, job.succeeded = False, False
+        runner._job = None
+        runner.run("follow_quest")
+        job.done, job.succeeded = True, True
+        self.assertEqual(runner.status()["state"], "succeeded")
+
     def test_agent_command_and_environment(self) -> None:
         runner = self.app.runner
         command = runner.agent_command("socket-id")

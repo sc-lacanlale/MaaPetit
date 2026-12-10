@@ -408,6 +408,7 @@ class TaskRunner:
         with self._lock:
             if self._tasker is None or self._job is None or self._job.done:
                 return {**self.status(), "stopped": False, "note": "no task running"}
+            self._current["stop_requested"] = time.time()
             self._tasker.post_stop().wait()
         return {**self.status(), "stopped": True}
 
@@ -417,7 +418,11 @@ class TaskRunner:
             return {"running": False, "current": None, "history": self._history[-5:]}
         state = "running"
         if job.done:
-            state = "succeeded" if job.succeeded else "failed"
+            # MaaFramework can report a stopped pipeline as succeeded; stop_task decides.
+            if self._current.get("stop_requested"):
+                state = "stopped"
+            else:
+                state = "succeeded" if job.succeeded else "failed"
             if not any(item.get("started") == self._current["started"] for item in self._history):
                 self._history.append({**self._current, "result": state, "ended": time.time()})
         return {
