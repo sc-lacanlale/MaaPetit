@@ -14,7 +14,7 @@ import time as wall_time
 from maa.custom_action import CustomAction
 
 from client_config import parse_custom_param
-from daily.exploration import DialogueDetector
+from daily.exploration import DEFAULT_DIALOGUE_CHOICE_BLACKLIST, DialogueDetector, match_dialogue_choice_blacklist
 from daily.runtime import RESOURCE, Runtime
 from game_keys import GameKeys
 from log_i18n import say
@@ -27,6 +27,7 @@ from navigation.beacon_nav import (
 )
 from navigation.controller import relative_camera
 from quest.approach import ApproachIO, TalkAttempt, approach_and_talk, prompt_names_target
+from quest.dialogue import DialogueIO, read_through
 from quest.follow import SEARCH_STEPS, MarkerTrack, ObjectiveLedger, PromptWatch, StuckWatch, decide_follow, sweep_index
 from quest.npc_names import (
     format_candidates,
@@ -208,33 +209,60 @@ def _approach_io(runtime: Runtime, dialogue: DialogueDetector, keys: GameKeys, i
     )
 
 
-def _advance_dialogue(runtime: Runtime, dialogue: DialogueDetector, interact_code: int, deadline: float) -> str:
-    """Keep advancing an open conversation; stop when a choice appears or it ends."""
-    quiet_since = None
-    while wall_time.monotonic() < deadline and not runtime.stopped:
-        frame = runtime.capture()
+def _is_menu_item(text: str) -> bool:
+    return bool(text) and match_dialogue_choice_blacklist((text,), DEFAULT_DIALOGUE_CHOICE_BLACKLIST) is not None
+
+
+def _dialogue_io(runtime: Runtime, dialogue: DialogueDetector, keys: GameKeys) -> DialogueIO:
+    """Auto Quest always advances with the skip key and always answers choices, whatever the assist settings."""
+    last_hit = {"hit": None}
+    skip = keys.get("skip")
+
+    def kind(frame) -> str:
         if frame is None:
-            runtime.sleep(0.2)
-            continue
-        kind = _dialogue_kind(dialogue, frame)
-        if kind == "choice":
-            return "choice"
-        if kind in {"teardrop", "typing", "bubble"}:
-            quiet_since = None
-            runtime.controller.post_click_key(interact_code).wait()
-            runtime.sleep(0.35)
-            continue
-        if kind == "waiting":
-            quiet_since = None
-            runtime.sleep(0.2)
-            continue
-        now = wall_time.monotonic()
-        if quiet_since is None:
-            quiet_since = now
-        elif now - quiet_since >= 1.2:
-            return "done"
-        runtime.sleep(0.2)
-    return "stopped" if runtime.stopped else "done"
+            return ""
+        if dialogue.ready:
+            hit = dialogue.detect(frame, include_waiting=True)
+            last_hit["hit"] = hit
+            return hit.kind if hit is not None else ""
+        last_hit["hit"] = None
+        return "bubble" if _is_dialogue_open(frame) else ""
+
+    def choices(_frame) -> tuple:
+        hit = last_hit["hit"]
+        if hit is None or hit.kind != "choice":
+            return ()
+        boxes = tuple(hit.choice_boxes or ((hit.box,) if hit.box is not None else ()))
+        return tuple(tuple(int(v) for v in box[:4]) for box in boxes)
+
+    def interact_prompt(frame) -> bool:
+        if not (RESOURCE / "image" / "exploration" / "interact_f.png").is_file():
+            return False
+        box = runtime.find_template("exploration/interact_f.png", roi=_INTERACT_ROI, threshold=0.84, frame=frame)
+        return box is not None
+
+    def choice_texts(frame, boxes) -> tuple[str, ...]:
+        return tuple(_ocr_text(runtime, box, frame) for box in boxes)
+
+    def advance() -> None:
+        if skip.kind == "key":
+            runtime.controller.post_click_key(skip.code).wait()
+        else:
+            runtime.click(640, 620, post_delay=0.0)
+
+    def pick(box) -> None:
+        x, y, w, h = box
+        runtime.click(x + w // 2, y + h // 2, post_delay=0.0)
+
+    return DialogueIO(
+        kind=kind,
+        choices=choices,
+        interact_prompt=interact_prompt,
+        choice_texts=choice_texts,
+        advance=advance,
+        pick=pick,
+        is_menu_item=_is_menu_item,
+    )
 
 
 def _debug_enabled(options: dict) -> bool:
@@ -297,6 +325,7 @@ class FollowQuestMarkerAction(CustomAction):
             say(runtime, "自动任务需要键盘上的前进键和交互键。", "Auto Quest needs keyboard binds for move-forward and interact.")
             return False
         dialogue = DialogueDetector()
+        conversation = _dialogue_io(runtime, dialogue, keys)
         stuck = StuckWatch()
         track = MarkerTrack()
         prompt = PromptWatch()
@@ -328,7 +357,7 @@ class FollowQuestMarkerAction(CustomAction):
                 say(runtime, f"已保存任务标记调试图：{note}", f"Saved quest-marker debug frames: {note}")
 
         def talk(target: str, key: str) -> str:
-            """Face ``target``, open the conversation, and read it through. ``choice``, ``talked`` or ``failed``."""
+            """Face ``target``, open the conversation, and read it through. ``talked``, ``failed``, ``wrong`` or ``stopped``."""
             nonlocal objectives
             label = target or "the quest target"
             io = _approach_io(runtime, dialogue, keys, interact.code, target)
@@ -346,15 +375,14 @@ class FollowQuestMarkerAction(CustomAction):
                 _log_failed_talk(runtime, label, result)
                 return "failed"
             ledger.get(key).talks += 1
-            if result.status == "choice" or _advance_dialogue(runtime, dialogue, interact.code, deadline) == "choice":
-                say(runtime, "自动任务停止：出现对话选项。", "Auto Quest stopped: a dialogue choice is on screen.")
-                return "choice"
             objectives += 1
             say(
                 runtime,
                 f"已和「{label}」对话（对话框已打开；第 {objectives} 个目标）。",
                 f"Talked to {label} (dialogue opened; {objectives} objective(s)).",
             )
+            if read_through(runtime, conversation, deadline=deadline, label=label).status == "stopped":
+                return "stopped"
             runtime.sleep(_TRACKER_SETTLE_S)
             return "talked"
 
@@ -369,15 +397,12 @@ class FollowQuestMarkerAction(CustomAction):
                 if frame is None:
                     runtime.sleep(0.3)
                     continue
-                open_kind = _dialogue_kind(dialogue, frame)
-                if open_kind == "choice":
-                    say(runtime, "自动任务停止：出现对话选项。", "Auto Quest stopped: a dialogue choice is on screen.")
-                    return True
-                if open_kind and open_kind != "waiting":
+                if _dialogue_kind(dialogue, frame):
                     _release(runtime, forward.code, holding)
                     holding = False
-                    runtime.controller.post_click_key(interact.code).wait()
-                    runtime.sleep(0.35)
+                    if read_through(runtime, conversation, deadline=deadline, label="").status == "stopped":
+                        break
+                    runtime.sleep(_TRACKER_SETTLE_S)
                     continue
                 tracker = _read_tracker(runtime, frame)
                 if tracker.tracking and tracker.tracking != logged_tracking:
@@ -427,8 +452,8 @@ class FollowQuestMarkerAction(CustomAction):
                                 f"{neighbor.name} is right here (prompt \"{nearby}\"); skipping the map.",
                             )
                             outcome = talk(neighbor.name, key)
-                            if outcome in {"choice", "wrong"}:
-                                return outcome == "choice"
+                            if outcome == "wrong":
+                                return False
                             if outcome == "stopped":
                                 break
                             continue
@@ -449,8 +474,8 @@ class FollowQuestMarkerAction(CustomAction):
                             )
                             continue
                         outcome = talk(neighbor.name, key)
-                        if outcome in {"choice", "wrong"}:
-                            return outcome == "choice"
+                        if outcome == "wrong":
+                            return False
                         if outcome == "stopped":
                             break
                         continue
@@ -481,8 +506,8 @@ class FollowQuestMarkerAction(CustomAction):
                             )
                             continue
                         outcome = talk(neighbor.name if neighbor is not None else "", key)
-                        if outcome in {"choice", "wrong"}:
-                            return outcome == "choice"
+                        if outcome == "wrong":
+                            return False
                         if outcome == "stopped":
                             break
                         continue
@@ -561,7 +586,7 @@ class FollowQuestMarkerAction(CustomAction):
                         f"自动任务停止：{decision.note}。",
                         f"Auto Quest stopped: {decision.note}.",
                     )
-                    return decision.stop == "choice"
+                    return False
                 if decision.camera_dx or decision.camera_dy:
                     relative_camera(runtime.controller, int(decision.camera_dx), int(decision.camera_dy))
                 if decision.hold_forward and not holding:
@@ -591,16 +616,16 @@ class FollowQuestMarkerAction(CustomAction):
                     prompt.reset()
                     track.reset()
                     outcome = talk("", key)
-                    if outcome in {"choice", "wrong"}:
-                        return outcome == "choice"
+                    if outcome == "wrong":
+                        return False
                     if outcome == "stopped":
                         break
                     continue
-                if decision.advance_dialogue and interact.kind == "key":
+                if decision.advance_dialogue:
                     _release(runtime, forward.code, holding)
                     holding = False
-                    runtime.controller.post_click_key(interact.code).wait()
-                    runtime.sleep(0.35)
+                    if read_through(runtime, conversation, deadline=deadline).status == "stopped":
+                        break
                     continue
                 runtime.sleep(0.12)
             if runtime.stopped:

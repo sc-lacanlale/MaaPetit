@@ -182,9 +182,7 @@ def decide_follow(
     label alone keeps walking toward the ring: a misread label under a wrong
     ring once pressed F in the middle of nowhere.
     """
-    if dialogue_kind == "choice":
-        return FollowDecision(stop="choice", note="dialogue choice is on screen")
-    if dialogue_kind in {"teardrop", "typing", "waiting"}:
+    if dialogue_kind in {"choice", "teardrop", "typing", "waiting"}:
         return FollowDecision(advance_dialogue=True, note=dialogue_kind)
     if interact_ready:
         return FollowDecision(interact=True, note="interact prompt is on screen")

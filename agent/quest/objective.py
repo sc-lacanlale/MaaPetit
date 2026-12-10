@@ -38,6 +38,8 @@ _TRAILING_LETTER_RE = re.compile(r"(?:\s+[A-Za-z•·◎●○])+$")
 # "for-Mobai": OCR reads the gap before a capitalized name as a hyphen.
 _LOWER_HYPHEN_UPPER_RE = re.compile(r"(?<![A-Za-z])([a-z]+)\s*-\s*(?=[A-Z])")
 _KEY_DROP_RE = re.compile(r"[^\w\u3040-\u30ff\u3400-\u9fff]+")
+# OCR drops the space between words: "Searching forMobai", "Talk toNoelle".
+_GLUED_WORD_RE = re.compile(r"(?<=[a-z])(?=[A-Z][a-z])")
 
 
 @lru_cache(maxsize=1)
@@ -67,6 +69,11 @@ def tracking_target(text: str) -> str:
     return match.group("name").strip(" -:：") if match else ""
 
 
+def split_glued_words(text: str) -> str:
+    """Put back a space OCR dropped before a capitalized word (``forMobai`` -> ``for Mobai``)."""
+    return _GLUED_WORD_RE.sub(" ", text) if text else ""
+
+
 def clean_tracker_line(text: str) -> str:
     """Drop ping and HUD words and OCR icon noise. Leave the title or the step."""
     if not text:
@@ -75,6 +82,7 @@ def clean_tracker_line(text: str) -> str:
     cleaned = _HUD_RE.sub(" ", cleaned)
     cleaned = re.sub(r"\s+", " ", cleaned).strip(" -|·")
     cleaned = _LOWER_HYPHEN_UPPER_RE.sub(r"\1 ", cleaned)
+    cleaned = split_glued_words(cleaned)
     cleaned = _ICON_PREFIX_RE.sub("", cleaned)
     if len(cleaned.split()) > 2:
         cleaned = _TRAILING_LETTER_RE.sub("", cleaned)

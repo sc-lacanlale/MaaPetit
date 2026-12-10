@@ -364,8 +364,9 @@ class DecisionTests(unittest.TestCase):
         self.assertTrue(ready.interact)
         self.assertFalse(ready.hold_forward)
 
-    def test_choice_stops_and_narration_advances(self) -> None:
-        self.assertEqual(self._decide(dialogue_kind="choice", max_search_steps=4).stop, "choice")
+    def test_choice_and_narration_go_to_the_dialogue_reader(self) -> None:
+        choice = self._decide(dialogue_kind="choice", max_search_steps=4)
+        self.assertEqual((choice.stop, choice.advance_dialogue), ("", True))
         self.assertTrue(self._decide(dialogue_kind="typing", max_search_steps=4).advance_dialogue)
 
     def test_stuck_sidesteps_then_gives_up(self) -> None:
