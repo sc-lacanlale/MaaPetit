@@ -1,8 +1,18 @@
+"""统一寻路模块核心异常、上游兼容路线模型、不可变数据契约与 Protocol 接口。
+
+本文件严格保持零 OpenCV / numpy 运行时导入，确保轻量调用方、
+类型检查及测试在不触发重视觉依赖的前提下即可引用公共契约。
+"""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from contextlib import AbstractContextManager
+from dataclasses import dataclass, field
 import json
 from pathlib import Path
+from typing import Any, Literal, Protocol, runtime_checkable
+
+
+# --- 公共异常 ---
 
 from log_i18n import localize_log
 
@@ -20,6 +30,9 @@ class GameWindowClosed(NavigationError):
 
 class NavigationStuckError(NavigationError):
     """Movement made no progress for the route's stuck timeout."""
+
+
+# --- 上游 v0.1.18 路线与小地图契约（保留向后兼容） ---
 
 
 MINIMAP_POSITION_SCORE = .55
@@ -113,3 +126,148 @@ def load_route(resource: Path, name: str) -> Route | None:
         return parse_route(json.loads(path.read_text(encoding="utf-8")), name)
     except (OSError, KeyError, TypeError, ValueError):
         return None
+
+
+# --- 统一寻路数据契约 ---
+
+
+@dataclass(frozen=True)
+class TerrainMask:
+    """单帧地形感知结果（由 OpenCV 或轻量 ONNX 后端产出）。"""
+
+    water: Any | None = None  # 严格导航水域掩膜（严禁混入浅青鱼区或冷夜草坪）
+    walkable: Any | None = None  # 可行走干沙 / 草地 / 道路掩膜
+    obstacle: Any | None = None  # 礁石 / 悬崖 / 树干 / 不可通行障碍掩膜
+    pier_hit: bool = False  # 木栈桥 / 坡道 / 遮阳伞命中
+    pier_score: float = 0.0
+    boulder_wall: bool = False  # 正前方巨石横墙命中
+    boulder_ratio: float = 0.0
+    meta: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class MapPose:
+    """统一地图位姿（兼容 1D 南岸 t、2D 全岛全景坐标、航向角 yaw_deg、离屏方向与星海岛降级）。"""
+
+    x: float | None = None  # north_up_pano_px X（或单帧归一化 X）
+    y: float | None = None  # north_up_pano_px Y
+    t: float | None = None  # 1D 海岸线归一化滩位 [0.0=西, 1.0=东]
+    zone: str = ""  # 例如 "south_coast" | "inland" | "star_sea"
+    confidence: float = 0.0
+    offscreen_dir: Literal["west", "east", "north", "south"] | None = None
+    mode: str = ""  # "name" | "arrow" | "translation" | "pano" | "null"
+    yaw_deg: float | None = None  # 正北顺时针罗盘航向 [0, 360)
+
+
+@dataclass(frozen=True)
+class MotionState:
+    """单步视觉里程计与卡死/乒乓诊断状态。"""
+
+    dx: float = 0.0
+    dy: float = 0.0
+    speed: float = 0.0
+    stalled: bool = False
+    hard_stalled: bool = False
+    advanced: bool = False
+    ping_pong: bool = False
+
+
+@dataclass(frozen=True)
+class NavDecision:
+    """策略单步输出（不直接吞掉 action 主 while 循环）。"""
+
+    kind: Literal[
+        "move",  # 常规前进 / 平移 / 转向
+        "turn_around",  # 海岸尽头或死锁 180° 掉头
+        "bypass",  # 触发局部绕障 / 绕木栈桥
+        "probe_map",  # 关键时刻建议打开 M 地图校准
+        "arrived",  # 抵达目标或完成一趟巡逻
+        "pause",  # 临时停步等待（如原地转向/视角恢复）
+        "abort",  # 不可恢复，交由 action 决定停机或回退
+    ]
+    fwd: float = 0.0  # [-1, 1]
+    strafe: float = 0.0  # [-1, 1]（左负右正）
+    yaw_dx: int = 0
+    pitch_dy: int = 0
+    want_sprint: bool = False
+    want_jump: bool = False
+    reason: str = ""
+
+
+# --- 6 个核心共用 Protocol ---
+
+
+@runtime_checkable
+class MotionDriver(Protocol):
+    """输入驱动抽象：可替换 PC ForegroundInput 或未来 ADB MaaTouch 虚拟摇杆。"""
+
+    def move(self, fwd: float, strafe: float) -> None: ...
+    def turn(self, dx: int, dy: int = 0) -> None: ...
+    def jump(self) -> None: ...
+    def set_sprint(self, want: bool, *, frame: Any | None = None, now: float = 0.0) -> None: ...
+    def release_all(self) -> None: ...
+
+
+@runtime_checkable
+class TerrainProvider(Protocol):
+    """地形感知抽象：默认 OpenCVTerrainProvider，后续可切换 OnnxTerrainProvider。"""
+
+    def analyze(self, frame: Any, *, near_coast_end: bool = False) -> TerrainMask: ...
+
+
+@runtime_checkable
+class MapSession(Protocol):
+    """M 地图会话抽象：with session.open(runtime): 进入，`try/finally` 必定安全退图。"""
+
+    def open(self, runtime: Any) -> AbstractContextManager[Any]: ...
+    def drag(self, dx: int, dy: int, *, duration_ms: int = 340, post_delay: float = 0.30) -> Any: ...
+    def track_target(self, name: str, *, aliases: tuple[str, ...] = ()) -> bool: ...
+
+
+@runtime_checkable
+class MapLocator(Protocol):
+    """地图定位抽象：统一 1D 南岸、2D 全岛全景、边缘 ◀ 指示与星海岛 NullLocator。"""
+
+    def locate(self, frame: Any, *, runtime: Any | None = None) -> MapPose: ...
+
+
+@runtime_checkable
+class OdometryTracker(Protocol):
+    """视觉里程计与卡死判定抽象。"""
+
+    def step(self, frame: Any, dt: float, *, sprinting: bool = False) -> MotionState: ...
+    def reset(self) -> None: ...
+
+
+@runtime_checkable
+class NavStrategy(Protocol):
+    """上层走位策略统一由 action 主循环逐帧驱动，不独占 while 循环。"""
+
+    def step(self, frame: Any, now: float) -> NavDecision: ...
+    def reset(self) -> None: ...
+
+
+__all__ = [
+    "GameWindowClosed",
+    "MINIMAP_CENTER",
+    "MINIMAP_POSITION_SCORE",
+    "MINIMAP_RADIUS",
+    "MapLocator",
+    "MapPose",
+    "MapSession",
+    "MapSpec",
+    "MotionDriver",
+    "MotionState",
+    "NavDecision",
+    "NavStrategy",
+    "NavigationError",
+    "NavigationStuckError",
+    "OdometryTracker",
+    "Point",
+    "Route",
+    "TerrainMask",
+    "TerrainProvider",
+    "load_route",
+    "maps",
+    "parse_route",
+]
