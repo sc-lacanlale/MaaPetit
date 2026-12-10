@@ -203,6 +203,20 @@ class TaskToolTests(ToolTestCase):
         self.assertIs(catalog.build_override(task)["MaaPetit_FollowQuest"]["custom_action_param"]["debug_frames"], True)
         self.assertEqual(catalog.resolve("MaaPetit_AutoNavigate")[1], "MaaPetit_AutoNavigate")
 
+    def test_resident_auto_sprint_goes_with_every_task(self) -> None:
+        catalog = self.app.catalog
+        task, _ = catalog.resolve("follow_quest")
+
+        def sprint(override: dict) -> object:
+            return override["MaaPetit_Assist_AutoSprint"]["custom_action_param"]["value"]
+
+        self.assertIs(sprint(catalog.build_override(task)), False)
+        (self.root / "config" / "mxu-MaaPetit.json").write_text(json.dumps({
+            "settings": {"exploration": {"AssistAutoSprint": True}},
+        }), encoding="utf-8")
+        self.assertIs(sprint(catalog.build_override(task)), True)
+        self.assertIs(sprint(catalog.build_override(None)), True)
+
     def test_input_options_fill_typed_placeholders(self) -> None:
         self.assertEqual(self.app.catalog.options["StartGameTimeout"]["type"], "input")
         out: list = []

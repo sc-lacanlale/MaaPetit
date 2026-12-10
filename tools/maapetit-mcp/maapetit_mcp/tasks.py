@@ -18,6 +18,8 @@ from maa.resource import Resource
 from maa.tasker import Tasker
 from game_keys import NODE_ALIASES, node_name
 
+AUTO_SPRINT_NODE = "MaaPetit_Assist_AutoSprint"
+
 
 @dataclass(frozen=True)
 class TaskDef:
@@ -147,6 +149,12 @@ class InterfaceCatalog:
         values = self.saved_config().get("globalOptionValues")
         return values if isinstance(values, dict) else {}
 
+    def saved_auto_sprint(self) -> bool:
+        """The resident Auto-Sprint switch, which MXU also sends with every task."""
+        settings = self.saved_config().get("settings")
+        exploration = settings.get("exploration") if isinstance(settings, dict) else None
+        return isinstance(exploration, dict) and exploration.get("AssistAutoSprint") is True
+
     def saved_key_values(self) -> dict:
         """GameKey_* values from every saved task (active instance first), then the global settings."""
         config = self.saved_config()
@@ -196,8 +204,10 @@ class InterfaceCatalog:
             out.append(fill_inputs(option["pipeline_override"], option.get("inputs") or [], given))
 
     def build_override(self, task: TaskDef | None, values: dict | None = None, global_values: dict | None = None) -> dict:
-        """global options < task options; ``custom_action_param`` objects merge as MXU merges them."""
-        overrides: list[dict] = []
+        """resident Auto-Sprint < global options < task options; ``custom_action_param`` objects merge as MXU merges them."""
+        overrides: list[dict] = [
+            {AUTO_SPRINT_NODE: {"custom_action_param": {"value": self.saved_auto_sprint()}}},
+        ]
         if task is not None and task.pipeline_override:
             overrides.append(task.pipeline_override)
         merged_global = {**self.saved_global_values(), **(global_values or {})}
