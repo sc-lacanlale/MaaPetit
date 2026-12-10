@@ -65,15 +65,18 @@ class TestResidentAutoSprint(unittest.TestCase):
                 )
 
     def test_assist_only_taps_shift_during_foreground_movement(self) -> None:
-        for enabled, moving, foreground, running, dialogue, expected in (
-            (True, True, True, False, False, 1),
-            (False, True, True, False, False, 0),
-            (True, False, True, False, False, 0),
-            (True, True, False, False, False, 0),
-            (True, True, True, True, False, 0),
-            (True, True, True, False, True, 0),
+        for enabled, moving, foreground, running, dialogue, task, expected in (
+            (True, True, True, False, False, False, 1),
+            (False, True, True, False, False, False, 0),
+            (True, False, True, False, False, False, 0),
+            (True, True, False, False, False, False, 0),
+            (True, True, True, True, False, False, 0),
+            (True, True, True, False, True, False, 0),
+            (True, True, True, False, False, True, 0),
         ):
-            with self.subTest(enabled=enabled, moving=moving, foreground=foreground, running=running, dialogue=dialogue):
+            with self.subTest(
+                enabled=enabled, moving=moving, foreground=foreground, running=running, dialogue=dialogue, task=task,
+            ):
                 clock = Mock()
                 current = 10.0
                 clock.monotonic.side_effect = lambda: current
@@ -105,6 +108,7 @@ class TestResidentAutoSprint(unittest.TestCase):
                     patch.object(exp_mod, "active_session", return_value=None),
                     patch.object(exp_mod, "wall_time", clock),
                     patch.object(exp_mod, "has_unmodified_key_down", return_value=moving) as key_state,
+                    patch.object(exp_mod, "task_drives_movement", return_value=task),
                 ):
                     self.assertTrue(exp.run_assist())
 
@@ -113,5 +117,5 @@ class TestResidentAutoSprint(unittest.TestCase):
                     exp.controller.post_click_key.assert_called_once_with(VK_LSHIFT)
                 else:
                     exp.controller.post_click_key.assert_not_called()
-                if not (enabled and foreground and moving):
+                if not (enabled and foreground and moving and not task):
                     exp._capture_assist.assert_not_called()

@@ -30,7 +30,7 @@ from daily.runtime import RESOURCE, Runtime
 import game_text
 from template_variants import template_candidates
 from game_view import DisplayProfile, GameFrameSizeError, require_game_frame, scale_bottom_anchored_roi
-from mouse_guard import has_unmodified_key_down
+from mouse_guard import has_unmodified_key_down, task_drives_movement
 from navigation.beacon_nav import VK_LSHIFT, sprint_button_state
 from navigation.controller import ForegroundInput, scroll_controller, swipe_controller
 from navigation.models import GameWindowClosed
@@ -1487,6 +1487,10 @@ class Exploration(Runtime):
         if auto_sprint_on:
             movement = (self.game_keys.get(name) for name in ("forward", "backward", "left", "right"))
             sprint_movement_keys = tuple(binding.code for binding in movement if binding.kind == "key")
+
+        def user_moving() -> bool:
+            return not task_drives_movement() and has_unmodified_key_down(sprint_movement_keys)
+
         choice_mode = self._choice_mode()
         choice_skip_npc, choice_custom_blacklist, choice_blacklist = self._choice_blacklist_config()
         choice_labels = {
@@ -1716,7 +1720,7 @@ class Exploration(Runtime):
                     schedule.intervals["encyclopedia"] = self.ENCYCLOPEDIA_INTERVAL if foreground else 1.00
 
                 due = schedule.due(now, coalesce_window=self.COALESCE_WINDOW)
-                if "auto_sprint" in due and (not foreground or not has_unmodified_key_down(sprint_movement_keys)):
+                if "auto_sprint" in due and (not foreground or not user_moving()):
                     schedule.checked("auto_sprint", now)
                     due.remove("auto_sprint")
                 if not due:
@@ -1993,7 +1997,7 @@ class Exploration(Runtime):
                     ):
                         if not dialogue_on and self._detector.ready and self._detector.detect(frame, include_waiting=True) is not None:
                             last_dialogue_seen_at = now_s
-                        elif has_unmodified_key_down(sprint_movement_keys) and adapter.foreground() and not self.stopped:
+                        elif user_moving() and adapter.foreground() and not self.stopped:
                             sprint_acted = bool(self.controller.post_click_key(VK_LSHIFT).wait().succeeded)
                             if sprint_acted:
                                 sprints += 1
