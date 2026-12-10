@@ -61,3 +61,17 @@ Control what happens when you click into another window while tasks are running 
 
 > [!WARNING]
 > Tasks that require continuous foreground camera movement or character steering (3D Auto-Navigation, Galactic Bazaar Daily Social when departing from your home planet, and all Auto-Fishing modes) are marked **Foreground only** and skipped automatically while `Background Mode` is selected. Switch back to `Auto-Pause` or `Refocus Game` before running them.
+
+## Mouse/Camera Motion Style
+
+Every simulated camera turn and mouse correction (coastline steering, 180-degree turnarounds, reticle aiming, beacon tracking) is paced by **Settings -> Task Settings -> Runtime Behavior -> Mouse/Camera Motion Style**:
+
+| Style | Pacing | Notes |
+| --- | --- | --- |
+| `Instant (Default, no smoothing)` | Sends every move in one single step | Fastest option; same movement as before this setting existed |
+| `Brisk` | A light eased burst of smaller steps | Noticeably quicker than `Natural`, still smoother than `Instant` |
+| `Natural` | A smoothly eased burst of smaller steps with slight timing variance | Reads as continuous motion instead of mechanical jumps |
+| `Relaxed` | More steps and more pronounced easing | Smoothest motion; each move takes a little longer |
+
+> [!TIP]
+> Keep `Instant` for the fastest patrol/aim cycle, or switch back to it when troubleshooting to rule out motion pacing as a variable.
