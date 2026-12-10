@@ -307,16 +307,23 @@ def analyze_quest_marker(
 ) -> tuple[QuestMarker | None, np.ndarray]:
     """Return the best marker at or above ``min_score`` and the yellow-ring mask."""
     found, yellow = find_marker_candidates(frame)
-    found = [item for item in found if item.score >= min_score]
+    return pick_marker(found, frame.shape[1], min_score=min_score), yellow
+
+
+def pick_marker(
+    candidates: list[QuestMarker], frame_width: int, *, min_score: float = MIN_MARKER_SCORE,
+) -> QuestMarker | None:
+    """Highest score at or above ``min_score``; ties lean toward the screen center."""
+    found = [item for item in candidates if item.score >= min_score]
     if not found:
-        return None, yellow
-    center_x = frame.shape[1] / 2.0
+        return None
+    center_x = frame_width / 2.0
 
     def rank(item: QuestMarker) -> float:
         offset = abs(item.x - center_x) / max(1.0, center_x)
         return item.score - 0.05 * offset
 
-    return max(found, key=rank), yellow
+    return max(found, key=rank)
 
 
 def find_quest_marker(frame: np.ndarray) -> QuestMarker | None:
