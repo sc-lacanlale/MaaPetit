@@ -32,7 +32,7 @@ from .datamine import Datamine
 from .gamefiles import GameFiles
 from .logs import MaaPetitActivity, list_images, list_logs, safe_child
 from .logs import tail_log as read_log_tail
-from .position import PositionProvider, UnavailablePosition
+from .position import MaaPetitPosition, PositionProvider
 from .recorder import Recorder, StateBuilder
 from .settings import Paths, Settings
 from .tasks import InterfaceCatalog, TaskRunner
@@ -50,6 +50,7 @@ A typical debug loop:
 2. screenshot / ocr / detect_quest_marker / read_quest_tracker to look closer.
 3. press_key / click / turn_camera to act, or run_task to run a MaaPetit task (stop_task to stop).
 4. tail_log (maapetit, maafw, agent, messages) and list_debug_frames to see why automation did what it did.
+get_position gives x, y in the cached island panorama (not the frame) and heading_deg: open the M map or run a task that tracks the pose.
 lookup_npc / lookup_quest join tracker text with the datamine. game_log_tail reads the game's own Player.log (read-only).
 Inputs need the game window in the foreground; input tools bring it forward first and refuse if Windows will not allow it.
 """
@@ -106,7 +107,7 @@ def create_app(settings: Settings, *, backend_factory=None, ocr=None, environ=No
     activity = MaaPetitActivity(paths.debug)
     datamine = Datamine(paths.datamine, paths.resource / "data" / "neighbor_names.json", paths.datamine_candidates)
     gamefiles = GameFiles(paths.root, settings.game_dirs, environ)
-    position = UnavailablePosition()
+    position = MaaPetitPosition(paths.root, ocr=lambda image, roi=None: vision.ocr(image, roi))
     builder = StateBuilder(backends, vision, activity, datamine, position)
     recorder = Recorder(builder, paths.sessions, hz=settings.record_hz, jpeg_every_s=settings.jpeg_every_s)
     return App(settings, paths, backends, vision, catalog, runner, activity, datamine, gamefiles, position,
@@ -256,9 +257,15 @@ def build_server(app: App) -> MCPServer:
 
     @server.tool()
     def get_position() -> dict:
-        """Player position from the minimap. Not implemented yet: returns available=false (stub for a later phase)."""
+        """Player x, y (cached island panorama px, +x east, +y south) and heading_deg (clockwise from north).
+        Uses the pose a running MaaPetit task publishes, else the orange arrow on the open M map matched
+        against the panorama Island Map Init cached. The world view alone gives available=false with a reason."""
+        live = app.position.live()
+        if live is not None:
+            return live
         image = backend().capture()
-        return app.position.locate(image)
+        screen = app.vision.classify(image)["screen"] if image is not None else None
+        return app.position.locate(image, screen=screen)
 
     # --- Input ------------------------------------------------------------
 

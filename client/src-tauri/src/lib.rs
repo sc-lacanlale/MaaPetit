@@ -7,7 +7,7 @@ mod tray;
 mod web_server;
 pub mod ws_broadcast;
 
-use commands::{AppConfigState, MaaState};
+use commands::{AppConfigState, MaaState, MinimapState};
 use std::sync::Arc;
 use tauri::Manager;
 use tauri_plugin_log::{RotationStrategy, Target, TargetKind, TimezoneStrategy};
@@ -212,6 +212,7 @@ pub fn run() {
             }
 
             app.manage(maa_state);
+            app.manage(Arc::new(MinimapState::default()));
 
             // 创建主窗口前清理可重建的 WebView2 磁盘缓存（此时 WebView2 尚未锁定文件）
             if let Ok(data_dir) = commands::utils::get_app_data_dir() {
@@ -410,6 +411,23 @@ pub fn run() {
             // 匿名遥测命令
             commands::telemetry::telemetry_init,
             commands::telemetry::telemetry_set_enabled,
+            // 透明置顶悬浮小地图命令
+            commands::minimap::open_minimap_window,
+            commands::minimap::close_minimap_window,
+            commands::minimap::set_minimap_edit_mode,
+            commands::minimap::get_minimap_edit_mode,
+            commands::minimap::set_minimap_window_mode,
+            commands::minimap::set_minimap_allow_capture,
+            commands::minimap::save_minimap_screenshot,
+            commands::minimap::set_minimap_auto_show,
+            commands::minimap::sync_minimap_settings,
+            commands::minimap::get_minimap_settings,
+            commands::minimap::get_minimap_snapshot,
+            commands::minimap::list_cached_islands,
+            commands::minimap::get_minimap_island_objects,
+            commands::minimap::get_minimap_pano_data_url,
+            commands::minimap::get_minimap_overrides,
+            commands::minimap::save_minimap_overrides,
         ]))
         .on_window_event(|window, event| {
             if window.label() != "main" {

@@ -119,10 +119,11 @@ class VisionToolTests(ToolTestCase):
         self.app.vision.ocr = FakeOcr([])
         self.assertEqual(payload(call(self.server, "classify_screen"))["screen"], "loading")
 
-    def test_position_is_a_stub(self) -> None:
+    def test_position_unavailable_in_world_view(self) -> None:
         data = payload(call(self.server, "get_position"))
         self.assertFalse(data["available"])
         self.assertIsNone(data["x"])
+        self.assertEqual(data["screen"], "world")
 
 
 class InputToolTests(ToolTestCase):

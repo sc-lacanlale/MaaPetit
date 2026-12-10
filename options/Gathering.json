@@ -1,0 +1,416 @@
+{
+  "option": {
+    "MapSource": {
+      "type": "select",
+      "label": "$option.MapSource.label",
+      "description": "$option.MapSource.description",
+      "default_case": "pano",
+      "cases": [
+        {
+          "name": "pano",
+          "label": "$option.MapSource.case.pano",
+          "pipeline_override": {
+            "MaaPetit_IslandMapInit": { "custom_action_param": { "map_source": "pano" } }
+          }
+        },
+        {
+          "name": "flat",
+          "label": "$option.MapSource.case.flat",
+          "pipeline_override": {
+            "MaaPetit_IslandMapInit": { "custom_action_param": { "map_source": "flat" } }
+          }
+        },
+        {
+          "name": "game_cache",
+          "label": "$option.MapSource.case.game_cache",
+          "pipeline_override": {
+            "MaaPetit_IslandMapInit": { "custom_action_param": { "map_source": "game_cache" } }
+          }
+        },
+        {
+          "name": "flat_cache",
+          "label": "$option.MapSource.case.flat_cache",
+          "pipeline_override": {
+            "MaaPetit_IslandMapInit": { "custom_action_param": { "map_source": "flat_cache" } }
+          }
+        }
+      ]
+    },
+    "FlatMapDir": {
+      "type": "input",
+      "label": "$option.FlatMapDir.label",
+      "description": "$option.FlatMapDir.description",
+      "inputs": [
+        { "name": "path", "label": "$option.FlatMapDir.input.path.label", "default": "", "input_type": "folder" }
+      ],
+      "pipeline_override": {
+        "MaaPetit_IslandMapInit": { "custom_action_param": { "flat_map_dir": "{path}" } }
+      }
+    },
+    "GameCacheRoot": {
+      "type": "input",
+      "label": "$option.GameCacheRoot.label",
+      "description": "$option.GameCacheRoot.description",
+      "inputs": [
+        { "name": "path", "label": "$option.GameCacheRoot.input.path.label", "default": "", "input_type": "folder" }
+      ],
+      "pipeline_override": {
+        "MaaPetit_IslandMapInit": { "custom_action_param": { "game_cache_root": "{path}" } },
+        "MaaPetit_IslandMapUpdate": { "custom_action_param": { "game_cache_root": "{path}" } }
+      }
+    },
+    "IslandMap_UseGameCache": {
+      "type": "switch",
+      "label": "$option.IslandMap_UseGameCache.label",
+      "description": "$option.IslandMap_UseGameCache.description",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "pipeline_override": {
+            "MaaPetit_IslandMapInit": { "custom_action_param": { "use_game_cache": true } },
+            "MaaPetit_IslandMapUpdate": { "custom_action_param": { "use_game_cache": true } }
+          }
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off",
+          "pipeline_override": {
+            "MaaPetit_IslandMapInit": { "custom_action_param": { "use_game_cache": false } },
+            "MaaPetit_IslandMapUpdate": { "custom_action_param": { "use_game_cache": false } }
+          }
+        }
+      ]
+    },
+    "IslandMap_RunCalibration": {
+      "type": "switch",
+      "label": "$option.IslandMap_RunCalibration.label",
+      "description": "$option.IslandMap_RunCalibration.description",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.IslandMap_RunCalibration.case.Yes",
+          "pipeline_override": {
+            "MaaPetit_IslandMapInit": {
+              "custom_action_param": {
+                "run_calibration": true
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "$option.IslandMap_RunCalibration.case.No",
+          "pipeline_override": {
+            "MaaPetit_IslandMapInit": {
+              "custom_action_param": {
+                "run_calibration": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "IslandMap_PreserveOverrides": {
+      "type": "switch",
+      "label": "$option.IslandMap_PreserveOverrides.label",
+      "description": "$option.IslandMap_PreserveOverrides.description",
+      "default_case": "Yes",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.IslandMap_PreserveOverrides.case.Yes",
+          "pipeline_override": {
+            "MaaPetit_IslandMapInit": {
+              "custom_action_param": {
+                "preserve_overrides": true
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "$option.IslandMap_PreserveOverrides.case.No",
+          "pipeline_override": {
+            "MaaPetit_IslandMapInit": {
+              "custom_action_param": {
+                "preserve_overrides": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "IslandMap_ExportDiagnostic": {
+      "type": "switch",
+      "label": "$option.IslandMap_ExportDiagnostic.label",
+      "description": "$option.IslandMap_ExportDiagnostic.description",
+      "default_case": "Yes",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.IslandMap_ExportDiagnostic.case.Yes",
+          "pipeline_override": {
+            "MaaPetit_IslandMapInit": {
+              "custom_action_param": {
+                "export_diagnostic": true
+              }
+            },
+            "MaaPetit_IslandMapUpdate": {
+              "custom_action_param": {
+                "export_diagnostic": true
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "$option.IslandMap_ExportDiagnostic.case.No",
+          "pipeline_override": {
+            "MaaPetit_IslandMapInit": {
+              "custom_action_param": {
+                "export_diagnostic": false
+              }
+            },
+            "MaaPetit_IslandMapUpdate": {
+              "custom_action_param": {
+                "export_diagnostic": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Woodcutting_Mode": {
+      "type": "select",
+      "label": "$option.Woodcutting_Mode.label",
+      "description": "$option.Woodcutting_Mode.description",
+      "default_case": "shake_then_chop",
+      "cases": [
+        {
+          "name": "shake_then_chop",
+          "label": "$option.Woodcutting_Mode.case.shake_then_chop",
+          "pipeline_override": {
+            "MaaPetit_AutoWoodcutting": {
+              "custom_action_param": {
+                "mode": "shake_then_chop"
+              }
+            }
+          }
+        },
+        {
+          "name": "all_chop",
+          "label": "$option.Woodcutting_Mode.case.all_chop",
+          "pipeline_override": {
+            "MaaPetit_AutoWoodcutting": {
+              "custom_action_param": {
+                "mode": "all_chop"
+              }
+            }
+          }
+        },
+        {
+          "name": "plain_only",
+          "label": "$option.Woodcutting_Mode.case.plain_only",
+          "pipeline_override": {
+            "MaaPetit_AutoWoodcutting": {
+              "custom_action_param": {
+                "mode": "plain_only"
+              }
+            }
+          }
+        },
+        {
+          "name": "fruit_only",
+          "label": "$option.Woodcutting_Mode.case.fruit_only",
+          "pipeline_override": {
+            "MaaPetit_AutoWoodcutting": {
+              "custom_action_param": {
+                "mode": "fruit_only"
+              }
+            }
+          }
+        },
+        {
+          "name": "shake_only",
+          "label": "$option.Woodcutting_Mode.case.shake_only",
+          "pipeline_override": {
+            "MaaPetit_AutoWoodcutting": {
+              "custom_action_param": {
+                "mode": "shake_only"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Woodcutting_HitsPerTree": {
+      "type": "select",
+      "label": "$option.Woodcutting_HitsPerTree.label",
+      "description": "$option.Woodcutting_HitsPerTree.description",
+      "default_case": "3",
+      "cases": [
+        {
+          "name": "1",
+          "label": "$option.Woodcutting_HitsPerTree.case.1",
+          "pipeline_override": { "MaaPetit_AutoWoodcutting": { "custom_action_param": { "hits_per_tree": 1 } } }
+        },
+        {
+          "name": "2",
+          "label": "$option.Woodcutting_HitsPerTree.case.2",
+          "pipeline_override": { "MaaPetit_AutoWoodcutting": { "custom_action_param": { "hits_per_tree": 2 } } }
+        },
+        {
+          "name": "3",
+          "label": "$option.Woodcutting_HitsPerTree.case.3",
+          "pipeline_override": { "MaaPetit_AutoWoodcutting": { "custom_action_param": { "hits_per_tree": 3 } } }
+        },
+        {
+          "name": "4",
+          "label": "$option.Woodcutting_HitsPerTree.case.4",
+          "pipeline_override": { "MaaPetit_AutoWoodcutting": { "custom_action_param": { "hits_per_tree": 4 } } }
+        },
+        {
+          "name": "5",
+          "label": "$option.Woodcutting_HitsPerTree.case.5",
+          "pipeline_override": { "MaaPetit_AutoWoodcutting": { "custom_action_param": { "hits_per_tree": 5 } } }
+        },
+        {
+          "name": "6",
+          "label": "$option.Woodcutting_HitsPerTree.case.6",
+          "pipeline_override": { "MaaPetit_AutoWoodcutting": { "custom_action_param": { "hits_per_tree": 6 } } }
+        }
+      ]
+    },
+    "Woodcutting_MaxTrees": {
+      "type": "select",
+      "label": "$option.Woodcutting_MaxTrees.label",
+      "description": "$option.Woodcutting_MaxTrees.description",
+      "default_case": "0",
+      "cases": [
+        {
+          "name": "0",
+          "label": "$option.Woodcutting_MaxTrees.case.0",
+          "pipeline_override": { "MaaPetit_AutoWoodcutting": { "custom_action_param": { "max_trees": 0 } } }
+        },
+        {
+          "name": "10",
+          "label": "$option.Woodcutting_MaxTrees.case.10",
+          "pipeline_override": { "MaaPetit_AutoWoodcutting": { "custom_action_param": { "max_trees": 10 } } }
+        },
+        {
+          "name": "20",
+          "label": "$option.Woodcutting_MaxTrees.case.20",
+          "pipeline_override": { "MaaPetit_AutoWoodcutting": { "custom_action_param": { "max_trees": 20 } } }
+        },
+        {
+          "name": "40",
+          "label": "$option.Woodcutting_MaxTrees.case.40",
+          "pipeline_override": { "MaaPetit_AutoWoodcutting": { "custom_action_param": { "max_trees": 40 } } }
+        }
+      ]
+    },
+    "Woodcutting_TreesPerReprobe": {
+      "type": "select",
+      "label": "$option.Woodcutting_TreesPerReprobe.label",
+      "description": "$option.Woodcutting_TreesPerReprobe.description",
+      "default_case": "5",
+      "cases": [
+        {
+          "name": "3",
+          "label": "$option.Woodcutting_TreesPerReprobe.case.3",
+          "pipeline_override": { "MaaPetit_AutoWoodcutting": { "custom_action_param": { "trees_per_reprobe": 3 } } }
+        },
+        {
+          "name": "5",
+          "label": "$option.Woodcutting_TreesPerReprobe.case.5",
+          "pipeline_override": { "MaaPetit_AutoWoodcutting": { "custom_action_param": { "trees_per_reprobe": 5 } } }
+        },
+        {
+          "name": "8",
+          "label": "$option.Woodcutting_TreesPerReprobe.case.8",
+          "pipeline_override": { "MaaPetit_AutoWoodcutting": { "custom_action_param": { "trees_per_reprobe": 8 } } }
+        },
+        {
+          "name": "12",
+          "label": "$option.Woodcutting_TreesPerReprobe.case.12",
+          "pipeline_override": { "MaaPetit_AutoWoodcutting": { "custom_action_param": { "trees_per_reprobe": 12 } } }
+        }
+      ]
+    },
+    "Woodcutting_AutoInitIfMissing": {
+      "type": "switch",
+      "label": "$option.Woodcutting_AutoInitIfMissing.label",
+      "description": "$option.Woodcutting_AutoInitIfMissing.description",
+      "default_case": "Yes",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.Woodcutting_AutoInitIfMissing.case.Yes",
+          "pipeline_override": { "MaaPetit_AutoWoodcutting": { "custom_action_param": { "auto_init_if_missing": true } } }
+        },
+        {
+          "name": "No",
+          "label": "$option.Woodcutting_AutoInitIfMissing.case.No",
+          "pipeline_override": { "MaaPetit_AutoWoodcutting": { "custom_action_param": { "auto_init_if_missing": false } } }
+        }
+      ]
+    },
+    "Woodcutting_ResetDailyProgress": {
+      "type": "switch",
+      "label": "$option.Woodcutting_ResetDailyProgress.label",
+      "description": "$option.Woodcutting_ResetDailyProgress.description",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.Woodcutting_ResetDailyProgress.case.Yes",
+          "pipeline_override": { "MaaPetit_AutoWoodcutting": { "custom_action_param": { "reset_daily_progress": true } } }
+        },
+        {
+          "name": "No",
+          "label": "$option.Woodcutting_ResetDailyProgress.case.No",
+          "pipeline_override": { "MaaPetit_AutoWoodcutting": { "custom_action_param": { "reset_daily_progress": false } } }
+        }
+      ]
+    },
+    "Woodcutting_PickupEnabled": {
+      "type": "switch",
+      "label": "$option.Woodcutting_PickupEnabled.label",
+      "description": "$option.Woodcutting_PickupEnabled.description",
+      "default_case": "Yes",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.Woodcutting_PickupEnabled.case.Yes",
+          "pipeline_override": { "MaaPetit_AutoWoodcutting": { "custom_action_param": { "pickup_enabled": true } } }
+        },
+        {
+          "name": "No",
+          "label": "$option.Woodcutting_PickupEnabled.case.No",
+          "pipeline_override": { "MaaPetit_AutoWoodcutting": { "custom_action_param": { "pickup_enabled": false } } }
+        }
+      ]
+    },
+    "Woodcutting_AutoEat": {
+      "type": "switch",
+      "label": "$option.Woodcutting_AutoEat.label",
+      "description": "$option.Woodcutting_AutoEat.description",
+      "default_case": "Yes",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.Woodcutting_AutoEat.case.Yes",
+          "pipeline_override": { "MaaPetit_AutoWoodcutting": { "custom_action_param": { "auto_eat": true } } }
+        },
+        {
+          "name": "No",
+          "label": "$option.Woodcutting_AutoEat.case.No",
+          "pipeline_override": { "MaaPetit_AutoWoodcutting": { "custom_action_param": { "auto_eat": false } } }
+        }
+      ]
+    }
+  }
+}

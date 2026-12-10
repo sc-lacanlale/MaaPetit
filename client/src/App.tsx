@@ -1533,6 +1533,8 @@ function App() {
 
   // 全局快捷键（窗口失焦时也生效；支持键盘及鼠标中键/侧键）
   const hotkeys = useAppStore((state) => state.hotkeys);
+  const minimapFeatureEnabled = useAppStore((state) => Boolean(state.minimapSettings.featureEnabled));
+  const minimapEditHotkey = useAppStore((state) => state.minimapSettings.editHotkey);
   useEffect(() => {
     const { setGlobalHotkeyError } = useAppStore.getState();
     if (!hotkeys?.globalEnabled) {
@@ -1671,6 +1673,22 @@ function App() {
 
         setGlobalHotkeyError({ combo: registeringKey, conflict, message });
       }
+
+      // 小地图编辑热键与主热键同处注册，cleanup 的 unregisterAll() 才不会把它漏清；冲突只告警。
+      const minimapKey = minimapFeatureEnabled ? (minimapEditHotkey || '').trim() : '';
+      const usedKeys = [startKey, stopKey, toggleDialogueKey].map((k) => toTauriKey(k).toLowerCase());
+      if (minimapKey && !mouseVkMap[minimapKey] && !usedKeys.includes(toTauriKey(minimapKey).toLowerCase())) {
+        try {
+          const { register } = await getGlobalShortcut();
+          await register(toTauriKey(minimapKey), () => {
+            void invoke<boolean>('get_minimap_edit_mode')
+              .then((cur) => invoke('set_minimap_edit_mode', { editing: !cur }))
+              .catch((err) => log.warn('Failed to toggle minimap edit mode:', err));
+          });
+        } catch (err) {
+          log.warn('Failed to register the minimap edit hotkey:', minimapKey, err);
+        }
+      }
     };
 
     registerKeys();
@@ -1681,7 +1699,85 @@ function App() {
         .then(({ unregisterAll }) => unregisterAll())
         .catch(() => {});
     };
-  }, [hotkeys?.globalEnabled, hotkeys?.startTasks, hotkeys?.stopTasks, hotkeys?.toggleDialogue]);
+  }, [
+    hotkeys?.globalEnabled,
+    hotkeys?.startTasks,
+    hotkeys?.stopTasks,
+    hotkeys?.toggleDialogue,
+    minimapFeatureEnabled,
+    minimapEditHotkey,
+  ]);
+
+  // 悬浮小地图偏好同步到 Rust 权威态（独立 WebView2 存储隔离，重启后几何也靠这里恢复）
+  const minimapSettings = useAppStore((state) => state.minimapSettings);
+  const resolvedMinimapLang = i18n.resolvedLanguage || i18n.language;
+  const minimapLangSyncedRef = useRef<string | undefined>(undefined);
+  const minimapFromChildRef = useRef(false);
+  useEffect(() => {
+    if (!isTauri()) return;
+    const langChanged = minimapLangSyncedRef.current !== resolvedMinimapLang;
+    minimapLangSyncedRef.current = resolvedMinimapLang;
+    // 子窗回写 store 且语言未变时不再反向广播，与 Rust 侧判等一起防事件乒乓。
+    const broadcast = !minimapFromChildRef.current || langChanged;
+    minimapFromChildRef.current = false;
+    void invoke('sync_minimap_settings', {
+      settings: {
+        autoShow: Boolean(minimapSettings.featureEnabled && minimapSettings.autoShow),
+        x: minimapSettings.x ?? null,
+        y: minimapSettings.y ?? null,
+        width: minimapSettings.width,
+        height: minimapSettings.height,
+        opacity: minimapSettings.opacity,
+        viewMode: minimapSettings.viewMode,
+        zoom: minimapSettings.zoom,
+        language: resolvedMinimapLang,
+        windowMode: minimapSettings.windowMode ?? 'overlay',
+        allowCapture: minimapSettings.allowCapture ?? true,
+      },
+      broadcast,
+    }).catch(() => {});
+  }, [
+    minimapSettings.featureEnabled,
+    minimapSettings.autoShow,
+    minimapSettings.x,
+    minimapSettings.y,
+    minimapSettings.width,
+    minimapSettings.height,
+    minimapSettings.opacity,
+    minimapSettings.viewMode,
+    minimapSettings.zoom,
+    minimapSettings.windowMode,
+    minimapSettings.allowCapture,
+    resolvedMinimapLang,
+  ]);
+
+  useEffect(() => {
+    if (!isTauri() || !minimapSettings.featureEnabled) return;
+    let alive = true;
+    let unlistenPrefs: (() => void) | null = null;
+    void import('@tauri-apps/api/event').then(async ({ listen }) => {
+      const fn = await listen<Record<string, unknown>>('minimap:prefs-changed', (event) => {
+        if (!alive || !event.payload || typeof event.payload !== 'object') return;
+        const cur = useAppStore.getState().minimapSettings;
+        const diff: Record<string, unknown> = {};
+        for (const key of ['x', 'y', 'width', 'height', 'opacity', 'viewMode', 'zoom', 'windowMode', 'allowCapture'] as const) {
+          const val = event.payload[key];
+          if (val === undefined) continue;
+          if (cur[key] !== val) diff[key] = val;
+        }
+        if (Object.keys(diff).length > 0) {
+          minimapFromChildRef.current = true;
+          useAppStore.getState().updateMinimapSettings(diff);
+        }
+      });
+      if (alive) unlistenPrefs = fn;
+      else fn();
+    });
+    return () => {
+      alive = false;
+      if (unlistenPrefs) unlistenPrefs();
+    };
+  }, [minimapSettings.featureEnabled]);
 
   // 监听托盘菜单事件（开始/停止任务）
   useEffect(() => {

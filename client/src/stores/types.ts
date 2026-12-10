@@ -1,3 +1,4 @@
+import type { MinimapSettings } from '@/windows/minimapTypes';
 import type {
   ProjectInterface,
   Instance,
@@ -442,6 +443,10 @@ export interface AppState {
   // 快捷键设置
   hotkeys: HotkeySettings;
   setHotkeys: (hotkeys: HotkeySettings) => void;
+
+  // 独立透明悬浮小地图配置
+  minimapSettings: MinimapSettings;
+  updateMinimapSettings: (patch: Partial<MinimapSettings>) => void;
 
   // 全局快捷键注册失败信息（不落盘，仅本次运行）
   globalHotkeyError: GlobalHotkeyError | null;

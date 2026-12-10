@@ -31,6 +31,8 @@ mod library_diagnostics;
 pub mod maa_agent;
 pub mod maa_core;
 pub mod maa_library;
+pub mod minimap;
+mod minimap_logic;
 pub mod mirrorchyan;
 pub mod notification;
 pub mod pearpal;
@@ -50,6 +52,7 @@ mod window_diagnostics;
 
 // 重新导出类型（供 lib.rs 使用）
 pub use app_config::AppConfigState;
+pub use minimap::MinimapState;
 pub use types::MaaState;
 
 // 重新导出辅助函数（供 lib.rs 使用）

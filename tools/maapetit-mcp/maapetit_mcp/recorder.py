@@ -56,7 +56,7 @@ class StateBuilder:
                     state["quest"] = self.datamine.enrich(tracker.get("objective", ""), tracker.get("title", ""))
                 except (OSError, ValueError) as error:
                     state["quest_error"] = str(error)
-            state["position"] = self.position.locate(frame)
+            state["position"] = self.position.locate(frame, screen=state.get("screen"))
         state["maapetit"] = self.activity.poll()
         return state, (frame if keep_frame else None)
 

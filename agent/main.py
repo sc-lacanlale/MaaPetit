@@ -31,7 +31,10 @@ import agent.action.exploration
 import agent.action.fishing
 import agent.action.follow_quest
 import agent.action.game_key
+import agent.action.island_map
+import agent.action.motion_calibrate_action
 import agent.action.start_game
+import agent.action.woodcutting
 import agent.recognition.ui_template
 
 

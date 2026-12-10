@@ -2,6 +2,7 @@
 
 import type { ActionConfig, OptionValue } from './interface';
 import type { AccentColor, CustomAccent } from '@/themes/types';
+import type { MinimapSettings } from '@/windows/minimapTypes';
 
 export const DEFAULT_MAX_LOGS_PER_INSTANCE = 500;
 
@@ -254,6 +255,8 @@ export interface AppSettings {
   runResultWebhook?: string;
   externalNotification?: ExternalNotificationSettings; // 外部通知设置（多渠道 + 投递条件）
   hotkeys?: HotkeySettings; // 快捷键设置
+  /** 独立透明悬浮小地图窗口几何与交互偏好 */
+  minimap?: MinimapSettings;
   tcpCompatMode?: boolean; // 通信兼容模式，强制使用 TCP 而非 IPC
   webServerEnabled?: boolean; // Web 服务器是否启用（默认 false，重启生效）
   allowLanAccess?: boolean; // Web UI 允许局域网访问（绑定 0.0.0.0，重启生效）
