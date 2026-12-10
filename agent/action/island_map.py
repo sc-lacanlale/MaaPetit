@@ -46,6 +46,7 @@ from navigation.map_rectify import (
     compute_center_dhash, estimate_trapezoid_from_image, mask_player_overlay,
     match_existing_island_id, rectify_map_tile, same_planet_name, slugify_planet_name,
 )
+from navigation.jump_edges import DEGRADE_NOTE
 from navigation.map_session import MapViewSession
 from ._island_flat import attach_terrain_from_meta, try_flat_map_source
 from navigation.motion_calibration import (
@@ -565,6 +566,17 @@ def _inject_game_cache_meta(runtime: Any, meta: dict[str, Any], root: Path | str
     return True
 
 
+def _attach_optional_game_cache(
+    runtime: Any, grid: Any, meta: dict[str, Any], root: Path | str | None, enabled: bool,
+) -> bool:
+    """仅在用户开启「读取游戏缓存」时才只读访问 LocalLow；关闭时不触碰游戏目录。"""
+    if not enabled:
+        runtime.log(f"未开启读取游戏缓存，本次建图不附加高程：{DEGRADE_NOTE}", detail=True)
+        return False
+    _inject_game_cache_meta(runtime, meta, root)
+    return attach_terrain_from_meta(runtime, grid, meta)
+
+
 def _save_island_artifacts(
     store: IslandCacheStore, island_id: str, clean_pano: np.ndarray, center_rect: np.ndarray,
     meta: dict[str, Any], grid: WeightedTraversableGrid, obj_result: MapObjectResult,
@@ -621,11 +633,13 @@ def run_island_map_init(
     rigid_mode: bool = True, scale: float = 1.0, resolution_px: int = 6, cache_root: Path | str | None = None,
     detector: MapObjectDetector | None = None, map_session: MapViewSession | None = None,
     motion_driver: Any | None = None, map_source: str = "pano", flat_map_dir: str | Path | None = None, game_cache_root: str | Path | None = None,
+    use_game_cache: bool = False,
 ) -> IslandMapTaskResult:
     """执行岛屿地图初始化/重建：开图 → 3-DOF 刚性 2D 蛇形拼接 → 识别 → 建栅格 → 可选标定 → 落盘。"""
     # 判据是「M 图能不能打开」，不是「有没有回家按钮」——禾夏等主星球也带暖色按钮，
     # 用按钮分类会把正常星球误杀。开图失败后再用按钮解释原因。
     store, det = IslandCacheStore(cache_root), detector if detector is not None else ClassicalVoxelObjectDetector()
+    use_game_cache = bool(use_game_cache) or str(map_source or "").strip().lower() in ("game_cache", "flat_cache")
     flat_result = try_flat_map_source(runtime, store=store, detector=det, map_source=map_source, flat_map_dir=flat_map_dir, resolution_px=resolution_px, export_diagnostic=export_diagnostic, refresh_approach=_refresh_approach_points, save_artifacts=_save_island_artifacts, result_cls=IslandMapTaskResult, game_cache_root=game_cache_root)
     if flat_result is not None: return flat_result
     session = map_session if map_session is not None else MapViewSession()
@@ -740,8 +754,7 @@ def run_island_map_init(
     obj_result = _refresh_approach_points(obj_result, grid)
     if grid.terrain is None:
         # pano 截图建图拿不到高程：先补探测 game_cache，再从 meta 回挂，否则必须显式告警。
-        _inject_game_cache_meta(runtime, pano_cache.meta, game_cache_root)
-        attach_terrain_from_meta(runtime, grid, pano_cache.meta)
+        _attach_optional_game_cache(runtime, grid, pano_cache.meta, game_cache_root, use_game_cache)
     if run_calibration and not runtime.stopped:
         eff_r, eff_c = clamp_reprobe_grid(pano_cache.meta, grid_rows, grid_cols)
         active_driver = _try_build_motion_driver(runtime) if motion_driver is None else motion_driver
@@ -812,6 +825,7 @@ def run_island_map_update(
     rigid_mode: bool = True, scale: float = 1.0, resolution_px: int = 6, match_radius_px: float = 18.0,
     cache_root: Path | str | None = None, detector: MapObjectDetector | None = None,
     map_session: MapViewSession | None = None, game_cache_root: Path | str | None = None,
+    use_game_cache: bool = False,
 ) -> IslandMapTaskResult:
     """增量更新既有岛屿底图与树点：保留 overrides、calibration 与摇果后 `fruit` 树种。"""
     store = IslandCacheStore(cache_root)
@@ -896,8 +910,7 @@ def run_island_map_update(
         for key in ("game_cache", "world_grid"):
             if key in existing and key not in pano_cache.meta:
                 pano_cache.meta[key] = existing[key]
-        _inject_game_cache_meta(runtime, pano_cache.meta, game_cache_root)
-        attach_terrain_from_meta(runtime, grid, pano_cache.meta)
+        _attach_optional_game_cache(runtime, grid, pano_cache.meta, game_cache_root, use_game_cache)
 
     meta = dict(pano_cache.meta)
     meta.update({
@@ -960,6 +973,7 @@ class IslandMapInitAction(CustomAction):
             map_source=str(params.get("map_source", "pano") or "pano"),
             flat_map_dir=params.get("flat_map_dir") or None,
             game_cache_root=params.get("game_cache_root") or None,
+            use_game_cache=_parse_bool(params.get("use_game_cache"), False),
             motion_driver=_try_build_motion_driver(runtime) if run_cal else None,
         ).succeeded
 
@@ -977,4 +991,5 @@ class IslandMapUpdateAction(CustomAction):
             grid_cols=_parse_grid_dim(params.get("grid_cols", 4), 4),
             export_diagnostic=_parse_bool(params.get("export_diagnostic"), True),
             game_cache_root=params.get("game_cache_root") or None,
+            use_game_cache=_parse_bool(params.get("use_game_cache"), False),
         ).succeeded
