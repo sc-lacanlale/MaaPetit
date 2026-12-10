@@ -8,6 +8,7 @@ Genshin's skip-button clicker is not ported.
 """
 from __future__ import annotations
 
+import re
 import time as wall_time
 
 from maa.custom_action import CustomAction
@@ -19,9 +20,9 @@ from game_keys import GameKeys
 from log_i18n import say
 from navigation.beacon_nav import follow_active_quest_beacon, navigate_to_named_neighbor
 from navigation.controller import relative_camera
-from quest.follow import SEARCH_STEPS, StuckWatch, decide_follow, sweep_index
-from quest.npc_names import match_neighbor
-from quest.objective import objective_from_hits
+from quest.follow import SEARCH_STEPS, MarkerTrack, PromptWatch, StuckWatch, decide_follow, sweep_index
+from quest.npc_names import format_candidates, match_neighbor_lines, name_source, neighbor_names, rank_neighbors
+from quest.objective import TrackerText, tracker_from_hits
 from quest.marker_vision import (
     analyze_quest_marker,
     format_marker_log,
@@ -36,6 +37,11 @@ from task_control import TaskStopped
 # box has to reach past the title or OCR only returns "134ms First-Day Dinner".
 _TRACKER_ROI = (12, 24, 560, 250)
 _INTERACT_ROI = (830, 340, 50, 180)
+# The prompt pill holds the target's name to the right of the [F] key cap.
+_PROMPT_TEXT_DX = 32
+_PROMPT_TEXT_W = 250
+_PROMPT_TEXT_H = 48
+_LETTERS_RE = re.compile(r"[A-Za-z\u3040-\u30ff\u4e00-\u9fff]{2,}")
 
 
 def _release(runtime: Runtime, code: int, held: bool) -> None:
@@ -43,9 +49,22 @@ def _release(runtime: Runtime, code: int, held: bool) -> None:
         runtime.controller.post_key_up(code).wait()
 
 
-def _tracker_text(runtime: Runtime, frame) -> str:
-    hits = runtime.ocr(roi=_TRACKER_ROI, frame=frame)
-    return objective_from_hits(hits)
+def _read_tracker(runtime: Runtime, frame) -> TrackerText:
+    return tracker_from_hits(runtime.ocr(roi=_TRACKER_ROI, frame=frame))
+
+
+def interact_prompt_visible(runtime: Runtime, frame) -> bool:
+    """``[F]`` key cap plus a readable name beside it. The key cap alone is not enough."""
+    icon = RESOURCE / "image" / "exploration" / "interact_f.png"
+    if not icon.is_file():
+        return False
+    box = runtime.find_template("exploration/interact_f.png", roi=_INTERACT_ROI, threshold=0.84, frame=frame)
+    if box is None:
+        return False
+    x, y, w, h = box
+    top = max(0, y + h // 2 - _PROMPT_TEXT_H // 2)
+    hits = runtime.ocr(roi=(x + _PROMPT_TEXT_DX, top, _PROMPT_TEXT_W, _PROMPT_TEXT_H), frame=frame)
+    return any(_LETTERS_RE.search(hit.text or "") for hit in hits)
 
 
 def _talk_after_arrival(runtime: Runtime, dialogue: DialogueDetector, interact_code: int, deadline: float) -> str:
@@ -90,6 +109,26 @@ def _debug_enabled(options: dict) -> bool:
     return False
 
 
+def _log_name_match(runtime: Runtime, tracker: TrackerText, objective: str) -> None:
+    """Show which names were compared and how close each came."""
+    source = name_source()
+    if source == "missing":
+        say(
+            runtime,
+            "没有友邻名单（resource/data/neighbor_names.json 缺失），无法从目标里认出友邻。",
+            "No neighbor name table (resource/data/neighbor_names.json is missing), so no neighbor can be matched.",
+        )
+        return
+    pool = len(neighbor_names(navigable_only=True))
+    text = " / ".join(tracker.lines) or objective
+    candidates = format_candidates(rank_neighbors(objective or text))
+    say(
+        runtime,
+        f"友邻名字匹配：目标「{objective}」，追踪栏「{text}」，候选 {candidates}（名单 {source}，可寻路 {pool} 人）。",
+        f"Neighbor match: objective \"{objective}\", tracker \"{text}\", candidates {candidates} (names from {source}, {pool} navigable).",
+    )
+
+
 @agent_action("maapetit.follow_quest_marker")
 class FollowQuestMarkerAction(CustomAction):
     def run(self, context, argv) -> bool:
@@ -110,14 +149,17 @@ class FollowQuestMarkerAction(CustomAction):
             return False
         dialogue = DialogueDetector()
         stuck = StuckWatch()
+        track = MarkerTrack()
+        prompt = PromptWatch()
         holding = False
         sidestep_code = 0
         deadline = wall_time.monotonic() + timeout
         previous_nudge = 0
+        last_camera_dx = 0
         search_steps = 0
         stuck_attempts = 0
         objectives = 0
-        last_objective = ""
+        logged_objective = ""
         found_once = False
         last_frame = None
         last_mask = None
@@ -147,8 +189,13 @@ class FollowQuestMarkerAction(CustomAction):
                 if frame is None:
                     runtime.sleep(0.3)
                     continue
-                objective = _tracker_text(runtime, frame)
-                neighbor = match_neighbor(objective)
+                tracker = _read_tracker(runtime, frame)
+                objective = tracker.objective
+                if objective and objective != logged_objective:
+                    logged_objective = objective
+                    say(runtime, f"任务目标：{objective}", f"Quest objective: {objective}")
+                    _log_name_match(runtime, tracker, objective)
+                neighbor = match_neighbor_lines([objective, *tracker.lines])
                 if neighbor is not None and objective != last_nav_objective:
                     _release(runtime, forward.code, holding)
                     holding = False
@@ -220,12 +267,7 @@ class FollowQuestMarkerAction(CustomAction):
                         def _arrived(shot) -> bool:
                             if dialogue.ready and dialogue.detect(shot) is not None:
                                 return True
-                            icon = RESOURCE / "image" / "exploration" / "interact_f.png"
-                            if not icon.is_file():
-                                return False
-                            return runtime.find_template(
-                                "exploration/interact_f.png", roi=_INTERACT_ROI, threshold=0.82, frame=shot,
-                            ) is not None
+                            return interact_prompt_visible(runtime, shot)
 
                         status = follow_active_quest_beacon(
                             runtime, timeout_s=min(70.0, remaining), arrival_check_fn=_arrived,
@@ -255,13 +297,22 @@ class FollowQuestMarkerAction(CustomAction):
                             "The map had no quest track. Following the yellow quest ring.",
                         )
                     last_marker_objective = objective
-                marker, mask = analyze_quest_marker(frame)
+                seen, mask = analyze_quest_marker(frame)
+                marker = track.update(seen, camera_dx=last_camera_dx)
+                pending = marker is None and track.hits > 0
                 last_frame = frame
                 last_mask = mask
                 if marker is not None:
                     found_once = True
                 sweep = sweep_index(search_steps, SEARCH_STEPS)
-                say(runtime, *format_marker_log(marker, sweep=sweep, sweeps=SEARCH_STEPS))
+                if seen is not None and marker is None:
+                    say(
+                        runtime,
+                        f"任务标记候选 ({seen.x}, {seen.y})，得分 {seen.score:.2f}，等下一帧确认。",
+                        f"Quest marker candidate at ({seen.x}, {seen.y}), score {seen.score:.2f}; confirming on the next frame.",
+                    )
+                elif not pending:
+                    say(runtime, *format_marker_log(marker, sweep=sweep, sweeps=SEARCH_STEPS))
                 distance = None
                 if marker is not None:
                     rx, ry, rw, rh = marker.distance_roi
@@ -273,13 +324,7 @@ class FollowQuestMarkerAction(CustomAction):
                             distance = parse_distance_meters(hit.text)
                             if distance is not None:
                                 break
-                interact_ready = False
-                f_tpl_path = RESOURCE / "image" / "exploration" / "interact_f.png"
-                if f_tpl_path.is_file():
-                    box = runtime.find_template(
-                        "exploration/interact_f.png", roi=_INTERACT_ROI, threshold=0.82, frame=frame,
-                    )
-                    interact_ready = box is not None
+                interact_ready = prompt.update(interact_prompt_visible(runtime, frame))
                 kind = ""
                 if dialogue.ready:
                     hit = dialogue.detect(frame)
@@ -301,12 +346,14 @@ class FollowQuestMarkerAction(CustomAction):
                     stuck_attempts=stuck_attempts,
                     max_stuck_attempts=3,
                     stop_meters=stop_meters,
+                    pending=pending,
                 )
                 if marker is not None:
                     previous_nudge = decision.camera_dx or previous_nudge
                     search_steps = 0
                 elif decision.camera_dx:
                     search_steps += 1
+                last_camera_dx = int(decision.camera_dx)
                 if decision.stop:
                     if decision.stop == "no_marker":
                         save_debug("not-found")
@@ -336,6 +383,7 @@ class FollowQuestMarkerAction(CustomAction):
                         runtime.controller.post_click_key(jump.code).wait()
                     stuck_attempts += 1
                     stuck.reset()
+                    track.reset()
                     continue
                 if decision.interact and interact.kind == "key":
                     _release(runtime, forward.code, holding)
@@ -343,6 +391,8 @@ class FollowQuestMarkerAction(CustomAction):
                     runtime.controller.post_click_key(interact.code).wait()
                     runtime.sleep(0.45)
                     stuck.reset()
+                    prompt.reset()
+                    track.reset()
                     objectives += 1
                     say(
                         runtime,
@@ -356,11 +406,6 @@ class FollowQuestMarkerAction(CustomAction):
                     runtime.controller.post_click_key(interact.code).wait()
                     runtime.sleep(0.35)
                     continue
-                tracker_hits = runtime.ocr(roi=_TRACKER_ROI, frame=frame)
-                objective = " ".join(hit.text.strip() for hit in tracker_hits if hit.text.strip())
-                if objective and objective != last_objective and decision.note == "track":
-                    last_objective = objective
-                    say(runtime, f"任务目标：{objective}", f"Objective: {objective}")
                 runtime.sleep(0.12)
             if not found_once:
                 save_debug("not-found")
