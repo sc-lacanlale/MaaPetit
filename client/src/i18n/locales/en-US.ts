@@ -1335,7 +1335,7 @@ export default {
       AssistAutoSprint: {
         label: 'Auto-Sprint',
         shortLabel: 'Sprint',
-        hint: 'While moving in the foreground, checks the bottom-right running icon and presses Shift to sprint',
+        hint: 'While moving in the foreground, checks the bottom-right running icon and presses Shift to sprint. Map navigation and Follow quest also sprint on long runs',
       },
       AssistAutoCatch: {
         label: 'Auto-Clamming',

@@ -1322,7 +1322,7 @@ export default {
       AssistAutoSprint: {
         label: '자동 질주',
         shortLabel: '질주',
-        hint: '게임이 활성화된 상태에서 이동 중 오른쪽 아래 달리기 아이콘을 확인하고 Shift를 눌러 질주',
+        hint: '게임이 활성화된 상태에서 이동 중 오른쪽 아래 달리기 아이콘을 확인하고 Shift를 눌러 질주. 지도 자동 이동과 퀘스트 따라가기도 먼 거리에서는 질주',
       },
       AssistAutoCatch: {
         label: '자동 갯벌 채집',

@@ -1300,7 +1300,7 @@ export default {
       AssistAutoSprint: {
         label: '自动疾跑',
         shortLabel: '疾跑',
-        hint: '游戏在前台时，移动中识别右下角跑步图标，自动按 Shift 疾跑',
+        hint: '游戏在前台时，移动中识别右下角跑步图标，自动按 Shift 疾跑；地图寻路和「跟随任务」在长距离时也会疾跑',
       },
       AssistAutoCatch: {
         label: '自动赶海',

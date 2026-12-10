@@ -28,7 +28,7 @@ export const explorationFeatures = [
     key: 'AssistAutoSprint',
     category: 'explore' as ExplorationCategory,
     label: '自动疾跑',
-    description: '游戏在前台时，移动中识别右下角跑步图标，自动按 Shift 疾跑。',
+    description: '游戏在前台时，移动中识别右下角跑步图标，自动按 Shift 疾跑。开启后地图寻路和「跟随任务」在长距离时也会疾跑。',
     defaultValue: false,
   },
   {

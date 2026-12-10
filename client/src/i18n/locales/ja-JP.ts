@@ -1336,7 +1336,7 @@ export default {
       AssistAutoSprint: {
         label: '自動ダッシュ',
         shortLabel: 'ダッシュ',
-        hint: 'ゲームが前面にあり、移動中に右下の走行アイコンを確認して Shift でダッシュ',
+        hint: 'ゲームが前面にあり、移動中に右下の走行アイコンを確認して Shift でダッシュ。マップ自動移動とクエスト追従も長距離ではダッシュ',
       },
       AssistAutoCatch: {
         label: '自動潮干狩り',
