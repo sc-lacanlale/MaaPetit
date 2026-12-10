@@ -223,7 +223,30 @@ All coordinates are in the 1280x720 game frame. `roi` is `[x, y, w, h]`.
 | `detect_quest_marker(min_score=0.6, include_mask=true, include_overlay=false)` | Auto Quest's yellow quest-ring detector. Returns the chosen marker (x, y, radius, score, arrow angle, per-part scores), every candidate, the ring mask PNG, and optionally an overlay JPEG (green = chosen). |
 | `read_quest_tracker()` | OCR of the top-left quest tracker: title and step lines (network ping removed), the objective, the matched neighbor (name, id, ranked candidates, name source) and, with the datamine, the quest match. |
 | `classify_screen()` | `world`, `map`, `dialogue`, `menu`, `loading` or `unknown`, with the evidence (OCR words, HUD words, dialogue detector hit, brightness). |
-| `get_position()` | Player position from the minimap. **Stub:** returns `available: false` until minimap localization is built. |
+| `get_position()` | Player `x`, `y`, `heading_deg`, `source` and `confidence`; see [Position](#position). |
+
+#### Position
+
+`get_position()` uses MaaPetit's own pose code (ported from upstream PR #54) on screen captures
+only. It never writes MaaPetit's cache. Sources, best first:
+
+1. `source: "task"`: an Auto Woodcutting or Island Map task is running and publishes its fused
+   pose (M-map fixes plus motion) to `cache/runtime/minimap_state.json`. Used while that file is
+   less than 3 s old. Works in the world view.
+2. `source: "m_map"`: the M map is open. The orange player arrow gives the heading, and the island
+   panorama that **Island Map Init** cached under `cache/islands/<island_id>/` places the arrow on
+   the island. The result names the cached panorama it used (`panorama.island_id`, `built_at`).
+   Zoom the M map out fully; the panorama is built at minimum zoom.
+
+`x`/`y` are pixels of that cached north-up panorama (`frame: "island_panorama_px"`, +x east,
++y south) and `map` is the island id. `heading_deg` is clockwise from north (0 north, 90 east).
+
+The world view without a running task has no whole-island map on screen, so a single frame gives
+no position: the result is `available: false` with a `reason`. With the M map open but no cached
+panorama, the result is `available: false` with the arrow's `heading_deg` and `screen_xy` and a
+reason telling you to run Island Map Init first. The game's top-left HUD minimap is not used:
+MaaPetit has no whole-island reference for it, and the ported pose code works on the M map only.
+The floating minimap window in the MaaPetit app draws the cached panorama, not the HUD minimap.
 
 ### Input
 
@@ -266,7 +289,7 @@ Snapshot fields: `ts`, `t`, `seq` (recorder), `focus` (window exists / foregroun
 `inputs` (inputs sent since the previous snapshot), `screen` and `screen_evidence`, `tracker`
 (title, steps, objective, neighbor, neighbor_id, candidates), `dialogue_text`, `marker` and
 `marker_found`, `quest` (datamine match: task, task_id, step_order, steps, chapter, next steps,
-next tasks), `position` (stub), `maapetit` (app task, task_id, task_status, node, last_error,
+next tasks), `position` (same shape as `get_position`; the M-map match runs only when `screen` is `map`), `maapetit` (app task, task_id, task_status, node, last_error,
 agent_message), `elapsed_ms`, and `frame` when a JPEG was saved. One snapshot takes one full-frame
 OCR pass (about 0.25 s).
 
