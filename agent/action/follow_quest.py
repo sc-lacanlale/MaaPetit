@@ -41,7 +41,7 @@ from quest.npc_names import (
     neighbor_names,
     rank_neighbors,
 )
-from quest.objective import TRACKER_ROI, TrackerText, objective_key, tracker_from_hits
+from quest.objective import TRACKER_ROI, TrackerText, objective_key, plausible_objective, tracker_from_hits
 from quest.sprint import RingSprint
 from quest.marker_vision import (
     analyze_quest_marker,
@@ -69,6 +69,18 @@ _SCREEN_CENTER_X = 640
 _BEHIND_BEARING_PX = 900
 # Seconds for the tracker to show the next step after a conversation ends.
 _TRACKER_SETTLE_S = 1.2
+# A new objective is acted on only when the next read agrees (the tracker crossfades on change).
+_REREAD_S = 0.35
+_HUD_WAIT_S = 0.4
+# Neighbor this close (beacon label), or talked to this recently, is approached without the map.
+_NEAR_APPROACH_M = 3.0
+_RECENT_TALK_S = 60.0
+_MAX_DIRECT_APPROACHES = 2
+# Map navigation counts a beacon label this close as arrival.
+_NEAR_ARRIVAL_M = 2.0
+_NAV_TIMEOUT_S = 70.0
+# A talk that has started may finish past the task deadline.
+_TALK_GRACE_S = 25.0
 
 
 def _release(runtime: Runtime, code: int, held: bool) -> None:
@@ -188,6 +200,27 @@ def _target_bearing(runtime: Runtime, nav: BeaconNavigator, frame, target: str) 
             continue
         return int(cx - _SCREEN_CENTER_X)
     return None
+
+
+def _main_hud(runtime: Runtime, frame) -> bool:
+    """False only when the HUD check runs and misses (cutscene, menu). No check counts as visible."""
+    ui = getattr(runtime, "ui", None)
+    if ui is None or not hasattr(ui, "is_main_hud"):
+        return True
+    return bool(ui.is_main_hud(frame=frame))
+
+
+def _nearby(
+    runtime: Runtime, nav: BeaconNavigator, frame, dialogue: DialogueDetector, name: str,
+) -> tuple[str, str]:
+    """Why ``name`` can be approached without the map: (``prompt``, text), (``beacon``, meters) or ("", "")."""
+    prompt = read_interact_prompt(runtime, frame, dialogue)
+    if prompt and prompt_names_target(prompt, name) == "target":
+        return ("prompt", prompt)
+    meters = nav.beacon_meters(frame)
+    if meters is not None and meters <= _NEAR_APPROACH_M:
+        return ("beacon", f"{meters:g}")
+    return ("", "")
 
 
 def _approach_io(runtime: Runtime, dialogue: DialogueDetector, keys: GameKeys, interact_code: int, target: str) -> ApproachIO:
@@ -326,7 +359,7 @@ class FollowQuestMarkerAction(CustomAction):
 
     def _follow(self, context, argv) -> bool:
         options = parse_custom_param(getattr(argv, "custom_action_param", None))
-        timeout = max(20.0, min(600.0, float(options.get("timeout", 180))))
+        timeout = max(20.0, min(1800.0, float(options.get("timeout", 600))))
         stop_meters = max(0.5, min(8.0, float(options.get("stop_meters", 2.0))))
         max_objectives = max(1, min(12, int(options.get("max_objectives", 6))))
         max_attempts = max(1, min(8, int(options.get("max_attempts_per_objective", 4))))
@@ -368,6 +401,12 @@ class FollowQuestMarkerAction(CustomAction):
         last_frame = None
         last_mask = None
         saved_debug = False
+        pending_key = ""
+        logged_noise = ""
+        waiting_for_hud = False
+        last_talk: tuple[str, float] = ("", 0.0)
+        direct_tries: dict[str, int] = {}
+        nav = BeaconNavigator(runtime)
 
         def save_debug(reason: str) -> None:
             nonlocal saved_debug
@@ -380,12 +419,13 @@ class FollowQuestMarkerAction(CustomAction):
 
         def talk(target: str, key: str) -> str:
             """Face ``target``, open the conversation, and read it through. ``talked``, ``failed``, ``wrong`` or ``stopped``."""
-            nonlocal objectives
+            nonlocal objectives, last_talk
             label = target or "the quest target"
+            talk_deadline = max(deadline, wall_time.monotonic() + _TALK_GRACE_S)
             if sprint.enabled:
                 sprint.leave(runtime.capture(), wall_time.monotonic())
             io = _approach_io(runtime, dialogue, keys, interact.code, target)
-            result = approach_and_talk(runtime, target, io, deadline=deadline)
+            result = approach_and_talk(runtime, target, io, deadline=talk_deadline)
             if result.status == "stopped":
                 return "stopped"
             if result.status == "wrong_dialogue":
@@ -400,12 +440,14 @@ class FollowQuestMarkerAction(CustomAction):
                 return "failed"
             ledger.get(key).talks += 1
             objectives += 1
+            if target:
+                last_talk = (target, wall_time.monotonic())
             say(
                 runtime,
                 f"已和「{label}」对话（对话框已打开；第 {objectives} 个目标）。",
                 f"Talked to {label} (dialogue opened; {objectives} objective(s)).",
             )
-            if read_through(runtime, conversation, deadline=deadline, label=label).status == "stopped":
+            if read_through(runtime, conversation, deadline=talk_deadline, label=label).status == "stopped":
                 return "stopped"
             runtime.sleep(_TRACKER_SETTLE_S)
             return "talked"
@@ -445,9 +487,33 @@ class FollowQuestMarkerAction(CustomAction):
                 objective = tracker.objective
                 if tracker.tracking and not tracker.steps and current_objective:
                     objective = current_objective
+                readable = bool(objective) and plausible_objective(objective)
+                if not readable and not _main_hud(runtime, frame):
+                    _release(runtime, forward.code, holding)
+                    holding = False
+                    if not waiting_for_hud:
+                        waiting_for_hud = True
+                        say(runtime, "主界面没有显示（过场或菜单），等待它回来。", "The main HUD is hidden (cutscene or menu); waiting for it.")
+                    runtime.sleep(_HUD_WAIT_S)
+                    continue
+                waiting_for_hud = False
+                if objective and not readable:
+                    if objective != logged_noise:
+                        logged_noise = objective
+                        say(
+                            runtime,
+                            f"追踪栏文字「{objective}」读不出任务目标，重新读取。",
+                            f"Tracker text \"{objective}\" is not a readable objective; reading it again.",
+                        )
+                    runtime.sleep(_REREAD_S)
+                    continue
+                key = objective_key(objective)
+                if key and key != logged_key and key != pending_key:
+                    pending_key = key
+                    runtime.sleep(_REREAD_S)
+                    continue
                 if objective:
                     current_objective = objective
-                key = objective_key(objective)
                 if key and key != logged_key:
                     logged_key = key
                     say(runtime, f"任务目标：{objective}", f"Quest objective: {objective}")
@@ -473,36 +539,66 @@ class FollowQuestMarkerAction(CustomAction):
                     if route.kind == "neighbor":
                         _release(runtime, forward.code, holding)
                         holding = False
-                        ledger.get(key).neighbor_navs += 1
-                        nearby = read_interact_prompt(runtime, frame, dialogue)
-                        if nearby and prompt_names_target(nearby, neighbor.name) == "target":
-                            say(
-                                runtime,
-                                f"「{neighbor.name}」就在面前（提示「{nearby}」），不开地图。",
-                                f"{neighbor.name} is right here (prompt \"{nearby}\"); skipping the map.",
-                            )
+                        why, detail = _nearby(runtime, nav, frame, dialogue, neighbor.name)
+                        recent_name, recent_at = last_talk
+                        if not why and recent_name.casefold() == neighbor.name.casefold() and wall_time.monotonic() - recent_at <= _RECENT_TALK_S:
+                            why = "recent"
+                        direct_limit = 1 if why == "recent" else _MAX_DIRECT_APPROACHES
+                        if why and direct_tries.get(key, 0) < direct_limit:
+                            direct_tries[key] = direct_tries.get(key, 0) + 1
+                            if why == "prompt":
+                                say(
+                                    runtime,
+                                    f"「{neighbor.name}」就在面前（提示「{detail}」），不开地图。",
+                                    f"{neighbor.name} is right here (prompt \"{detail}\"); skipping the map.",
+                                )
+                            elif why == "beacon":
+                                say(
+                                    runtime,
+                                    f"「{neighbor.name}」的信标显示 {detail} 米，不开地图，直接靠近对话。",
+                                    f"{neighbor.name}'s beacon reads {detail} m; skipping the map and approaching.",
+                                )
+                            else:
+                                say(
+                                    runtime,
+                                    f"刚和「{neighbor.name}」对话过，应该还在附近，不开地图，直接靠近对话。",
+                                    f"Just talked to {neighbor.name}, who should still be close; skipping the map and approaching.",
+                                )
                             outcome = talk(neighbor.name, key)
                             if outcome == "wrong":
                                 return False
                             if outcome == "stopped":
                                 break
                             continue
+                        ledger.get(key).neighbor_navs += 1
                         say(
                             runtime,
                             f"目标写的是「{neighbor.name}」，走地图寻路（青色信标，和「寻路找指定友邻」同一条路径）。黄色圆环是另一套标记，这里不用它。",
                             f"Objective names {neighbor.name}. Using map navigation (cyan beacon), the same path as Navigate to a custom neighbor. The yellow quest ring is a different marker and is not used for this step.",
                         )
                         remaining = max(15.0, deadline - wall_time.monotonic())
-                        status = navigate_to_named_neighbor(runtime, neighbor.name, timeout_s=min(70.0, remaining))
+                        status = navigate_to_named_neighbor(
+                            runtime, neighbor.name,
+                            timeout_s=min(_NAV_TIMEOUT_S, remaining), near_arrival_m=_NEAR_ARRIVAL_M,
+                        )
                         if runtime.stopped:
                             break
                         if status != "reached":
+                            why, detail = _nearby(runtime, nav, runtime.capture(), dialogue, neighbor.name)
+                            if not why:
+                                say(
+                                    runtime,
+                                    f"地图寻路没有到达「{neighbor.name}」（{status}）。",
+                                    f"Map navigation did not reach {neighbor.name} ({status}).",
+                                )
+                                continue
+                            zh_why = f"提示「{detail}」" if why == "prompt" else f"信标 {detail} 米"
+                            en_why = f"prompt \"{detail}\"" if why == "prompt" else f"beacon {detail} m"
                             say(
                                 runtime,
-                                f"地图寻路没有到达「{neighbor.name}」（{status}）。",
-                                f"Map navigation did not reach {neighbor.name} ({status}).",
+                                f"地图寻路结束（{status}），但「{neighbor.name}」就在附近（{zh_why}），直接靠近对话。",
+                                f"Map navigation ended ({status}), but {neighbor.name} is close ({en_why}); approaching.",
                             )
-                            continue
                         outcome = talk(neighbor.name, key)
                         if outcome == "wrong":
                             return False

@@ -70,6 +70,13 @@ DIALOGUE_SPEAKER_ROI = (330, 488, 250, 52)
 BAZAAR_HUD_ROI = (1040, 0, 220, 105)
 
 _LATIN_NAME_RE = re.compile(r"[A-Za-z]")
+# Distance label ("0m", "12m") under the beacon, relative to the bullseye center.
+BEACON_LABEL_DY = 12
+BEACON_LABEL_W = 84
+BEACON_LABEL_H = 34
+_BEACON_METERS_RE = re.compile(r"(\d{1,3}(?:\.\d)?)\s*[mM米]")
+NEAR_CHECK_GAP_S = 0.4
+_ZERO_BEFORE_M_RE = re.compile(r"(?<![A-Za-z])[Oo](?=\s*[mM米])")
 
 VK_W = ord("W")
 VK_A = ord("A")
@@ -750,6 +757,21 @@ class BeaconNavigator:
             min_patch_std=BEACON_MIN_PATCH_STD,
         )
 
+    def beacon_meters(
+        self, frame: np.ndarray, beacon: tuple[int, int, float] | None = None,
+    ) -> float | None:
+        """Distance printed under the cyan beacon (``0m`` counts), or ``None`` when unreadable."""
+        beacon = beacon if beacon is not None else self.detect_beacon(frame)
+        if beacon is None:
+            return None
+        bx, by, _ = beacon
+        roi = (max(0, bx - BEACON_LABEL_W // 2), max(0, by + BEACON_LABEL_DY), BEACON_LABEL_W, BEACON_LABEL_H)
+        for hit in self.runtime.ocr(roi=roi, frame=frame) or ():
+            meters = parse_beacon_meters(str(getattr(hit, "text", "")))
+            if meters is not None:
+                return meters
+        return None
+
     def detect_target_interact(self, frame: np.ndarray, target_name: str) -> bool:
         """True when `[F] <target_name>` interaction capsule is visible."""
         f_hit = _match_template(frame, self._f_tpl, INTERACT_F_ROI, threshold=INTERACT_F_THRESHOLD)
@@ -888,10 +910,19 @@ class BeaconNavigator:
         *,
         timeout_s: float = 65.0,
         arrival_check_fn: Callable[[np.ndarray], bool] | None = None,
+        near_arrival_m: float | None = None,
     ) -> bool:
-        """Steer (and with Auto-Sprint, sprint) toward the active cyan tracking beacon until `[F] <target_name>` appears."""
+        """Steer (and with Auto-Sprint, sprint) toward the active cyan tracking beacon until `[F] <target_name>` appears.
+
+        With ``near_arrival_m``, two beacon labels in a row at or under that distance
+        also count as arrival, and so does such a label when time runs out. A
+        neighbor who keeps walking shows the prompt only for a moment; the caller's
+        approach step does the last turn and step.
+        """
         with task_movement():
-            return self._navigate(target_name, timeout_s=timeout_s, arrival_check_fn=arrival_check_fn)
+            return self._navigate(
+                target_name, timeout_s=timeout_s, arrival_check_fn=arrival_check_fn, near_arrival_m=near_arrival_m,
+            )
 
     def _navigate(
         self,
@@ -899,6 +930,7 @@ class BeaconNavigator:
         *,
         timeout_s: float,
         arrival_check_fn: Callable[[np.ndarray], bool] | None,
+        near_arrival_m: float | None = None,
     ) -> bool:
         if self._beacon_tpl is None:
             self.runtime.log("缺少寻路信标模板（nav/beacon_bullseye.png），无法执行自动寻路。")
@@ -933,6 +965,8 @@ class BeaconNavigator:
         last_sprint_cancel_at = -1e9
         last_beacon_at = 0.0
         nudged_after_loss = False
+        last_near_check_at = 0.0
+        near_reads = 0
 
         try:
             while not self.runtime.stopped and task_time.monotonic() < deadline:
@@ -1050,6 +1084,15 @@ class BeaconNavigator:
                 nudged_after_loss = False
                 bx, by, _ = beacon
                 err_x = float(bx - 640)
+
+                if near_arrival_m is not None and now - last_near_check_at >= NEAR_CHECK_GAP_S:
+                    last_near_check_at = now
+                    meters = self.beacon_meters(frame, beacon)
+                    near_reads = near_reads + 1 if meters is not None and meters <= near_arrival_m else 0
+                    if near_reads >= 2:
+                        adapter.release()
+                        self.runtime.log(f"信标显示 {meters:g} 米，视为已到达。")
+                        return True
 
                 # Auto-verify camera Y-axis polarity (handles inverted vertical mouse settings gracefully).
                 if pending_pitch is not None:
@@ -1244,43 +1287,78 @@ class BeaconNavigator:
                 wall_time.sleep(0.10)
         finally:
             adapter.release()
+        if near_arrival_m is not None and not self.runtime.stopped:
+            meters = self.beacon_meters(self.runtime.capture())
+            if meters is not None and meters <= near_arrival_m:
+                self.runtime.log(f"寻路超时，但信标显示 {meters:g} 米，视为已到达。")
+                return True
         return False
+
+
+def parse_beacon_meters(text: str) -> float | None:
+    """``0m`` / ``12 m`` / ``3米`` under the beacon. Unlike the ring label, 0 is a real reading."""
+    match = _BEACON_METERS_RE.search(_ZERO_BEFORE_M_RE.sub("0", text or ""))
+    return float(match.group(1)) if match else None
 
 
 _QUEST_TRACK_KEYWORDS = ("追踪", "Track", "追蹤", "追跡")
 # Map view above the neighbor portraits and below the header.
 _MAP_PIN_ROI = (100, 80, 1080, 400)
+# Gold of the quest pin's ring (hue about 40-60 degrees); orange player arrow and lime grass fall outside.
+_PIN_HSV_LO = (17, 140, 170)
+_PIN_HSV_HI = (32, 255, 255)
+_PIN_MIN_PX = 12
+_PIN_MAX_PX = 56
+
+
+def find_map_quest_pin(frame: np.ndarray | None) -> tuple[int, int] | None:
+    """Center of the quest pin on the open map: a round gold ring with a hollow (dark) middle.
+
+    Lime grass and sand sit next to gold in hue, and grass patches are far larger
+    than the pin, so blobs are scored by roundness and a dark middle, not by size.
+    """
+    if frame is None or getattr(frame, "ndim", 0) != 3:
+        return None
+    x0, y0, width, height = _MAP_PIN_ROI
+    crop = frame[y0 : min(frame.shape[0], y0 + height), x0 : min(frame.shape[1], x0 + width)]
+    if crop.size == 0:
+        return None
+    hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV)
+    gold = cv2.inRange(hsv, _PIN_HSV_LO, _PIN_HSV_HI)
+    contours, _ = cv2.findContours(gold, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    best: tuple[float, int, int] | None = None
+    for contour in contours:
+        bx, by, bw, bh = cv2.boundingRect(contour)
+        if not (_PIN_MIN_PX <= bw <= _PIN_MAX_PX and _PIN_MIN_PX <= bh <= _PIN_MAX_PX):
+            continue
+        if not 0.7 <= bw / float(bh) <= 1.4:
+            continue
+        perimeter = float(cv2.arcLength(contour, True))
+        if perimeter <= 0:
+            continue
+        roundness = 4.0 * np.pi * float(cv2.contourArea(contour)) / (perimeter * perimeter)
+        if roundness < 0.55:
+            continue
+        cx, cy = bx + bw // 2, by + bh // 2
+        r = max(1, min(bw, bh) // 6)
+        middle = (slice(cy - r, cy + r + 1), slice(cx - r, cx + r + 1))
+        if float((gold[middle] > 0).mean()) > 0.5:
+            continue
+        ring_v = float(hsv[by : by + bh, bx : bx + bw, 2][gold[by : by + bh, bx : bx + bw] > 0].mean())
+        darkness = max(0.0, 1.0 - float(hsv[middle][..., 2].mean()) / max(ring_v, 1.0))
+        score = roundness + 0.5 * darkness
+        if best is None or score > best[0]:
+            best = (score, x0 + cx, y0 + cy)
+    return (best[1], best[2]) if best is not None else None
 
 
 def _click_yellow_map_pin(runtime: Runtime) -> bool:
-    """Click a yellow quest pin on the open map, if one is visible."""
-    frame = runtime.capture()
-    if frame is None or getattr(frame, "ndim", 0) != 3:
+    """Click the quest pin on the open map, if one is visible."""
+    pin = find_map_quest_pin(runtime.capture())
+    if pin is None:
+        runtime.log("地图上没有找到任务图标（金色圆环）。")
         return False
-    x0, y0, width, height = _MAP_PIN_ROI
-    y1 = min(frame.shape[0], y0 + height)
-    x1 = min(frame.shape[1], x0 + width)
-    crop = frame[y0:y1, x0:x1]
-    if crop.size == 0:
-        return False
-    hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV)
-    yellow = cv2.inRange(hsv, (18, 110, 170), (36, 255, 255))
-    contours, _ = cv2.findContours(yellow, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-    best = None
-    best_area = 0.0
-    for contour in contours:
-        area = float(cv2.contourArea(contour))
-        if area < 40 or area > 2500:
-            continue
-        bx, by, bw, bh = cv2.boundingRect(contour)
-        if bw < 6 or bh < 6 or bw > 70 or bh > 70:
-            continue
-        if area > best_area:
-            best_area = area
-            best = (x0 + bx + bw // 2, y0 + by + bh // 2)
-    if best is None:
-        return False
-    runtime.click(best[0], best[1], post_delay=0.45)
+    runtime.click(pin[0], pin[1], post_delay=0.7)
     return True
 
 
@@ -1342,6 +1420,7 @@ def navigate_to_named_neighbor(
     *,
     timeout_s: float = 70.0,
     category: str = "友邻",
+    near_arrival_m: float | None = None,
 ) -> str:
     """Open the map, track ``target_name``, and walk the cyan bullseye.
 
@@ -1353,7 +1432,7 @@ def navigate_to_named_neighbor(
     runtime.log(f"开始自动寻路寻找友邻「{target_name}」……")
     if not start_map_tracking(runtime, target_name, category=category):
         return "map_track_failed"
-    if BeaconNavigator(runtime).navigate_to(target_name, timeout_s=timeout_s):
+    if BeaconNavigator(runtime).navigate_to(target_name, timeout_s=timeout_s, near_arrival_m=near_arrival_m):
         runtime.log(f"【自动寻路】已到达「{target_name}」身边。")
         return "reached"
     runtime.log(f"【自动寻路】未能在限时内到达「{target_name}」，请检查周边地形。")
