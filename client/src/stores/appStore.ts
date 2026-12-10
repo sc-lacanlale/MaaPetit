@@ -19,6 +19,8 @@ import {
   unregisterCustomAccent,
 } from '@/themes';
 import type {
+  FishingOverlayPosition,
+  FishingOverlaySettings,
   HdrCaptureMode,
   LegacyActionConfig,
   MirrorChyanSettings,
@@ -31,6 +33,7 @@ import {
   DEFAULT_MAX_LOGS_PER_INSTANCE,
   defaultAddTaskPanelHeight,
   defaultExternalNotificationSettings,
+  defaultFishingOverlaySettings,
   defaultMirrorChyanSettings,
   normalizeAutoUpdateInterval,
   defaultAccentColor,
@@ -109,6 +112,45 @@ import {
 
 function normalizeHdrCaptureMode(raw: unknown): HdrCaptureMode {
   return raw === 'force' || raw === 'off' ? raw : 'auto';
+}
+
+const VALID_OVERLAY_POSITIONS: readonly FishingOverlayPosition[] = [
+  'top-right',
+  'top-left',
+  'bottom-right',
+  'bottom-left',
+  'top-center',
+  'bottom-center',
+  'custom',
+];
+
+function normalizeFishingOverlaySettings(raw?: Partial<FishingOverlaySettings> | null): FishingOverlaySettings {
+  if (!raw || typeof raw !== 'object') {
+    return { ...defaultFishingOverlaySettings };
+  }
+  const position = VALID_OVERLAY_POSITIONS.includes(raw.position as FishingOverlayPosition)
+    ? (raw.position as FishingOverlayPosition)
+    : defaultFishingOverlaySettings.position;
+  const showMode = raw.showMode === 'always' ? 'always' : 'fishing';
+  const rawOpacity = Number(raw.opacity);
+  const opacity = Number.isFinite(rawOpacity)
+    ? Math.max(45, Math.min(95, Math.round(rawOpacity)))
+    : defaultFishingOverlaySettings.opacity;
+  const customX =
+    typeof raw.customX === 'number' && Number.isFinite(raw.customX) ? Math.round(raw.customX) : undefined;
+  const customY =
+    typeof raw.customY === 'number' && Number.isFinite(raw.customY) ? Math.round(raw.customY) : undefined;
+
+  return {
+    enabled: Boolean(raw.enabled),
+    showMode,
+    position,
+    ...(customX !== undefined ? { customX } : {}),
+    ...(customY !== undefined ? { customY } : {}),
+    collapsed: Boolean(raw.collapsed),
+    clickThroughLocked: Boolean(raw.clickThroughLocked),
+    opacity,
+  };
 }
 
 function clampHdrBrightness(raw: unknown): number {
@@ -1636,6 +1678,7 @@ export const useAppStore = create<AppState>()(
         minimizeToTray: config.settings.minimizeToTray ?? false,
         hdrCaptureMode: normalizeHdrCaptureMode(config.settings.hdrCaptureMode),
         hdrBrightness: clampHdrBrightness(config.settings.hdrBrightness),
+        fishingOverlay: normalizeFishingOverlaySettings(config.settings.fishingOverlay),
         onboardingCompleted: config.settings.onboardingCompleted ?? false,
         setupVersion: config.settings.setupVersion ?? 0,
         preflightAcks: config.settings.preflightAcks ?? [],
@@ -2276,6 +2319,25 @@ export const useAppStore = create<AppState>()(
       });
     },
 
+    // 钓鱼数据悬浮窗设置
+    fishingOverlay: { ...defaultFishingOverlaySettings },
+    setFishingOverlay: (patch) =>
+      set((state) => ({
+        fishingOverlay: normalizeFishingOverlaySettings({
+          ...state.fishingOverlay,
+          ...patch,
+        }),
+      })),
+    resetFishingOverlayPosition: () =>
+      set((state) => ({
+        fishingOverlay: normalizeFishingOverlaySettings({
+          ...state.fishingOverlay,
+          position: 'top-right',
+          customX: undefined,
+          customY: undefined,
+        }),
+      })),
+
     // 新用户引导
     onboardingCompleted: false,
     setOnboardingCompleted: (completed) => set({ onboardingCompleted: completed }),
@@ -2753,6 +2815,7 @@ function generateConfig(): MxuConfig {
           minimizeToTray: state.minimizeToTray,
           hdrCaptureMode: state.hdrCaptureMode,
           hdrBrightness: state.hdrBrightness,
+          fishingOverlay: state.fishingOverlay,
           onboardingCompleted: state.onboardingCompleted,
           setupVersion: state.setupVersion,
           preflightAcks: state.preflightAcks,
@@ -2892,6 +2955,7 @@ useAppStore.subscribe(
       minimizeToTray: state.minimizeToTray,
       hdrCaptureMode: state.hdrCaptureMode,
       hdrBrightness: state.hdrBrightness,
+      fishingOverlay: state.fishingOverlay,
       onboardingCompleted: state.onboardingCompleted,
       setupVersion: state.setupVersion,
       preflightAcks: state.preflightAcks,
