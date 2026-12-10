@@ -25,6 +25,13 @@ export const explorationFeatures = [
     defaultValue: false,
   },
   {
+    key: 'AssistAutoSprint',
+    category: 'explore' as ExplorationCategory,
+    label: '自动疾跑',
+    description: '游戏在前台时，移动中识别右下角跑步图标，自动按 Shift 疾跑。开启后地图寻路和「跟随任务」在长距离时也会疾跑。',
+    defaultValue: false,
+  },
+  {
     key: 'AssistAutoEat',
     category: 'explore' as ExplorationCategory,
     label: '自动吃食物',
@@ -85,6 +92,13 @@ export const explorationFeatures = [
 export type ExplorationFeature = typeof explorationFeatures[number]['key'];
 export type ExplorationSettings = Record<ExplorationFeature, boolean>;
 export const EXPLORATION_INSTANCE_ID = 'maapetit-exploration';
+
+/** Auto-Sprint goes out with every task, so map navigation and Auto Quest follow the resident switch. */
+export function residentSprintOverride(settings: Partial<ExplorationSettings>): Record<string, unknown> {
+  return {
+    MaaPetit_Assist_AutoSprint: { custom_action_param: { value: settings.AssistAutoSprint === true } },
+  };
+}
 
 export function normalizeExplorationSettings(
   saved?: Partial<ExplorationSettings>,

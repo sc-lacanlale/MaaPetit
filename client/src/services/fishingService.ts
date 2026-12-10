@@ -99,7 +99,7 @@ async function run(signal: AbortSignal) {
     state.registerEntryTaskName('MaaPetit_Fishing', '当前位置钓鱼');
     submitted = true;
     const ids = await maaService.startTasks(INSTANCE_ID, [{ entry: 'MaaPetit_Fishing', task_name: 'current_fishing', selected_task_id: INSTANCE_ID,
-      pipeline_override: generateTaskPipelineOverride(task, definition, controller.name, resource.name, state.globalOptionValues) }],
+      pipeline_override: generateTaskPipelineOverride(task, definition, controller.name, resource.name, state.globalOptionValues, state.explorationSettings) }],
     normalizeAgentConfigs(pi.agent), state.basePath, state.tcpCompatMode, envs, { name: controller.name, type: controller.type });
     ids.forEach((value) => state.registerTaskIdName(value, '当前位置钓鱼'));
     if (ids.length !== 1) throw new Error('钓鱼任务提交失败。');

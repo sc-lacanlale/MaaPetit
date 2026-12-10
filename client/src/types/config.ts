@@ -2,6 +2,7 @@
 
 import type { ActionConfig, OptionValue } from './interface';
 import type { AccentColor, CustomAccent } from '@/themes/types';
+import type { MinimapSettings } from '@/windows/minimapTypes';
 
 export const DEFAULT_MAX_LOGS_PER_INSTANCE = 500;
 
@@ -213,6 +214,48 @@ export const defaultExternalNotificationSettings: ExternalNotificationSettings =
 /** Windows HDR 画面兼容采集模式（仅影响助手内部采集，不修改系统或游戏 HDR）。 */
 export type HdrCaptureMode = 'auto' | 'force' | 'off';
 
+/** 钓鱼悬浮窗位置预设（custom 表示用户自由拖动后的自定义偏移） */
+export type FishingOverlayPosition =
+  | 'top-right'
+  | 'top-left'
+  | 'bottom-right'
+  | 'bottom-left'
+  | 'top-center'
+  | 'bottom-center'
+  | 'custom';
+
+/** 钓鱼悬浮窗显示时机 */
+export type FishingOverlayShowMode = 'fishing' | 'always';
+
+/** 钓鱼数据悬浮窗设置 */
+export interface FishingOverlaySettings {
+  /** 是否启用屏幕钓鱼数据悬浮窗（默认关闭） */
+  enabled: boolean;
+  /** 显示时机：仅钓鱼挂机时显示 / 常驻显示 */
+  showMode: FishingOverlayShowMode;
+  /** 停靠位置预设或自由拖动自定义位置 */
+  position: FishingOverlayPosition;
+  /** 自定义位置下相对游戏窗口客户区左上角的逻辑像素 X 偏移 */
+  customX?: number;
+  /** 自定义位置下相对游戏窗口客户区左上角的逻辑像素 Y 偏移 */
+  customY?: number;
+  /** 是否收起为单行紧凑条 */
+  collapsed: boolean;
+  /** 鼠标穿透锁定：true 全窗穿透（按住 Alt 悬停抬头临时解锁）；false 智能抬头交互 */
+  clickThroughLocked: boolean;
+  /** 背景不透明度百分比（45-95，默认 84） */
+  opacity: number;
+}
+
+export const defaultFishingOverlaySettings: FishingOverlaySettings = {
+  enabled: false,
+  showMode: 'fishing',
+  position: 'top-right',
+  collapsed: false,
+  clickThroughLocked: false,
+  opacity: 84,
+};
+
 // 应用设置
 export interface AppSettings {
   exploration?: import('./exploration').ExplorationSettings;
@@ -254,6 +297,8 @@ export interface AppSettings {
   runResultWebhook?: string;
   externalNotification?: ExternalNotificationSettings; // 外部通知设置（多渠道 + 投递条件）
   hotkeys?: HotkeySettings; // 快捷键设置
+  /** 独立透明悬浮小地图窗口几何与交互偏好 */
+  minimap?: MinimapSettings;
   tcpCompatMode?: boolean; // 通信兼容模式，强制使用 TCP 而非 IPC
   webServerEnabled?: boolean; // Web 服务器是否启用（默认 false，重启生效）
   allowLanAccess?: boolean; // Web UI 允许局域网访问（绑定 0.0.0.0，重启生效）
@@ -272,6 +317,8 @@ export interface AppSettings {
   hdrCaptureMode?: HdrCaptureMode;
   /** Windows HDR 色调映射亮度补偿百分比（50-150，默认 100） */
   hdrBrightness?: number;
+  /** 钓鱼数据悬浮窗设置（屏幕半透明 HUD） */
+  fishingOverlay?: FishingOverlaySettings;
   /** 是否开启海岸与天气视觉采样上报（帮助改进软件），默认 true；调试 / 开发版本强制关闭 */
   helpImproveCoastalSamples?: boolean;
   /** 是否开启祝福闪光匿名统计上报（帮助改进软件），默认 true */

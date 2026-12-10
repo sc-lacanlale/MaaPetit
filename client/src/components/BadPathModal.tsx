@@ -1,10 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Download, FolderOpen, PackageX } from 'lucide-react';
 import { exit } from '@tauri-apps/plugin-process';
+import { UPDATE_RELEASES_URL as RELEASES_URL } from '@/services/updateSource';
 
 export type BadPathType = 'root' | 'temp' | 'patch' | 'incomplete';
-
-const RELEASES_URL = 'https://github.com/architect9331/MaaPetit/releases';
 
 interface BadPathModalProps {
   show: boolean;

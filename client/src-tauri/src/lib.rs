@@ -7,7 +7,7 @@ mod tray;
 mod web_server;
 pub mod ws_broadcast;
 
-use commands::{AppConfigState, MaaState};
+use commands::{AppConfigState, MaaState, MinimapState};
 use std::sync::Arc;
 use tauri::Manager;
 use tauri_plugin_log::{RotationStrategy, Target, TargetKind, TimezoneStrategy};
@@ -212,6 +212,7 @@ pub fn run() {
             }
 
             app.manage(maa_state);
+            app.manage(Arc::new(MinimapState::default()));
 
             // 创建主窗口前清理可重建的 WebView2 磁盘缓存（此时 WebView2 尚未锁定文件）
             if let Ok(data_dir) = commands::utils::get_app_data_dir() {
@@ -282,6 +283,12 @@ pub fn run() {
             commands::account_state::get_account_state,
             commands::fishing_stats::get_fishing_stats,
             commands::fishing_stats::clear_fishing_stats,
+            commands::fishing_overlay::sync_fishing_overlay,
+            commands::fishing_overlay::get_fishing_overlay_config,
+            commands::fishing_overlay::fishing_overlay_set_size,
+            commands::fishing_overlay::fishing_overlay_begin_drag,
+            commands::fishing_overlay::fishing_overlay_finish_drag,
+            commands::fishing_overlay::fishing_overlay_focus_game,
             commands::user_routes::list_routes,
             commands::user_routes::save_user_route,
             commands::user_routes::delete_user_route,
@@ -345,11 +352,10 @@ pub fn run() {
             commands::state::push_log,
             commands::state::get_all_logs,
             commands::state::clear_instance_logs,
-            // 凭据与 MirrorChyan 更新命令（secret 只存在系统凭据库）
+            // 凭据命令（secret 只存在系统凭据库）
             commands::credential::set_credential,
             commands::credential::delete_credential,
             commands::credential::credential_status,
-            commands::mirrorchyan::check_mirrorchyan_update,
             // 更新安装命令
             commands::update::extract_zip,
             commands::update::check_changes_json,
@@ -410,6 +416,23 @@ pub fn run() {
             // 匿名遥测命令
             commands::telemetry::telemetry_init,
             commands::telemetry::telemetry_set_enabled,
+            // 透明置顶悬浮小地图命令
+            commands::minimap::open_minimap_window,
+            commands::minimap::close_minimap_window,
+            commands::minimap::set_minimap_edit_mode,
+            commands::minimap::get_minimap_edit_mode,
+            commands::minimap::set_minimap_window_mode,
+            commands::minimap::set_minimap_allow_capture,
+            commands::minimap::save_minimap_screenshot,
+            commands::minimap::set_minimap_auto_show,
+            commands::minimap::sync_minimap_settings,
+            commands::minimap::get_minimap_settings,
+            commands::minimap::get_minimap_snapshot,
+            commands::minimap::list_cached_islands,
+            commands::minimap::get_minimap_island_objects,
+            commands::minimap::get_minimap_pano_data_url,
+            commands::minimap::get_minimap_overrides,
+            commands::minimap::save_minimap_overrides,
         ]))
         .on_window_event(|window, event| {
             if window.label() != "main" {
@@ -422,8 +445,9 @@ pub fn run() {
                         api.prevent_close();
                     }
                 }
-                // 窗口销毁时清理所有 agent 子进程
+                // 窗口销毁时清理所有 agent 子进程与悬浮窗
                 tauri::WindowEvent::Destroyed => {
+                    commands::fishing_overlay::destroy_overlay(window.app_handle());
                     if let Some(state) = window.try_state::<Arc<MaaState>>() {
                         state.cleanup_all_agent_children();
                     }

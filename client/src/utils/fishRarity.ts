@@ -222,7 +222,7 @@ const OCR_FISH_ALIASES: Record<string, string> = {
   玫瑰鲃: '玫瑰鿕',
 };
 
-function normalizeFishLookupName(name: string): string {
+export function normalizeFishLookupName(name: string): string {
   const trimmed = name.trim();
   if (!trimmed) return '';
   if (

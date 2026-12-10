@@ -789,15 +789,16 @@ class BazaarBridgeFishingAction(CustomAction):
                     occluded_hud_streak = 0
                 if friend_hit or rod_occluded:
                     cleared, after_pop = dismiss_fishing_blocking_popup(runtime, frame)
+                    occluded_hud_streak = 0
                     if cleared:
                         tab_return_streak = 0
                         never_close_streak = 0
                         swimming_away_streak = 0
                         late_empty_streak = 0
-                        occluded_hud_streak = 0
                         if after_pop is not None:
                             frame = after_pop
                         continue
+                    last_popup_check_at = now_b + 3.8
             if vision.tool_tab_ready and (now_b - bite_start) >= 1.8:
                 if vision.is_tool_visible(frame):
                     tab_return_streak += 1
@@ -1143,6 +1144,7 @@ class BazaarBridgeFishingAction(CustomAction):
         skip_zones: list[tuple[float, float, float]] = []
         consecutive_misses = 0
         last_net_check_at = 0.0
+        post_eat_hunger_grace_until = -1e9
 
         while not runtime.stopped:
             if max_catches > 0 and (catches + catches_added) >= max_catches:
@@ -1191,20 +1193,23 @@ class BazaarBridgeFishingAction(CustomAction):
                 if cleared:
                     continue
 
-            can_cont, eat_inc, frame = self._ensure_stamina(
-                runtime,
-                adapter,
-                food_vision,
-                frame,
-                auto_eat=auto_eat,
-                fishing_vision=fishing_vision,
-                dialogue_detector=detector,
-            )
-            eats_added += eat_inc
-            if stats is not None:
-                stats["eats"] += eat_inc
-            if not can_cont:
-                return ("stop", catches_added, casts_added, eats_added)
+            if task_time.monotonic() >= post_eat_hunger_grace_until:
+                can_cont, eat_inc, frame = self._ensure_stamina(
+                    runtime,
+                    adapter,
+                    food_vision,
+                    frame,
+                    auto_eat=auto_eat,
+                    fishing_vision=fishing_vision,
+                    dialogue_detector=detector,
+                )
+                eats_added += eat_inc
+                if stats is not None:
+                    stats["eats"] += eat_inc
+                if not can_cont:
+                    return ("stop", catches_added, casts_added, eats_added)
+                if eat_inc > 0:
+                    post_eat_hunger_grace_until = task_time.monotonic() + 5.0
 
             if avoid_competition:
                 other_hit = self._confirm_other_player_cast(
@@ -1475,10 +1480,17 @@ class BazaarBridgeFishingAction(CustomAction):
                         stats["gold_catches"] += 1
                 if stats_tracker is not None:
                     stats_tracker.note_catch_rarity(c_name, c_rarity)
-                    if getattr(self, "_last_catch_radiant", False):
+                    is_radiant_catch = bool(getattr(self, "_last_catch_radiant", False))
+                    if is_radiant_catch:
                         stats_tracker.note_catch_radiant(c_name)
                     if getattr(self, "_last_catch_new", False):
                         stats_tracker.new_catches += 1
+                    stats_tracker.note_last_catch(
+                        c_name,
+                        rarity=c_rarity,
+                        is_radiant=is_radiant_catch,
+                        cast_no=casts + casts_added,
+                    )
                     stats_tracker.sync(
                         casts=casts + casts_added,
                         catches=catches + catches_added,

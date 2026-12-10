@@ -26,12 +26,14 @@ mod diagnostic_images;
 mod diagnostic_upload;
 pub mod download;
 pub mod file_ops;
+pub mod fishing_overlay;
 pub mod fishing_stats;
 mod library_diagnostics;
 pub mod maa_agent;
 pub mod maa_core;
 pub mod maa_library;
-pub mod mirrorchyan;
+pub mod minimap;
+mod minimap_logic;
 pub mod notification;
 pub mod pearpal;
 pub mod project_patch;
@@ -50,6 +52,7 @@ mod window_diagnostics;
 
 // 重新导出类型（供 lib.rs 使用）
 pub use app_config::AppConfigState;
+pub use minimap::MinimapState;
 pub use types::MaaState;
 
 // 重新导出辅助函数（供 lib.rs 使用）

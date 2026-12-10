@@ -11,6 +11,7 @@ import type {
   OptionDefinition,
 } from '@/types/interface';
 import { isMxuSpecialTask, getMxuSpecialTask } from '@/types/specialTasks';
+import { residentSprintOverride, type ExplorationSettings } from '@/types/exploration';
 import { resolveCompatTaskDef } from '@/types/pretasks';
 import { loggers } from './logger';
 import { findSwitchCase } from './optionHelpers';
@@ -507,7 +508,7 @@ const collectOptionOverrides = (
  * 为单个任务生成 pipeline override JSON
  * 返回数组格式的 JSON 字符串，自定义动作参数先合并，其余字段保留顺序覆盖语义。
  *
- * v2.3.0 覆盖顺序：global_option < resource.option < controller.option < task.option
+ * v2.3.0 覆盖顺序：常驻辅助共享开关 < global_option < resource.option < controller.option < task.option
  */
 export const generateTaskPipelineOverride = (
   selectedTask: SelectedTask,
@@ -515,6 +516,7 @@ export const generateTaskPipelineOverride = (
   controllerName?: string,
   resourceName?: string,
   globalOptionValues?: Record<string, OptionValue>,
+  explorationSettings?: Partial<ExplorationSettings>,
 ): string => {
   // 处理 MXU 内置特殊任务
   if (isMxuSpecialTask(selectedTask.taskName)) {
@@ -537,6 +539,10 @@ export const generateTaskPipelineOverride = (
   const overrides: Record<string, unknown>[] = [];
   const taskDef = resolveCompatTaskDef(projectInterface, selectedTask.taskName);
   if (!taskDef) return '[]';
+
+  if (explorationSettings) {
+    overrides.push(residentSprintOverride(explorationSettings));
+  }
 
   // 添加任务自身的 pipeline_override
   if (taskDef.pipeline_override) {

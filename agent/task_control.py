@@ -17,6 +17,9 @@ from diagnostics import FailureEvidence
 from performance import count
 
 
+_MOUSE_MOTION_SPEEDS = {"instant", "brisk", "natural", "relaxed"}
+
+
 class TaskStopped(NavigationError):
     def __init__(self, message: str = "任务已停止。") -> None:
         super().__init__(localize_log(message))
@@ -119,6 +122,16 @@ class ForegroundSession:
 
     def background_mode(self):
         return self._focus_lost_mode() == "background"
+
+    def mouse_motion_speed(self):
+        """Live `MouseMotionSpeed` global-option value consumed by `navigation.controller`."""
+        try:
+            speed = str(node_action_params(self.context, "MaaPetit_MouseMotion").get("speed")
+                        or "instant").strip().lower()
+            return speed if speed in _MOUSE_MOTION_SPEEDS else "instant"
+        except Exception:
+            traceback.print_exc()
+            return "instant"
 
     def window_closed(self):
         """Stop the queue: every task after a closed game could only fail too.
