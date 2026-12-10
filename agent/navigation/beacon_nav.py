@@ -873,7 +873,7 @@ class BeaconNavigator:
 
         With ``near_arrival_m``, two beacon labels in a row at or under that distance
         also count as arrival, and so does such a label when time runs out. A
-        neighbor who keeps walking shows her prompt only for a moment; the caller's
+        neighbor who keeps walking shows the prompt only for a moment; the caller's
         approach step does the last turn and step.
         """
         if self._beacon_tpl is None:

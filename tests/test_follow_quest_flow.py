@@ -128,6 +128,8 @@ def _run(world: _World, runtime: _Runtime | None = None, **param):
             ("relative_camera", lambda *_a, **_k: None),
         ):
             stack.enter_context(mock.patch.object(fq_mod, target, value))
+        if hasattr(fq_mod, "auto_sprint_enabled"):
+            stack.enter_context(mock.patch.object(fq_mod, "auto_sprint_enabled", lambda _context: False))
         options = {"max_objectives": 2, **param}
         ok = fq_mod.FollowQuestMarkerAction().run(
             object(), SimpleNamespace(custom_action_param=options, node_name="MaaPetit_FollowQuest"),
