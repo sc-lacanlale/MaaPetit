@@ -1834,6 +1834,10 @@ export default {
   appShell: {
     subtitle: "MaaFramework 下一代通用 GUI",
     frameworkLoaded: "框架加載成功",
+    narrowViews: "檢視",
+    narrowTasks: "任務",
+    narrowLogs: "日誌",
+    narrowAssist: "輔助",
   },
   appearance: {
     zhCN: "簡體中文",

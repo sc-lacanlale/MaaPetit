@@ -959,7 +959,7 @@ export function TaskItem({ instanceId, task }: TaskItemProps) {
           isAnimating && 'animate-task-slide-in',
         )}
       >
-        <div className="flex items-center gap-2 px-3 py-1.5">
+        <div className="flex items-center gap-1.5 px-2.5 py-1.5 sm:gap-2 sm:px-3">
           {/* 复选框 - 紧凑模式下禁用 */}
           <label className="flex items-center cursor-not-allowed opacity-40">
             <input
@@ -1008,13 +1008,13 @@ export function TaskItem({ instanceId, task }: TaskItemProps) {
       )}
 
       {/* 任务头部 */}
-      <div className="flex items-center gap-2 p-3">
+      <div className="flex items-center gap-1.5 px-2.5 py-2 sm:gap-2 sm:p-3">
         {/* 拖拽手柄 */}
         <div
           {...attributes}
           {...(canReorder ? listeners : {})}
           className={clsx(
-            'p-1 rounded-lg',
+            'p-0.5 sm:p-1 rounded-lg shrink-0',
             canReorder
               ? 'cursor-grab active:cursor-grabbing hover:bg-bg-hover'
               : 'cursor-not-allowed opacity-30',
@@ -1065,7 +1065,7 @@ export function TaskItem({ instanceId, task }: TaskItemProps) {
               <div
                 className={clsx(
                   'flex items-center gap-1 min-w-0 overflow-hidden',
-                  canExpand && 'max-w-[45%] shrink-0',
+                  canExpand && 'sm:max-w-[45%] sm:shrink-0',
                   isInstanceRunning || isIncompatible ? 'cursor-not-allowed' : 'cursor-pointer',
                 )}
                 onClick={handleNameClick}
@@ -1116,9 +1116,14 @@ export function TaskItem({ instanceId, task }: TaskItemProps) {
                   className="flex-1 min-w-0 flex items-center self-stretch min-h-[28px] cursor-pointer"
                   title={task.expanded ? t('taskItem.collapse') : t('taskItem.expand')}
                 >
-                  {/* 选项预览标签 - 未展开时显示：不兼容时显示警告，否则显示选项预览 */}
+                  {/* 选项预览标签 - 未展开时显示：不兼容时显示警告，否则宽屏显示同行选项预览 */}
                   {!task.expanded && (
-                    <div className="flex-1 min-w-0 flex flex-wrap items-center gap-x-1.5 gap-y-1 mx-2 py-0.5">
+                    <div
+                      className={clsx(
+                        'flex-1 min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 mx-2 py-0.5',
+                        isIncompatible ? 'flex' : 'hidden sm:flex',
+                      )}
+                    >
                       {isIncompatible ? (
                         <Tooltip content={supportedControllerHint || undefined}>
                           <span className="inline-flex items-center gap-1 px-1.5 py-0.5 text-xs text-warning">
@@ -1197,7 +1202,7 @@ export function TaskItem({ instanceId, task }: TaskItemProps) {
           style={{ gridTemplateRows: task.expanded ? '1fr' : '0fr' }}
         >
           <div className={clsx('min-h-0', task.expanded ? 'overflow-visible' : 'overflow-hidden')}>
-            <div className="border-t border-border bg-bg-primary px-4 py-3 rounded-b-xl">
+            <div className="border-t border-border bg-bg-primary px-3 py-2.5 sm:px-4 sm:py-3 rounded-b-xl">
               {hasDescription && (
                 <div className={clsx((hasOptions || isIncompatible) && 'mb-3')}>
                   <DescriptionContent

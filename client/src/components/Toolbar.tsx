@@ -80,6 +80,7 @@ import { wardrobeBusy } from '@/services/wardrobeService';
 import { fishingBusy } from '@/services/fishingService';
 import { isTaskSelectedForRun, filterTasksForRun } from '@/utils/taskRunFilter';
 import { isTaskAvailable } from '@/utils/developerTasks';
+import { resolveToolbarStartState } from '@/utils/narrowLayout';
 import { isTauri } from '@/utils/paths';
 import { onStateChanged } from '@/services/wsService';
 import { buildPiEnvVars } from '@/utils/piEnv';
@@ -1834,74 +1835,89 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
     return undefined;
   };
 
+  const startButtonState = resolveToolbarStartState({
+    isStopping,
+    isRunning: isStartStopRunning,
+    isStarting,
+    isDisabled,
+    labels: {
+      stopping: t('taskList.stoppingTasks'),
+      stop: t('taskList.stopTasks'),
+      starting: getStartButtonText(),
+      start: t('taskList.startTasks'),
+    },
+  });
+
+  const leftActions = [
+    {
+      key: 'select-all',
+      onClick: handleSelectAll,
+      disabled: tasks.length === 0,
+      active: false,
+      label: allEnabled ? t('taskList.deselectAll') : t('taskList.selectAll'),
+      Icon: allEnabled ? CheckSquare : Square,
+    },
+    {
+      key: 'collapse-all',
+      onClick: handleCollapseAll,
+      disabled: tasks.length === 0,
+      active: false,
+      label: anyExpanded ? t('taskList.collapseAll') : t('taskList.expandAll'),
+      Icon: anyExpanded ? ChevronsDownUp : ChevronsUpDown,
+    },
+    {
+      key: 'add-task',
+      id: 'add-task-button',
+      onClick: onToggleAddPanel,
+      disabled: false,
+      active: showAddPanel,
+      label: t('taskList.addTask'),
+      Icon: Plus,
+    },
+  ];
+
+  const startToneClass = {
+    warning: 'bg-warning text-white',
+    error: 'bg-error hover:bg-error/90 text-white',
+    success: 'bg-success text-white',
+    disabled: 'bg-bg-active text-text-tertiary cursor-not-allowed',
+    accent: 'bg-accent hover:bg-accent-hover text-on-accent',
+  }[startButtonState.tone];
+
   return (
     <div
       className={clsx(
-        'flex items-center justify-between px-3 py-2 bg-bg-secondary border-t border-border',
+        'flex shrink-0 items-center justify-between gap-2 px-2 py-1.5 sm:px-3 sm:py-2 bg-bg-secondary border-t border-border',
         className,
       )}
     >
       {/* 左侧工具按钮 */}
-      <div className="flex items-center gap-1">
-        {/* 全选/取消全选 */}
-        <button
-          onClick={handleSelectAll}
-          disabled={tasks.length === 0}
-          className={clsx(
-            'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm transition-colors',
-            tasks.length === 0
-              ? 'text-text-muted cursor-not-allowed'
-              : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary',
-          )}
-          title={allEnabled ? t('taskList.deselectAll') : t('taskList.selectAll')}
-        >
-          {allEnabled ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4" />}
-          <span className="hidden sm:inline">
-            {allEnabled ? t('taskList.deselectAll') : t('taskList.selectAll')}
-          </span>
-        </button>
-
-        {/* 展开/折叠 */}
-        <button
-          onClick={handleCollapseAll}
-          disabled={tasks.length === 0}
-          className={clsx(
-            'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm transition-colors',
-            tasks.length === 0
-              ? 'text-text-muted cursor-not-allowed'
-              : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary',
-          )}
-          title={anyExpanded ? t('taskList.collapseAll') : t('taskList.expandAll')}
-        >
-          {anyExpanded ? (
-            <ChevronsDownUp className="w-4 h-4" />
-          ) : (
-            <ChevronsUpDown className="w-4 h-4" />
-          )}
-          <span className="hidden sm:inline">
-            {anyExpanded ? t('taskList.collapseAll') : t('taskList.expandAll')}
-          </span>
-        </button>
-
-        {/* 添加任务 */}
-        <button
-          id="add-task-button"
-          onClick={onToggleAddPanel}
-          className={clsx(
-            'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm transition-colors',
-            showAddPanel
-              ? 'bg-accent/10 text-accent'
-              : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary',
-          )}
-          title={t('taskList.addTask')}
-        >
-          <Plus className="w-4 h-4" />
-          <span className="hidden sm:inline">{t('taskList.addTask')}</span>
-        </button>
+      <div className="flex min-w-0 items-center gap-1">
+        {leftActions.map(({ key, id, onClick, disabled, active, label, Icon }) => (
+          <button
+            key={key}
+            id={id}
+            onClick={onClick}
+            disabled={disabled}
+            className={clsx(
+              'flex shrink-0 items-center gap-1 sm:gap-1.5 px-2 py-1.5 sm:px-2.5 rounded-lg text-sm transition-colors',
+              disabled
+                ? 'text-text-muted cursor-not-allowed'
+                : active
+                  ? 'bg-accent/10 text-accent'
+                  : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary',
+            )}
+            title={label}
+            aria-label={label}
+          >
+            <Icon className="w-4 h-4 shrink-0" />
+            <span className="hidden sm:inline whitespace-nowrap">{label}</span>
+          </button>
+        ))}
       </div>
 
       {/* 右侧执行按钮组 */}
-      <div className="flex items-center gap-2 relative">
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 relative">
         {/* 定时执行按钮和状态气泡 */}
         <ScheduleButton
           enabledCount={instance?.schedulePolicies?.filter((p) => p.enabled).length || 0}
@@ -1942,42 +1958,21 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
         <button
           data-role="start-stop-button"
           onClick={() => void handleStartStop()}
-          disabled={isDisabled || isStopping || (isStarting && !isStartStopRunning)}
+          disabled={startButtonState.disabled}
           className={clsx(
-            'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors',
-            isStopping
-              ? 'bg-warning text-white'
-              : isStartStopRunning
-                ? 'bg-error hover:bg-error/90 text-white'
-                : isStarting
-                  ? 'bg-success text-white'
-                  : isDisabled
-                    ? 'bg-bg-active text-text-tertiary cursor-not-allowed'
-                    : 'bg-accent hover:bg-accent-hover text-on-accent',
+            'flex shrink-0 items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors',
+            startToneClass,
           )}
           title={getButtonTitle()}
         >
-          {isStopping ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin" />
-              <span>{t('taskList.stoppingTasks')}</span>
-            </>
-          ) : isStartStopRunning ? (
-            <>
-              <StopCircle className="w-4 h-4" />
-              <span>{t('taskList.stopTasks')}</span>
-            </>
-          ) : isStarting ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin" />
-              <span>{getStartButtonText()}</span>
-            </>
+          {startButtonState.icon === 'spinner' ? (
+            <Loader2 className="w-4 h-4 shrink-0 animate-spin" />
+          ) : startButtonState.icon === 'stop' ? (
+            <StopCircle className="w-4 h-4 shrink-0" />
           ) : (
-            <>
-              <Play className="w-4 h-4" />
-              <span>{t('taskList.startTasks')}</span>
-            </>
+            <Play className="w-4 h-4 shrink-0" />
           )}
+          <span>{startButtonState.label}</span>
         </button>
       </div>
     </div>

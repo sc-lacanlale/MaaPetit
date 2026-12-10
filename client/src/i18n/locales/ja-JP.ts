@@ -1871,6 +1871,10 @@ export default {
   appShell: {
     subtitle: "Next-generation GUI for MaaFramework",
     frameworkLoaded: "Framework loaded",
+    narrowViews: "表示",
+    narrowTasks: "タスク",
+    narrowLogs: "ログ",
+    narrowAssist: "アシスト",
   },
   appearance: {
     zhCN: "简体中文",

@@ -1536,42 +1536,32 @@ export function ConnectionPanel() {
       );
     };
 
+    const deviceStatus = isConnecting
+      ? { tone: 'text-accent', Icon: Loader2, spin: true, text: t('controller.connecting') }
+      : isConnected
+        ? { tone: 'text-success', Icon: Wifi, spin: false, text: getDeviceStatusText() }
+        : hasHistoricalDevice() && currentController
+          ? { tone: 'text-text-muted', Icon: WifiOff, spin: false, text: getDeviceStatusText() }
+          : { tone: 'text-text-muted', Icon: WifiOff, spin: false, text: t('controller.disconnected') };
+
+    const StatusIcon = deviceStatus.Icon;
+
     return (
-      <div className="flex items-center gap-2">
-        {isConnecting ? (
-          <span className="flex items-center gap-1 text-accent text-xs">
-            <Loader2 className="w-3 h-3 animate-spin" />
-            {t('controller.connecting')}
-          </span>
-        ) : isConnected ? (
-          <span
-            className="flex items-center gap-1 text-success text-xs"
-            title={getDeviceStatusText()}
-          >
-            <Wifi className="w-3 h-3" />
-            {getDeviceStatusText()}
-          </span>
-        ) : hasHistoricalDevice() && currentController ? (
-          <span
-            className="flex items-center gap-1 text-text-muted text-xs"
-            title={getDeviceStatusText()}
-          >
-            <WifiOff className="w-3 h-3" />
-            {getDeviceStatusText()}
-          </span>
-        ) : (
-          <span className="flex items-center gap-1 text-text-muted text-xs">
-            <WifiOff className="w-3 h-3" />
-            {t('controller.disconnected')}
-          </span>
-        )}
+      <div className="flex min-w-0 items-center gap-1.5 sm:gap-2 overflow-hidden">
+        <span
+          className={clsx('flex min-w-0 items-center gap-1 text-xs', deviceStatus.tone)}
+          title={deviceStatus.text}
+        >
+          <StatusIcon className={clsx('w-3 h-3 shrink-0', deviceStatus.spin && 'animate-spin')} />
+          <span className="truncate">{deviceStatus.text}</span>
+        </span>
         {isResourceLoaded && currentResource && (
           <span
-            className="flex items-center gap-1 text-success text-xs"
+            className="hidden sm:flex min-w-0 items-center gap-1 text-success text-xs"
             title={getResourceDisplayName(currentResource)}
           >
-            <CheckCircle className="w-3 h-3" />
-            {truncateText(getResourceDisplayName(currentResource), 6)}
+            <CheckCircle className="w-3 h-3 shrink-0" />
+            <span className="truncate">{truncateText(getResourceDisplayName(currentResource), 6)}</span>
           </span>
         )}
       </div>
@@ -1582,6 +1572,20 @@ export function ConnectionPanel() {
     return null;
   }
 
+  const renderErrorNotice = (message: string | null) =>
+    message && (
+      <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-error/10 text-error text-xs">
+        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+        <span className="min-w-0 break-words">{message}</span>
+      </div>
+    );
+
+  const inputBaseClass = clsx(
+    'flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border bg-bg-tertiary border-border text-sm',
+    'text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent transition-colors',
+    (isConnected || isRunning) && 'opacity-60 cursor-not-allowed',
+  );
+
   return (
     <div
       id="connection-panel"
@@ -1591,22 +1595,24 @@ export function ConnectionPanel() {
       <button
         onClick={() => setConnectionPanelExpanded(!connectionPanelExpanded)}
         className={clsx(
-          'w-full flex items-center justify-between px-3 py-2 hover:bg-bg-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/50 outline-none',
+          'w-full flex items-center justify-between gap-2 px-2.5 py-1.5 sm:px-3 sm:py-2 hover:bg-bg-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/50 outline-none',
           connectionPanelExpanded ? 'rounded-t-lg' : 'rounded-lg',
         )}
         style={{
           transition: `background-color 150ms, border-radius 0s${connectionPanelExpanded ? '' : ' 150ms'}`,
         }}
       >
-        <div className="flex items-center gap-2">
-          <Settings2 className="w-4 h-4 text-text-secondary" />
-          <span className="text-sm font-medium text-text-primary">{t('connection.title')}</span>
+        <div className="flex shrink-0 items-center gap-2">
+          <Settings2 className="w-4 h-4 text-text-secondary shrink-0" />
+          <span className="text-sm font-medium text-text-primary whitespace-nowrap">
+            {t('connection.title')}
+          </span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
           <StatusIndicator />
           <ChevronDown
             className={clsx(
-              'w-4 h-4 text-text-muted transition-transform duration-150 ease-out',
+              'w-4 h-4 shrink-0 text-text-muted transition-transform duration-150 ease-out',
               connectionPanelExpanded && 'rotate-180',
             )}
           />
@@ -1621,10 +1627,10 @@ export function ConnectionPanel() {
         <div className="overflow-hidden min-h-0">
           {/* 分隔线放在 overflow-hidden 内部，避免展开瞬间闪烁 */}
           <div className="border-t border-border" />
-          <div className="p-3 space-y-3">
-            {/* 控制器选择 - 标题和按钮同一行 */}
+          <div className="p-2.5 space-y-2.5 sm:p-3 sm:space-y-3">
+            {/* 控制器选择 - 窄屏允许自然换行 */}
             {controllers.length > 1 && (
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs text-text-secondary flex-shrink-0">
                   {getControllerIcon(controllerType)}
                   <span>{t('controller.title')}</span>
@@ -1698,34 +1704,21 @@ export function ConnectionPanel() {
             {/* uinput 输入的屏幕分辨率 */}
             {isUinputInput && (
               <div className="flex gap-2">
-                <input
-                  type="number"
-                  min={1}
-                  value={uinputScreenWidth}
-                  onChange={(e) => setUinputScreenWidth(e.target.value)}
-                  placeholder={t('controller.uinputWidth')}
-                  disabled={isConnected || isConnecting || isRunning}
-                  className={clsx(
-                    'flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border bg-bg-tertiary border-border text-sm',
-                    'text-text-primary placeholder:text-text-muted',
-                    'focus:outline-none focus:border-accent transition-colors',
-                    (isConnected || isRunning) && 'opacity-60 cursor-not-allowed',
-                  )}
-                />
-                <input
-                  type="number"
-                  min={1}
-                  value={uinputScreenHeight}
-                  onChange={(e) => setUinputScreenHeight(e.target.value)}
-                  placeholder={t('controller.uinputHeight')}
-                  disabled={isConnected || isConnecting || isRunning}
-                  className={clsx(
-                    'flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border bg-bg-tertiary border-border text-sm',
-                    'text-text-primary placeholder:text-text-muted',
-                    'focus:outline-none focus:border-accent transition-colors',
-                    (isConnected || isRunning) && 'opacity-60 cursor-not-allowed',
-                  )}
-                />
+                {([
+                  [uinputScreenWidth, setUinputScreenWidth, t('controller.uinputWidth')],
+                  [uinputScreenHeight, setUinputScreenHeight, t('controller.uinputHeight')],
+                ] as const).map(([val, setVal, placeholder]) => (
+                  <input
+                    key={placeholder}
+                    type="number"
+                    min={1}
+                    value={val}
+                    onChange={(e) => setVal(e.target.value)}
+                    placeholder={placeholder}
+                    disabled={isConnected || isConnecting || isRunning}
+                    className={inputBaseClass}
+                  />
+                ))}
               </div>
             )}
 
@@ -1738,12 +1731,7 @@ export function ConnectionPanel() {
                   onChange={(e) => setPlaycoverAddress(e.target.value)}
                   placeholder="127.0.0.1:1717"
                   disabled={isConnected || isConnecting || isRunning}
-                  className={clsx(
-                    'flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border bg-bg-tertiary border-border text-sm',
-                    'text-text-primary placeholder:text-text-muted',
-                    'focus:outline-none focus:border-accent transition-colors',
-                    (isConnected || isRunning) && 'opacity-60 cursor-not-allowed',
-                  )}
+                  className={inputBaseClass}
                 />
                 <button
                   onClick={handleConnect}
@@ -1894,12 +1882,7 @@ export function ConnectionPanel() {
             )}
 
             {/* 设备错误提示 */}
-            {deviceError && (
-              <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-error/10 text-error text-xs">
-                <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
-                <span>{deviceError}</span>
-              </div>
-            )}
+            {renderErrorNotice(deviceError)}
 
             {/* 分隔线 */}
             <div className="border-t border-border" />
@@ -2034,12 +2017,7 @@ export function ConnectionPanel() {
             </div>
 
             {/* 资源错误提示 */}
-            {resourceError && (
-              <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-error/10 text-error text-xs">
-                <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
-                <span>{resourceError}</span>
-              </div>
-            )}
+            {renderErrorNotice(resourceError)}
           </div>
         </div>
       </div>

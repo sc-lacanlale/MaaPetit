@@ -101,7 +101,8 @@ const SETUP_VERSION = 1;
 const STARTUP_FREE_NOTICE_LOG_ID = 'maapetit-startup-free-notice';
 import { startGlobalCallbackListener } from './components/connection/callbackCache';
 import { useIsMobile } from '@/hooks/useIsMobile';
-import { ScrollText } from 'lucide-react';
+import { ListTodo, ScrollText, Sparkles } from 'lucide-react';
+import { formatNarrowLogBadge, type NarrowPaneTab } from '@/utils/narrowLayout';
 import { defaultConfig, defaultWindowSize, isValidMxuConfig } from '@/types/config';
 
 const log = loggers.app;
@@ -188,9 +189,13 @@ function App() {
 
   // 页面过渡状态
   const [isSettingsExiting, setIsSettingsExiting] = useState(false);
+  const [narrowTab, setNarrowTab] = useState<NarrowPaneTab>('tasks');
 
   const { t } = useTranslation();
   const isMobile = useIsMobile();
+  const activeLogCount = useAppStore((state) =>
+    state.activeInstanceId ? state.instanceLogs[state.activeInstanceId]?.length ?? 0 : 0,
+  );
 
   // 启用 MAA 回调日志监听
   useMaaCallbackLogger();
@@ -1760,78 +1765,63 @@ function App() {
     />
   );
 
+  const hiddenToolbar = (
+    <div className="hidden">
+      <Toolbar
+        showAddPanel={showAddTaskPanel}
+        onToggleAddPanel={() => setShowAddTaskPanel(!showAddTaskPanel)}
+      />
+    </div>
+  );
+
+  const renderAppShell = (content: React.ReactNode) => (
+    <div
+      className={`h-full flex flex-col bg-bg-primary relative ${backgroundImageDataUrl ? 'has-background-image' : ''}`}
+    >
+      <BackgroundOverlay imageDataUrl={backgroundImageDataUrl} opacity={backgroundOpacity} />
+      <div className="relative z-10 h-full flex flex-col">
+        <ConnectionLostOverlay />
+        <TitleBar />
+        <WebUIBetaBanner />
+        {showInstallConfirmModal && (
+          <Suspense fallback={null}>
+            <LazyInstallConfirmModal />
+          </Suspense>
+        )}
+        {content}
+      </div>
+      {toaster}
+    </div>
+  );
+
   // 运行统计与渔获日报页面
   if (currentPage === 'statistics') {
-    return (
-      <div
-        className={`h-full flex flex-col bg-bg-primary relative ${backgroundImageDataUrl ? 'has-background-image' : ''}`}
-      >
-        <BackgroundOverlay imageDataUrl={backgroundImageDataUrl} opacity={backgroundOpacity} />
-        <div className="relative z-10 h-full flex flex-col">
-          <ConnectionLostOverlay />
-          <TitleBar />
-          <WebUIBetaBanner />
-          {showInstallConfirmModal && (
-            <Suspense fallback={null}>
-              <LazyInstallConfirmModal />
-            </Suspense>
-          )}
-          <div key="statistics-page" className="flex-1 min-h-0 flex flex-col page-slide-right-enter">
-            <Suspense fallback={null}>
-              <LazyTaskStatsPage onClose={() => setCurrentPage('main')} />
-            </Suspense>
-          </div>
-          <div className="hidden">
-            <Toolbar
-              showAddPanel={showAddTaskPanel}
-              onToggleAddPanel={() => setShowAddTaskPanel(!showAddTaskPanel)}
-            />
-          </div>
+    return renderAppShell(
+      <>
+        <div key="statistics-page" className="flex-1 min-h-0 flex flex-col page-slide-right-enter">
+          <Suspense fallback={null}>
+            <LazyTaskStatsPage onClose={() => setCurrentPage('main')} />
+          </Suspense>
         </div>
-        {toaster}
-      </div>
+        {hiddenToolbar}
+      </>,
     );
   }
 
-  // 设置页面
+  // 设置页面（挂载隐藏 Toolbar 保持全局快捷键可用）
   if (currentPage === 'settings') {
-    return (
-      <div
-        className={`h-full flex flex-col bg-bg-primary relative ${backgroundImageDataUrl ? 'has-background-image' : ''}`}
-      >
-        <BackgroundOverlay imageDataUrl={backgroundImageDataUrl} opacity={backgroundOpacity} />
-        <div className="relative z-10 h-full flex flex-col">
-          <ConnectionLostOverlay />
-          <TitleBar />
-          <WebUIBetaBanner />
-          {/* 安装确认模态框 - 在设置页面也需要能弹出 */}
-          {showInstallConfirmModal && (
-            <Suspense fallback={null}>
-              <LazyInstallConfirmModal />
-            </Suspense>
-          )}
-          <div
-            key="settings-page"
-            className={`flex-1 min-h-0 flex flex-col ${isSettingsExiting ? 'page-slide-right-exit' : 'page-slide-right-enter'}`}
-          >
-            <Suspense fallback={null}>
-              <LazySettingsPage onClose={closeSettingsWithAnimation} />
-            </Suspense>
-          </div>
-          {/*
-          让全局快捷键（开始/结束任务）在设置页也能触发：
-          Toolbar 内部监听 mxu-start-tasks / mxu-stop-tasks 并复用既有启动/停止逻辑。
-          这里不显示 Toolbar，仅用于挂载快捷键处理逻辑。
-        */}
-          <div className="hidden">
-            <Toolbar
-              showAddPanel={showAddTaskPanel}
-              onToggleAddPanel={() => setShowAddTaskPanel(!showAddTaskPanel)}
-            />
-          </div>
+    return renderAppShell(
+      <>
+        <div
+          key="settings-page"
+          className={`flex-1 min-h-0 flex flex-col ${isSettingsExiting ? 'page-slide-right-exit' : 'page-slide-right-enter'}`}
+        >
+          <Suspense fallback={null}>
+            <LazySettingsPage onClose={closeSettingsWithAnimation} />
+          </Suspense>
         </div>
-        {toaster}
-      </div>
+        {hiddenToolbar}
+      </>,
     );
   }
 
@@ -1878,21 +1868,15 @@ function App() {
   }
 
   // 主页面
-  return (
-    <div
-      className={`h-full flex flex-col bg-bg-primary relative ${backgroundImageDataUrl ? 'has-background-image' : ''}`}
-    >
-      <BackgroundOverlay imageDataUrl={backgroundImageDataUrl} opacity={backgroundOpacity} />
-      <div className="relative z-10 h-full flex flex-col">
-        {/* WebUI 模式下的连接断开覆盖层 */}
-        <ConnectionLostOverlay />
+  const narrowLogBadge = formatNarrowLogBadge(activeLogCount);
+  const narrowTabs: Array<{ id: NarrowPaneTab; label: string; Icon: typeof ListTodo; badge?: string | null }> = [
+    { id: 'tasks', label: t('appShell.narrowTasks'), Icon: ListTodo },
+    { id: 'logs', label: t('appShell.narrowLogs'), Icon: ScrollText, badge: narrowLogBadge },
+    { id: 'assist', label: t('appShell.narrowAssist'), Icon: Sparkles },
+  ];
 
-        {/* 自定义标题栏 */}
-        <TitleBar />
-
-        {/* WebUI 测试版提示横幅 */}
-        <WebUIBetaBanner />
-
+  return renderAppShell(
+    <>
         {/* 欢迎弹窗 */}
         {projectInterface.welcome && (
           <Suspense
@@ -1913,13 +1897,6 @@ function App() {
         {setupVersion >= SETUP_VERSION && !onboardingCompleted && !rightPanelCollapsed && (
           <Suspense fallback={null}>
             <LazyOnboardingOverlay />
-          </Suspense>
-        )}
-
-        {/* 安装确认模态框 */}
-        {showInstallConfirmModal && (
-          <Suspense fallback={null}>
-            <LazyInstallConfirmModal />
           </Suspense>
         )}
 
@@ -1959,56 +1936,79 @@ function App() {
             <Suspense fallback={<div className="flex-1 min-h-0 flex items-center justify-center bg-bg-primary text-text-secondary" role="status">{t('common.loading')}</div>}>
               <LazyAggregatorPage />
             </Suspense>
-            <div className="hidden"><Toolbar showAddPanel={showAddTaskPanel} onToggleAddPanel={() => setShowAddTaskPanel(!showAddTaskPanel)} /></div>
+            {hiddenToolbar}
           </>
         ) : isMobile ? (
-          /* 移动端竖屏布局：单列纵向堆叠 */
+          /* 窄屏侧边副屏模式：顶部连接与视图切换 + 独立滚动内容 + 底部固定工具栏 */
           <div key="main-view-mobile" className="flex-1 flex flex-col min-h-0 overflow-hidden">
-            {/* 可滚动主内容区 */}
-            <div className="flex-1 overflow-y-auto">
-              {/* 功能入口与连接设置 */}
-              <div className="p-2 space-y-2">
-                <AccountStatusActions />
-                <ConnectionPanel />
-              </div>
-
-              {/* 任务列表 */}
-              <TaskList />
-
-              {/* 添加任务面板 */}
+            <div className="shrink-0 px-2 pt-2 pb-2 space-y-2 border-b border-border bg-bg-primary">
+              <ConnectionPanel />
               <div
-                className="grid transition-[grid-template-rows] duration-150 ease-out"
-                style={{ gridTemplateRows: showAddTaskPanel ? '1fr' : '0fr' }}
+                role="tablist"
+                aria-label={t('appShell.narrowViews')}
+                className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-bg-tertiary"
               >
-                <div className="overflow-hidden min-h-0">
-                  <AddTaskPanel />
-                </div>
-              </div>
-
-              {/* 工具栏（任务列表下方） */}
-              <Toolbar
-                showAddPanel={showAddTaskPanel}
-                onToggleAddPanel={() => setShowAddTaskPanel(!showAddTaskPanel)}
-              />
-
-              {/* 运行日志 */}
-              <div className="p-2">
-                <LogsPanel />
+                {narrowTabs.map(({ id, label, Icon, badge }) => {
+                  const active = narrowTab === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setNarrowTab(id)}
+                      className={`flex min-w-0 items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-accent ${
+                        active
+                          ? 'bg-bg-secondary text-accent shadow-sm'
+                          : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span className="truncate">{label}</span>
+                      {badge && (
+                        <span className="shrink-0 rounded-full bg-accent/15 px-1.5 text-[10px] leading-4 tabular-nums text-accent">
+                          {badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
-            {/* 浮动按钮：定位到运行日志 */}
-            <button
-              type="button"
-              onClick={() =>
-                document.getElementById('logs-panel')?.scrollIntoView({ behavior: 'smooth' })
-              }
-              className="fixed bottom-4 right-4 z-50 p-3 rounded-full bg-accent text-on-accent shadow-lg active:bg-accent-hover transition-colors"
-              aria-label={t('logs.scrollToLogs')}
-              title={t('logs.scrollToLogs')}
-            >
-              <ScrollText className="w-5 h-5" />
-            </button>
+            <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+              {narrowTab === 'tasks' && (
+                <>
+                  <TaskList />
+                  <div
+                    className="grid shrink-0 transition-[grid-template-rows] duration-150 ease-out"
+                    style={{ gridTemplateRows: showAddTaskPanel ? '1fr' : '0fr' }}
+                  >
+                    <div className="overflow-hidden min-h-0">
+                      <AddTaskPanel />
+                    </div>
+                  </div>
+                </>
+              )}
+              {narrowTab === 'logs' && (
+                <div className="flex-1 min-h-0 flex flex-col p-2">
+                  <LogsPanel />
+                </div>
+              )}
+              {narrowTab === 'assist' && (
+                <div className="flex-1 min-h-0 overflow-y-auto p-2">
+                  <AccountStatusActions />
+                </div>
+              )}
+            </div>
+
+            <Toolbar
+              showAddPanel={showAddTaskPanel}
+              onToggleAddPanel={() => {
+                setNarrowTab('tasks');
+                setShowAddTaskPanel(!showAddTaskPanel);
+              }}
+            />
           </div>
         ) : (
           /* 桌面端横向分栏布局 */
@@ -2082,9 +2082,7 @@ function App() {
             )}
           </div>
         )}
-      </div>
-      {toaster}
-    </div>
+    </>,
   );
 }
 
