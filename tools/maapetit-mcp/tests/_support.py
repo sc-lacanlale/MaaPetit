@@ -30,7 +30,6 @@ FIXTURE_OCR = [
     ("Talk to Mobai to start the dinner party", (50, 189, 346, 24), 0.99),
     ("First-Day Dinner", (53, 158, 180, 23), 0.96),
     ("Starcove Backpack", (1124, 63, 142, 17), 1.0),
-    ("UID:800649803", (1144, 704, 101, 13), 1.0),
     ("Tab", (1202, 598, 31, 16), 1.0),
 ]
 
