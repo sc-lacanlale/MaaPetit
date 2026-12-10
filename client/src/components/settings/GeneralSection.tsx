@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { invoke } from '@tauri-apps/api/core';
 import {
   AlertCircle,
   AppWindowMac,
@@ -8,6 +9,7 @@ import {
   ChevronDown,
   HeartHandshake,
   ListChecks,
+  Map as MapIcon,
   Maximize2,
   Play,
   Power,
@@ -54,6 +56,8 @@ export function GeneralSection() {
     setHelpImproveRouteTelemetry,
     setHelpImproveCoastalSamples,
     projectInterface,
+    minimapSettings,
+    updateMinimapSettings,
   } = useAppStore();
 
   // 调试 / 开发版本禁用遥测开关（不可开启）
@@ -149,6 +153,16 @@ export function GeneralSection() {
       // ignore
     }
   }, [setRightPanelWidth, setRightPanelCollapsed, setAddTaskPanelHeight]);
+
+  const handleMinimapFeatureToggle = useCallback(
+    (enabled: boolean) => {
+      updateMinimapSettings(enabled ? { featureEnabled: true } : { featureEnabled: false, enabled: false });
+      if (!enabled && isTauri()) {
+        void invoke('close_minimap_window').catch(() => {});
+      }
+    },
+    [updateMinimapSettings],
+  );
 
   // 构建下拉选项列表
   const dropdownOptions = [
@@ -301,6 +315,37 @@ export function GeneralSection() {
             </div>
             <SwitchButton value={minimizeToTray} onChange={(v) => setMinimizeToTray(v)} />
           </div>
+        </div>
+      </DesktopOnlyWrapper>
+
+      {/* ⑤ 悬浮小地图（默认关闭） */}
+      <DesktopOnlyWrapper>
+        <div className="bg-bg-secondary rounded-xl p-4 border border-border space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <MapIcon className="w-5 h-5 text-accent" />
+              <div>
+                <span className="font-medium text-text-primary">{t('minimap.settingEnable')}</span>
+                <p className="text-xs text-text-muted mt-0.5">{t('minimap.settingEnableHint')}</p>
+              </div>
+            </div>
+            <SwitchButton
+              value={Boolean(minimapSettings.featureEnabled)}
+              onChange={handleMinimapFeatureToggle}
+            />
+          </div>
+          {minimapSettings.featureEnabled && (
+            <div className="flex items-center justify-between pt-4 border-t border-border">
+              <div className="pl-8">
+                <span className="font-medium text-text-primary">{t('minimap.settingAutoShow')}</span>
+                <p className="text-xs text-text-muted mt-0.5">{t('minimap.settingAutoShowHint')}</p>
+              </div>
+              <SwitchButton
+                value={Boolean(minimapSettings.autoShow)}
+                onChange={(v) => updateMinimapSettings({ autoShow: v })}
+              />
+            </div>
+          )}
         </div>
       </DesktopOnlyWrapper>
 

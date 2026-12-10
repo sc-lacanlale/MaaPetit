@@ -48,6 +48,7 @@ import type {
 } from '@/types/interface';
 import type { ConnectionStatus, TaskStatus } from '@/types/maa';
 import { getMxuSpecialTask, isMxuSpecialTask, MXU_SPECIAL_TASKS } from '@/types/specialTasks';
+import { DEFAULT_MINIMAP_SETTINGS } from '@/windows/minimapTypes';
 import {
   getPretaskItems,
   buildPretaskDef,
@@ -554,6 +555,11 @@ export const useAppStore = create<AppState>()(
       toggleDialogue: 'F9',
     },
     setHotkeys: (hotkeys) => set({ hotkeys }),
+
+    // 独立透明悬浮小地图配置
+    minimapSettings: { ...DEFAULT_MINIMAP_SETTINGS },
+    updateMinimapSettings: (patch) =>
+      set((state) => ({ minimapSettings: { ...state.minimapSettings, ...patch } })),
 
     // 全局快捷键注册失败信息（不落盘，仅本次运行）
     globalHotkeyError: null,
@@ -1649,6 +1655,7 @@ export const useAppStore = create<AppState>()(
           stopTasks: 'F11',
           globalEnabled: false,
         },
+        minimapSettings: { ...DEFAULT_MINIMAP_SETTINGS, ...(config.settings.minimap ?? {}) },
         recentlyClosed: (config.recentlyClosed || []).map((rc) => ({
           ...rc,
           tasks: rc.tasks.map((t) =>
@@ -2762,6 +2769,7 @@ function generateConfig(): MxuConfig {
           ),
           preActionConnectDelaySec: state.preActionConnectDelaySec,
           hotkeys: state.hotkeys,
+          minimap: state.minimapSettings,
         },
         customAccents: ba?.customAccents ?? state.customAccents,
       };
@@ -2897,6 +2905,7 @@ useAppStore.subscribe(
       preflightAcks: state.preflightAcks,
       externalNotification: state.externalNotification,
       hotkeys: state.hotkeys,
+      minimapSettings: state.minimapSettings,
       recentlyClosed: state.recentlyClosed,
       newTaskNames: state.newTaskNames,
       presetInitialized: state.presetInitialized,

@@ -81,6 +81,7 @@ import { fishingBusy } from '@/services/fishingService';
 import { isTaskSelectedForRun, filterTasksForRun } from '@/utils/taskRunFilter';
 import { isTaskAvailable } from '@/utils/developerTasks';
 import { isTauri } from '@/utils/paths';
+import { MinimapToolbarButtons } from './MinimapToolbarButtons';
 import { onStateChanged } from '@/services/wsService';
 import { buildPiEnvVars } from '@/utils/piEnv';
 import {
@@ -1898,6 +1899,9 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
           <Plus className="w-4 h-4" />
           <span className="hidden sm:inline">{t('taskList.addTask')}</span>
         </button>
+
+        {/* 透明置顶悬浮小地图开关与编辑态切换 */}
+        <MinimapToolbarButtons />
       </div>
 
       {/* 右侧执行按钮组 */}
