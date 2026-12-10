@@ -20,6 +20,7 @@ import numpy as np
 
 from daily.runtime import RESOURCE
 from game_text import text_has_any
+from template_variants import template_candidates
 from task_control import task_time
 
 
@@ -442,7 +443,8 @@ class FoodVision:
         self._z_tpl = self._load_bgr("food_z_key.png")
         self._empty_gray = self._load_gray("food_empty.png")
         self._zero_mask = self._load_gray("food_zero_mask.png")
-        self._no_stamina_gray = self._load_gray("food_no_stamina.png")
+        self._no_stamina_grays = self._load_gray_variants("food_no_stamina.png")
+        self._no_stamina_gray = self._no_stamina_grays[0] if self._no_stamina_grays else None
         self._z_templates = self._scaled_hud_templates(self._z_tpl)
         self._empty_templates = self._scaled_hud_templates(self._empty_gray)
         if self._zero_mask is not None:
@@ -470,11 +472,16 @@ class FoodVision:
         return np.ascontiguousarray(raw) if raw is not None and raw.ndim == 3 else None
 
     def _load_gray(self, filename: str) -> np.ndarray | None:
-        path = self._image_root / filename
-        if not path.is_file():
-            return None
-        raw = cv2.imdecode(np.fromfile(str(path), dtype=np.uint8), cv2.IMREAD_GRAYSCALE)
-        return np.ascontiguousarray(raw) if raw is not None and raw.ndim == 2 else None
+        loaded = self._load_gray_variants(filename)
+        return loaded[0] if loaded else None
+
+    def _load_gray_variants(self, filename: str) -> list[np.ndarray]:
+        loaded: list[np.ndarray] = []
+        for path in template_candidates(self._image_root / filename):
+            raw = cv2.imdecode(np.fromfile(str(path), dtype=np.uint8), cv2.IMREAD_GRAYSCALE)
+            if raw is not None and raw.ndim == 2:
+                loaded.append(np.ascontiguousarray(raw))
+        return loaded
 
     @property
     def ready(self) -> bool:
@@ -486,8 +493,8 @@ class FoodVision:
 
     def _match_low_stamina_toast(self, frame: np.ndarray) -> float:
         """Match the stamina text and confirm the charcoal pill at the same height."""
-        reference = self._no_stamina_gray
-        if reference is None:
+        references = self._no_stamina_grays
+        if not references:
             return 0.0
 
         sx, sy, sw, sh = LOW_STAMINA_STRIP_ROI
@@ -501,10 +508,13 @@ class FoodVision:
 
         rx, ry, rw, rh = LOW_STAMINA_TOAST_ROI
         crop_gray = cv2.cvtColor(frame[ry:ry + rh, rx:rx + rw], cv2.COLOR_BGR2GRAY)
-        height, width = reference.shape
-        compact = cv2.resize(reference, (width, round(height * 0.90)), interpolation=cv2.INTER_LINEAR)
         best = 0.0
-        for template in (reference, compact):
+        scaled_refs: list[np.ndarray] = []
+        for reference in references:
+            height, width = reference.shape
+            compact = cv2.resize(reference, (width, round(height * 0.90)), interpolation=cv2.INTER_LINEAR)
+            scaled_refs.extend((reference, compact))
+        for template in scaled_refs:
             th, tw = template.shape
             result = cv2.matchTemplate(crop_gray, template, cv2.TM_CCOEFF_NORMED)
             valid = np.where(np.isfinite(result) & (result <= 1.01), result, 0.0)

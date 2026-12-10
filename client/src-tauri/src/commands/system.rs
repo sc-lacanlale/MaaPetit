@@ -1085,3 +1085,35 @@ pub fn set_mouse_hotkeys(
         }
     }
 }
+
+/// Windows display language (not the regional format). Non-Chinese locales are
+/// reported so the UI can fall back to English instead of Simplified Chinese.
+#[tauri::command]
+pub fn system_ui_language() -> String {
+    #[cfg(windows)]
+    {
+        #[link(name = "kernel32")]
+        extern "system" {
+            fn GetUserDefaultUILanguage() -> u16;
+        }
+        let lang_id = unsafe { GetUserDefaultUILanguage() };
+        let primary = lang_id & 0x3ff;
+        let sub = lang_id >> 10;
+        return match primary {
+            0x04 => {
+                if sub == 0x01 || sub == 0x03 || sub == 0x05 {
+                    "zh-TW".to_string()
+                } else {
+                    "zh-CN".to_string()
+                }
+            }
+            0x11 => "ja-JP".to_string(),
+            0x12 => "ko-KR".to_string(),
+            _ => "en-US".to_string(),
+        };
+    }
+    #[cfg(not(windows))]
+    {
+        "en-US".to_string()
+    }
+}

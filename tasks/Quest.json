@@ -1,0 +1,52 @@
+{
+  "option": {
+    "FollowQuest_DebugFrames": {
+      "type": "switch",
+      "label": "$option.FollowQuest_DebugFrames.label",
+      "description": "$option.FollowQuest_DebugFrames.description",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "pipeline_override": {
+            "MaaPetit_FollowQuest": {
+              "custom_action_param": {
+                "timeout": 180,
+                "stop_meters": 2.0,
+                "max_objectives": 6,
+                "debug_frames": true
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off",
+          "pipeline_override": {
+            "MaaPetit_FollowQuest": {
+              "custom_action_param": {
+                "timeout": 180,
+                "stop_meters": 2.0,
+                "max_objectives": 6,
+                "debug_frames": false
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "task": [
+    {
+      "name": "follow_quest",
+      "label": "$task.follow_quest.label",
+      "description": "$task.follow_quest.description",
+      "group": ["periodic"],
+      "default_check": false,
+      "entry": "MaaPetit_FollowQuest",
+      "controller": ["petit_windows"],
+      "option": ["FollowQuest_DebugFrames"]
+    }
+  ]
+}

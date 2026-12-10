@@ -72,6 +72,13 @@ class MatcherTests(unittest.TestCase):
         self.assertTrue(game_text.text_has("ClaimAll", "领取全部"))
         self.assertTrue(game_text.text_has("EventCenter", "活动中心"))
         self.assertTrue(game_text.text_has("Event  Center", "活动中心", exact=True))
+        self.assertTrue(game_text.text_has("MakeUp", "补签"))
+
+    def test_spaceless_match_does_not_eat_longer_words(self) -> None:
+        self.assertFalse(game_text.text_has("Redemption code", "兑换"))
+        self.assertFalse(game_text.text_has("Purchased", "购买"))
+        self.assertTrue(game_text.text_has("Redeem", "兑换"))
+        self.assertTrue(game_text.text_has("Purchase", "购买"))
 
     def test_chinese_behaviour_is_unchanged(self) -> None:
         self.assertTrue(game_text.text_has("一键领取奖励", "领取"))
@@ -109,6 +116,10 @@ class RuntimeFindTextTests(unittest.TestCase):
 
     def test_regex_patterns_are_not_expanded(self) -> None:
         self.assertIsNone(Runtime.find_text(_rt("Event Center"), "活动.*", regex=True))
+
+    def test_english_name_finds_the_chinese_label(self) -> None:
+        self.assertEqual(Runtime.find_text(_rt("艾莎莎尼"), "Elsasani").text, "艾莎莎尼")
+        self.assertIn("艾莎莎尼", game_text.keywords_for_text("Elsasani"))
 
     def test_daily_mission_classification_reads_english(self) -> None:
         zh = next(iter(k for k in ("好运转盘", "摄影达人") if game_text.translations(k)), None)

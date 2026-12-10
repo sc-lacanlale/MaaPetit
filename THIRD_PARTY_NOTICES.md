@@ -8,6 +8,8 @@
 
 衣柜读取与祝福闪光整理在全量扫描阶段使用的无边框超长竖屏（`1440 × 5760`）窗口拉伸与恢复思路参考 [CountingMomo](https://github.com/ChanIok/CountingMomo)（作者 ChanIok），具体窗口管理、坐标归一化及卡片识别逻辑由本项目独立实现。
 
+自动任务的镜头转向计算移植自 [BetterGI](https://github.com/babalae/better-genshin-impact)（作者 babalae，GPL-3.0）`BetterGenshinImpact/GameTask/AutoSkip/AutoTrackTask.cs` 的 `MakeBlueTrackPointDirectlyAbove`：水平鼠标位移为 `(标记x - 画面中心) / 8`，不足 10 像素时按 10 像素转，对准或越过标记后才按住前进。移植代码在 `agent/quest/track_steer.py`，文件头保留 GPL-3.0 与来源。黄色圆环识别、距离 OCR、卡住侧移和对话推进是本项目自己的实现，没有搬原神的蓝点模板、地图匹配或跳过按钮点击。本项目代码为 AGPL-3.0-only，AGPL-3.0 第 13 条允许与 GPL-3.0 作品组合；该文件仍按 GPL-3.0 分发。
+
 本项目代码采用 AGPL-3.0-only，全文见根目录 `LICENSE`。第三方组件、图片和模型保留各自的权利与许可。本文件列出主要来源，不替代各组件的许可证或完整的依赖许可核查。
 
 部分路线及匹配截图经适配后用于 MaaPetit，来源见 README 的“来源与致谢”。相关上游仓库采用 GPL-3.0，许可证见 `licenses/Routes-GPL-3.0.txt`。游戏截图与地图用于界面识别和路线定位，《星布谷地》的名称及相关游戏素材权利归相应权利人。

@@ -25,7 +25,10 @@ import cv2
 import numpy as np
 
 from client_config import node_action_params
+from log_i18n import english_logs
 from daily.runtime import RESOURCE, Runtime
+import game_text
+from template_variants import template_candidates
 from game_view import DisplayProfile, GameFrameSizeError, require_game_frame, scale_bottom_anchored_roi
 from navigation.controller import ForegroundInput, scroll_controller, swipe_controller
 from navigation.models import GameWindowClosed
@@ -116,24 +119,52 @@ DEFAULT_DIALOGUE_CHOICE_BLACKLIST: tuple[str, ...] = (
     "确定食用",
     "确认食用",
 )
-_KEYWORD_SPLIT_RE = re.compile(r"[,，、;；\s]+")
+# Commas,顿号 and semicolons always separate keywords. Spaces separate Chinese
+# keywords ("清扫  打开") but stay inside a Latin phrase ("Golden Arowana"),
+# because English item and dialogue names are more than one word.
+_HARD_KEYWORD_SPLIT_RE = re.compile(r"[,，、;；|]+")
+_CJK_BOUNDARY_SPLIT_RE = re.compile(r"(?<=[\u4e00-\u9fff])\s+|\s+(?=[\u4e00-\u9fff])")
+_LATIN_WORD_RE = re.compile(r"[A-Za-z]")
 _PICKUP_SEP_RE = re.compile(r"[\s·•:：]+")
 _CHOICE_NORM_RE = re.compile(r"[\s·•:：，,。.!！?？~～…]+")
+_MIN_LATIN_TRANSLATION = 4
 
 
 def _normalize_pickup_text(text: str) -> str:
-    return _PICKUP_SEP_RE.sub("", text or "")
+    # casefold is a no-op for CJK, so Chinese labels compare exactly as before.
+    return _PICKUP_SEP_RE.sub("", text or "").casefold()
 
 
 def _normalize_choice_text(text: str) -> str:
-    return _CHOICE_NORM_RE.sub("", text or "")
+    return _CHOICE_NORM_RE.sub("", text or "").casefold()
+
+
+def _split_user_keywords(raw: str) -> list[str]:
+    tokens: list[str] = []
+    for chunk in _HARD_KEYWORD_SPLIT_RE.split(raw):
+        chunk = chunk.strip()
+        if not chunk:
+            continue
+        for bit in _CJK_BOUNDARY_SPLIT_RE.split(chunk):
+            bit = bit.strip()
+            if not bit:
+                continue
+            if _LATIN_WORD_RE.search(bit):
+                tokens.append(re.sub(r"\s+", " ", bit))
+            else:
+                tokens.extend(part for part in bit.split() if part)
+    return tokens
 
 
 def parse_pickup_keywords(raw: str | Iterable[str] | None) -> tuple[str, ...]:
-    """Parse comma/space/顿号-separated pickup filter keywords into a deduplicated tuple."""
+    """Parse pickup filter keywords into a deduplicated tuple.
+
+    Chinese keywords may be separated by spaces, commas or顿号. A multi-word
+    English name stays one keyword; commas still separate names.
+    """
     if raw is None:
         return ()
-    tokens = _KEYWORD_SPLIT_RE.split(raw) if isinstance(raw, str) else list(raw)
+    tokens = _split_user_keywords(raw) if isinstance(raw, str) else list(raw)
     result: list[str] = []
     seen: set[str] = set()
     for token in tokens:
@@ -147,10 +178,10 @@ def parse_pickup_keywords(raw: str | Iterable[str] | None) -> tuple[str, ...]:
 
 
 def parse_dialogue_choice_keywords(raw: str | Iterable[str] | None) -> tuple[str, ...]:
-    """Parse comma/space/顿号-separated dialogue-choice blacklist keywords into a deduplicated tuple."""
+    """Parse dialogue-choice blacklist keywords. Same delimiter rules as pickup."""
     if raw is None:
         return ()
-    tokens = _KEYWORD_SPLIT_RE.split(raw) if isinstance(raw, str) else list(raw)
+    tokens = _split_user_keywords(raw) if isinstance(raw, str) else list(raw)
     result: list[str] = []
     seen: set[str] = set()
     for token in tokens:
@@ -163,11 +194,29 @@ def parse_dialogue_choice_keywords(raw: str | Iterable[str] | None) -> tuple[str
     return tuple(result)
 
 
+def _translation_norms(keyword: str) -> tuple[str, ...]:
+    """Normalized official translations long enough to use as a substring."""
+    found: list[str] = []
+    for variant in game_text.translations(keyword):
+        norm = _normalize_pickup_text(variant)
+        if not norm or norm in found:
+            continue
+        if not re.search(r"[\u4e00-\u9fff]", norm) and len(norm) < _MIN_LATIN_TRANSLATION:
+            continue
+        found.append(norm)
+    return tuple(found)
+
+
 def match_dialogue_choice_blacklist(
     texts: Iterable[str],
     blacklist: Iterable[str],
 ) -> str | None:
-    """Return the first blacklisted keyword hit by any visible choice text line, else None."""
+    """Return the first blacklisted keyword hit by any visible choice text line, else None.
+
+    Chinese keywords still match as substrings. Official translations of those
+    keywords match with the same word-boundary rules as other English UI text,
+    so a built-in entry such as ``聊一聊`` also catches ``Chat``.
+    """
     norm_rules = [(_normalize_choice_text(kw), kw) for kw in blacklist if isinstance(kw, str)]
     norm_rules = [(nkw, raw) for nkw, raw in norm_rules if nkw]
     if not norm_rules:
@@ -181,6 +230,9 @@ def match_dialogue_choice_blacklist(
         for nkw, raw in norm_rules:
             if nkw in norm:
                 return raw
+            for variant in game_text.translations(raw):
+                if game_text.variant_matches(text, variant):
+                    return raw
     return None
 
 
@@ -226,7 +278,8 @@ class PickupDetector:
     ):
         self._image_root = image_root
         self._f_tpl = self._load_bgr("interact_f.png")
-        self._pickup_tpl = self._load_bgr("pickup_text.png")
+        self._pickup_tpls = self._load_bgr_variants("pickup_text.png")
+        self._pickup_tpl = self._pickup_tpls[0] if self._pickup_tpls else None
         self._exact_labels: tuple[str, ...] = ()
         self._blacklist: tuple[str, ...] = ()
         self._extra_whitelist: tuple[str, ...] = ()
@@ -264,22 +317,42 @@ class PickupDetector:
 
     def is_blacklisted(self, label: str) -> bool:
         norm = _normalize_pickup_text(label)
-        return bool(norm) and any(bad in norm for bad in self._blacklist)
+        if not norm:
+            return False
+        for bad in self._blacklist:
+            if bad in norm:
+                return True
+            if any(variant in norm for variant in _translation_norms(bad)):
+                return True
+        return False
 
     def is_whitelisted(self, label: str) -> bool:
         norm = _normalize_pickup_text(label)
         if not norm or self.is_blacklisted(norm):
             return False
-        if norm in self._exact_labels:
-            return True
-        return any(kw in norm for kw in self._extra_whitelist)
+        for exact in self._exact_labels:
+            if norm == exact:
+                return True
+            if any(norm == variant for variant in _translation_norms(exact)):
+                return True
+        for kw in self._extra_whitelist:
+            if kw in norm:
+                return True
+            if any(variant in norm for variant in _translation_norms(kw)):
+                return True
+        return False
 
     def _load_bgr(self, filename: str) -> np.ndarray | None:
-        path = self._image_root / filename
-        if not path.is_file():
-            return None
-        raw = cv2.imdecode(np.fromfile(str(path), dtype=np.uint8), cv2.IMREAD_COLOR)
-        return np.ascontiguousarray(raw) if raw is not None and raw.ndim == 3 else None
+        loaded = self._load_bgr_variants(filename)
+        return loaded[0] if loaded else None
+
+    def _load_bgr_variants(self, filename: str) -> list[np.ndarray]:
+        loaded: list[np.ndarray] = []
+        for path in template_candidates(self._image_root / filename):
+            raw = cv2.imdecode(np.fromfile(str(path), dtype=np.uint8), cv2.IMREAD_COLOR)
+            if raw is not None and raw.ndim == 3:
+                loaded.append(np.ascontiguousarray(raw))
+        return loaded
 
     @property
     def ready(self) -> bool:
@@ -297,15 +370,19 @@ class PickupDetector:
         return (1.0 - sq_val, float(cc_val), lx, ly)
 
     @staticmethod
-    def _has_trailing_pill_text(crop: np.ndarray, lx: int, ly: int, th: int) -> bool:
-        """Return True if the charcoal interact pill continues with text after `拾取`.
+    def _has_trailing_pill_text(
+        crop: np.ndarray, lx: int, ly: int, th: int, text_right: int = 58,
+    ) -> bool:
+        """Return True if the charcoal interact pill continues with text after the label.
 
         In `pickup_text.png` (80x34), `拾取` spans x=17..55 and x=56..79 is dark charcoal
-        fill (~BGR [43, 46, 54]). Checking in-pill columns beyond x=58 distinguishes bare
-        `[F] 拾取` (even on bright snow backgrounds) from extended prompts like `[F] 拾取雪球`.
+        fill (~BGR [43, 46, 54]). Checking in-pill columns beyond x=58 (22px from the
+        right edge) distinguishes bare `[F] 拾取` from extended prompts like `[F] 拾取雪球`.
+        A language crop should keep that same right-hand charcoal padding; `text_right`
+        is then `template_width - 22`, which is 58 for the Chinese file.
         """
-        x1 = lx + 58
-        x2 = min(crop.shape[1], lx + 124)
+        x1 = lx + text_right
+        x2 = min(crop.shape[1], lx + text_right + 66)
         if x2 - x1 < 8:
             return False
         top = crop[max(0, ly + 1) : min(crop.shape[0], ly + 5), x1:x2]
@@ -378,27 +455,34 @@ class PickupDetector:
             fy = fy0 + ly + self._f_tpl.shape[0] // 2
             f_matched = True
 
-        # Fast template path (<0.4ms) for bare `[F] 拾取` only; extended labels like `[F] 拾取雪球`
-        # carry trailing cream ink inside the pill and must fall through to exact OCR evaluation.
-        if self._pickup_tpl is not None and self.is_whitelisted(PICKUP_LABEL_PICK):
+        # Fast template path (<0.4ms) for bare `[F] 拾取` / `Pick Up` only; extended labels
+        # carry trailing cream ink inside the pill and must fall through to exact OCR.
+        # The Chinese crop is tried first. A `pickup_text_en.png` (and other suffixes)
+        # is tried only when the Chinese crop misses, so an English file cannot change
+        # a Chinese hit.
+        if self._pickup_tpls and self.is_whitelisted(PICKUP_LABEL_PICK):
             ry = max(0, fy - 26)
             rh = min(52, 720 - ry)
             crop = frame[ry : ry + rh, PICKUP_PILL_X : PICKUP_PILL_X + PICKUP_PILL_W]
-            sq_p, cc_p, lx_p, ly_p = self._match_bgr(crop, self._pickup_tpl)
-            if (
-                cc_p >= PICKUP_TEXT_CC_THRESHOLD
-                and sq_p >= PICKUP_TEXT_SQ_THRESHOLD
-                and not self._has_trailing_pill_text(crop, lx_p, ly_p, self._pickup_tpl.shape[0])
-            ):
-                self.reset_cache()
-                return PickupHit(
-                    "template",
-                    PICKUP_LABEL_PICK,
-                    fy,
-                    cc_score=cc_p,
-                    sq_score=sq_p,
-                    box=(PICKUP_PILL_X, ry, PICKUP_PILL_W, rh),
-                )
+            for pickup_tpl in self._pickup_tpls:
+                sq_p, cc_p, lx_p, ly_p = self._match_bgr(crop, pickup_tpl)
+                text_right = max(0, pickup_tpl.shape[1] - 22)
+                if (
+                    cc_p >= PICKUP_TEXT_CC_THRESHOLD
+                    and sq_p >= PICKUP_TEXT_SQ_THRESHOLD
+                    and not self._has_trailing_pill_text(
+                        crop, lx_p, ly_p, pickup_tpl.shape[0], text_right,
+                    )
+                ):
+                    self.reset_cache()
+                    return PickupHit(
+                        "template",
+                        PICKUP_LABEL_PICK,
+                        fy,
+                        cc_score=cc_p,
+                        sq_score=sq_p,
+                        box=(PICKUP_PILL_X, ry, PICKUP_PILL_W, rh),
+                    )
 
         # Safe OCR fallback ONLY when `[F]` badge is confirmed and pill changed since last rejected prompt.
         if f_matched and runtime is not None:
@@ -1450,7 +1534,8 @@ class Exploration(Runtime):
             enabled_desc.append("足迹手册自动领取（打开足迹手册时自动领取常驻与每日绕圈奖励）")
         if encyclopedia_on:
             enabled_desc.append("万象收藏自动领取（打开万象收藏或子页时自动领取橙色礼物角标奖励）")
-        self.log(f"常驻辅助已启动：{'、'.join(enabled_desc)}。")
+        list_sep = ", " if english_logs() else "、"
+        self.log(f"常驻辅助已启动：{list_sep.join(enabled_desc)}。")
 
         session = active_session()
         now = wall_time.monotonic()

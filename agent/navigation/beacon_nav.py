@@ -18,6 +18,7 @@ import cv2
 import numpy as np
 
 from daily.runtime import RESOURCE, Runtime
+import game_text
 from game_keys import Binding
 from jump_vision import JUMP_PROMPT_ROI, has_jump_prompt as _has_jump_prompt
 from navigation.controller import ForegroundInput, relative_camera
@@ -64,6 +65,18 @@ VK_LSHIFT = 160
 _NPC_TEMPLATES: dict[str, str] = {
     "艾莎莎尼": "nav/npc_aisashani.png",
 }
+
+
+def _portrait_template(target_name: str) -> str | None:
+    """Portrait crop for a neighbor. English names resolve to the Chinese template key."""
+    direct = _NPC_TEMPLATES.get(target_name)
+    if direct:
+        return direct
+    for zh in game_text.keywords_for_text(target_name):
+        found = _NPC_TEMPLATES.get(zh)
+        if found:
+            return found
+    return None
 
 
 def _load_bgr(rel_path: str) -> np.ndarray | None:
@@ -224,7 +237,7 @@ def _select_map_target(runtime: Runtime, target_name: str, *, category: str = "�
         runtime.click_text(category, roi=MAP_TABS_ROI, post_delay=0.45, frame=frame)
         frame = runtime.capture()
 
-    tpl_rel = _NPC_TEMPLATES.get(target_name)
+    tpl_rel = _portrait_template(target_name)
     if tpl_rel:
         tpl = _load_bgr(tpl_rel)
         hit = _match_template(frame, tpl, MAP_PORTRAITS_ROI, threshold=0.80)
@@ -952,6 +965,119 @@ class BeaconNavigator:
         finally:
             adapter.release()
         return False
+
+
+_QUEST_TRACK_KEYWORDS = ("追踪", "Track", "追蹤", "追跡")
+# Map view above the neighbor portraits and below the header.
+_MAP_PIN_ROI = (100, 80, 1080, 400)
+
+
+def _click_yellow_map_pin(runtime: Runtime) -> bool:
+    """Click a yellow quest pin on the open map, if one is visible."""
+    frame = runtime.capture()
+    if frame is None or getattr(frame, "ndim", 0) != 3:
+        return False
+    x0, y0, width, height = _MAP_PIN_ROI
+    y1 = min(frame.shape[0], y0 + height)
+    x1 = min(frame.shape[1], x0 + width)
+    crop = frame[y0:y1, x0:x1]
+    if crop.size == 0:
+        return False
+    hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV)
+    yellow = cv2.inRange(hsv, (18, 110, 170), (36, 255, 255))
+    contours, _ = cv2.findContours(yellow, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    best = None
+    best_area = 0.0
+    for contour in contours:
+        area = float(cv2.contourArea(contour))
+        if area < 40 or area > 2500:
+            continue
+        bx, by, bw, bh = cv2.boundingRect(contour)
+        if bw < 6 or bh < 6 or bw > 70 or bh > 70:
+            continue
+        if area > best_area:
+            best_area = area
+            best = (x0 + bx + bw // 2, y0 + by + bh // 2)
+    if best is None:
+        return False
+    runtime.click(best[0], best[1], post_delay=0.45)
+    return True
+
+
+def start_active_quest_tracking(runtime: Runtime) -> bool:
+    """Open the map and turn on tracking for the current quest, then close it.
+
+    Same steps as Nav_CustomNpc (open map, select a target, press Track) except
+    the target is the quest pin or an already-offered Track button, not a
+    neighbor portrait. Does not click Cancel if tracking is already on.
+    """
+    if not open_map(runtime):
+        runtime.log("未能打开地图界面，无法追踪当前任务。")
+        return False
+    frame = runtime.capture()
+    if runtime.find_text(_TRACK_CANCEL_KEYWORDS, roi=MAP_TRACK_BTN_ROI, frame=frame) is not None:
+        runtime.log("地图上的任务追踪已经开着，直接跟随青色信标。")
+        return _close_map_safe(runtime)
+    _click_yellow_map_pin(runtime)
+    frame = runtime.capture()
+    clicked = None
+    if callable(getattr(runtime, "click_text", None)):
+        clicked = runtime.click_text(
+            _QUEST_TRACK_KEYWORDS, roi=MAP_TRACK_BTN_ROI, post_delay=0.7, frame=frame,
+        )
+    if clicked is None and runtime.find_text(_QUEST_TRACK_KEYWORDS, roi=MAP_TRACK_BTN_ROI, frame=frame) is None:
+        runtime.log("地图上没有找到任务追踪按钮或任务图标。")
+        _close_map_safe(runtime)
+        return False
+    if clicked is None:
+        runtime.click(MAP_TRACK_BTN_FALLBACK[0], MAP_TRACK_BTN_FALLBACK[1], post_delay=0.7)
+    runtime.log("已打开地图并开始追踪当前任务。")
+    return _close_map_safe(runtime)
+
+
+def follow_active_quest_beacon(
+    runtime: Runtime,
+    *,
+    timeout_s: float = 70.0,
+    arrival_check_fn: Callable[[np.ndarray], bool] | None = None,
+) -> str:
+    """Track the active quest from the map, then walk the cyan beacon.
+
+    Returns ``reached``, ``map_track_failed``, or ``timeout``.
+    """
+    if not start_active_quest_tracking(runtime):
+        return "map_track_failed"
+    if BeaconNavigator(runtime).navigate_to(
+        "", timeout_s=timeout_s, arrival_check_fn=arrival_check_fn,
+    ):
+        runtime.log("已跟随任务信标到达。")
+        return "reached"
+    runtime.log("跟随任务信标超时。")
+    return "timeout"
+
+
+def navigate_to_named_neighbor(
+    runtime: Runtime,
+    target_name: str,
+    *,
+    timeout_s: float = 70.0,
+    category: str = "友邻",
+) -> str:
+    """Open the map, track ``target_name``, and walk the cyan bullseye.
+
+    This is the Nav_CustomNpc path. The bullseye is a cyan map beacon, not the
+    yellow quest ring, so the two detectors stay separate.
+
+    Returns ``reached``, ``map_track_failed``, or ``timeout``.
+    """
+    runtime.log(f"开始自动寻路寻找友邻「{target_name}」……")
+    if not start_map_tracking(runtime, target_name, category=category):
+        return "map_track_failed"
+    if BeaconNavigator(runtime).navigate_to(target_name, timeout_s=timeout_s):
+        runtime.log(f"【自动寻路】已到达「{target_name}」身边。")
+        return "reached"
+    runtime.log(f"【自动寻路】未能在限时内到达「{target_name}」，请检查周边地形。")
+    return "timeout"
 
 
 def travel_to_bazaar(runtime: Runtime, *, timeout_s: float = 70.0) -> bool:

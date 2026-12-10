@@ -31,6 +31,10 @@ LANG_ENV = "MAAPETIT_GAME_TEXT_LANGS"
 _LATIN_RE = re.compile(r"[A-Za-z]")
 _CJK_OR_KANA_RE = re.compile(r"[\u3040-\u30ff\u3400-\u9fff]")
 _APOSTROPHES = str.maketrans({"\u2019": "'", "\u2018": "'", "\u02bc": "'", "`": "'"})
+# Spaces and hyphens are the separators PaddleOCR drops ("Claim All" -> "ClaimAll",
+# "Make-Up" -> "MakeUp"). A single word must not use the compact substring path,
+# or "Redeem" matches "Redemption" and "Purchase" matches "Purchased".
+_SEPARATOR_RE = re.compile(r"[\s\-·・]")
 _SPACELESS_MIN = 6
 
 
@@ -68,12 +72,35 @@ def _load_table() -> Mapping[str, tuple[str, ...]]:
 def reload() -> None:
     """Drop the cached table (tests, or after regenerating game_text.json)."""
     _load_table.cache_clear()
+    _reverse_index.cache_clear()
     _latin_regex.cache_clear()
 
 
 def translations(keyword: str) -> tuple[str, ...]:
     """Official non-Chinese renderings of a Chinese keyword (may be empty)."""
     return _load_table().get(keyword, ())
+
+
+@lru_cache(maxsize=1)
+def _reverse_index() -> Mapping[str, tuple[str, ...]]:
+    """Folded Latin wording -> Chinese keywords that officially render as it."""
+    index: dict[str, list[str]] = {}
+    for zh, variants in _load_table().items():
+        for variant in variants:
+            if not _LATIN_RE.search(variant) or _CJK_OR_KANA_RE.search(variant):
+                continue
+            key = " ".join(_fold(variant).split())
+            bucket = index.setdefault(key, [])
+            if zh not in bucket:
+                bucket.append(zh)
+    return {key: tuple(values) for key, values in index.items()}
+
+
+def keywords_for_text(text: str) -> tuple[str, ...]:
+    """Chinese keywords whose official English wording is ``text``."""
+    if not text or _CJK_OR_KANA_RE.search(text) or not _LATIN_RE.search(text):
+        return ()
+    return _reverse_index().get(" ".join(_fold(text).split()), ())
 
 
 def variants(keyword: str) -> tuple[str, ...]:
@@ -111,6 +138,8 @@ def variant_matches(text: str, variant: str, *, exact: bool = False) -> bool:
         return " ".join(folded.split()) == " ".join(target.split()) or _compact(folded) == _compact(target)
     if _latin_regex(variant).search(folded):
         return True
+    if not _SEPARATOR_RE.search(target):
+        return False
     compact_target = _compact(target)
     return len(compact_target) >= _SPACELESS_MIN and compact_target in _compact(folded)
 

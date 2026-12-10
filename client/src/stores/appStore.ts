@@ -1,4 +1,4 @@
-import i18n, { getInterfaceLangKey, setLanguage as setI18nLanguage } from '@/i18n';
+import i18n, { getInterfaceLangKey, setLanguage as setI18nLanguage, setWindowsUiLanguage } from '@/i18n';
 import { saveConfig } from '@/services/configService';
 import {
   deleteCredential,
@@ -138,7 +138,7 @@ function lookupInterfaceI18n(
   const exact = allTranslations[lang]?.[key];
   if (exact) return exact;
 
-  const fallbackOrder = lang.startsWith('zh') ? ['zh_cn', 'en_us'] : ['en_us', 'zh_cn'];
+  const fallbackOrder = lang.startsWith('zh') ? ['zh_cn', 'en_us'] : ['en_us'];
   for (const fb of fallbackOrder) {
     const val = allTranslations[fb]?.[key];
     if (val) return val;
@@ -1696,6 +1696,16 @@ export const useAppStore = create<AppState>()(
       const mode = resolveThemeMode(effectiveTheme);
       applyTheme(mode, effectiveAccentColor);
       setI18nLanguage(effectiveLanguage);
+      if (effectiveLanguage === 'system' && isTauri()) {
+        invoke<string>('system_ui_language')
+          .then((tag) => {
+            setWindowsUiLanguage(tag);
+            if (get().language === 'system') setI18nLanguage('system');
+          })
+          .catch(() => {
+            setWindowsUiLanguage(null);
+          });
+      }
 
       // 同步托盘设置到后端（仅 Tauri 环境）
       const minimizeToTray = config.settings.minimizeToTray ?? false;

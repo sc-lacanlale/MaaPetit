@@ -103,7 +103,10 @@ def run_lemi_footprints(runtime: Runtime, config: dict) -> ModuleResult:
                 if tag not in detected_missions:
                     detected_missions.append(tag)
         if detected_missions:
-            runtime.log("【络米足迹】今日识别到的轮替任务：" + "、".join(detected_missions), detail=True)
+            runtime.log(
+                f"【络米足迹】今日识别到的轮替任务：{'、'.join(detected_missions)}",
+                detail=True,
+            )
 
         claimed += runtime.ui.claim_visible_rewards(max_clicks=6)
 

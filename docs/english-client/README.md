@@ -33,10 +33,11 @@ python tools/textmap_lookup.py --lookup 活动中心 领取全部     # all 15 l
 
 ## Coverage
 
-See `textmap-coverage.md` for every keyword. Of 1074 extracted strings: 476 exact, 58 exact with
-several English renderings, 236 only inside longer game strings, 295 not in TextMap, 9 regexes.
-Many "missing" strings are MaaPetit's own option labels or status text that the extractor cannot
-tell apart from on-screen keywords; 57 hand-checked overrides resolve the important partial ones.
+See `textmap-coverage.md` for the raw TextMap classification (regenerated counts: 1077 extracted
+strings, 475 exact, 58 exact with several English renderings, 238 only inside longer strings,
+297 not in TextMap, 9 regexes). The runtime table grew from 581 entries to 600 after hand-checked
+overrides for real UI fragments (network errors, restart prompts, eat confirm, backpack full,
+line snap). Many remaining "missing" strings are MaaPetit's own option labels.
 
 ## Image templates that still show Chinese text
 
@@ -55,10 +56,28 @@ These need English crops from the global client (same size and position, 1280x72
 | `resource/image/rhythm/banner_listen.png` | 记住当前动作 | Remember this move | rhythm challenge (`rhythm_vision.py`) |
 | `resource/image/rhythm/banner_play.png` | 一起跳！ | Let's Dance! | rhythm challenge |
 
+## Template variants
+
+Text templates stay at their Chinese filenames. A sibling `name_en.png` (also `_zh_tw`, `_ja`)
+is tried only after the Chinese crop misses, and a larger English crop may search a wider
+window. Chinese matching is unchanged when the extra file is absent. Capture sizes and ROIs
+are in `template-checklist.md`.
+
+## Logs
+
+When MXU sets `PI_CLIENT_LANGUAGE` to `en_us` (also `ja_jp` / `ko_kr`, which use the English
+interface file), agent log lines are shown in English. Templates live in
+`resource/i18n/agent_log_en.json`. `zh_cn` / `zh_tw` and an unset variable keep the Chinese
+line. Task names come from `resource/i18n/en_us.json`.
+
+Language preference `system` uses the Windows display language when the desktop shell can
+read it, otherwise the browser's primary language. A locale that is not Chinese, Japanese,
+or Korean becomes English. English interface text does not fall back to `zh_cn.json`.
+
 ## Not done yet
 
-- Image templates above.
-- Regex keywords (start-game title prompts) and launcher / login text that is not in TextMap.
-- Auto-pickup whitelist/blacklist: user keywords are split on spaces, so multi-word English item names break.
-- Gift-code result messages come partly from the server; the English fragments used are TextMap-derived
-  and should be confirmed on the client.
+- The image crops in `template-checklist.md` (nobody has captured the English client here).
+- Launcher and account-login text that is not in TextMap (`登录`, `发现新版本`, `密码登录`).
+- Gift-code result messages come partly from the server and should be confirmed on the client.
+- Some desktop screens are still hardcoded Chinese (route editor, wardrobe, fishing report,
+  blessing pages, and a few settings dialogs). They do not go through `resource/i18n`.
