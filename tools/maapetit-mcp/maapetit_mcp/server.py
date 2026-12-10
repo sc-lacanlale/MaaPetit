@@ -104,7 +104,7 @@ def create_app(settings: Settings, *, backend_factory=None, ocr=None, environ=No
     runner = TaskRunner(paths.root, catalog, backends, controller_name=settings.controller,
                         language=settings.language, log_dir=paths.mcp)
     activity = MaaPetitActivity(paths.debug)
-    datamine = Datamine(paths.datamine, paths.resource / "data" / "neighbor_names.json")
+    datamine = Datamine(paths.datamine, paths.resource / "data" / "neighbor_names.json", paths.datamine_candidates)
     gamefiles = GameFiles(paths.root, settings.game_dirs, environ)
     position = UnavailablePosition()
     builder = StateBuilder(backends, vision, activity, datamine, position)

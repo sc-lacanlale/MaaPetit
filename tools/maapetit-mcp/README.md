@@ -61,12 +61,15 @@ MaaPetit's own `python\python.exe` (see [Which Python is used](#which-python-is-
      Local URL : http://127.0.0.1:8765/mcp
      Public URL: https://quiet-river-sample.trycloudflare.com/mcp
                  (a new URL every time the tunnel starts)
+     URL file  : D:\Apps\MaaPetit-test\debug\mcp\tunnel-url.txt
      Token file: D:\Apps\MaaPetit-test\debug\mcp\token.txt
-     Header    : Authorization: Bearer <contents of the token file>
+     Header    : Authorization: Bearer <token>
    ```
 
 4. Give the assistant the public URL and the token (see below). Keep the window open; Ctrl+C stops
-   the server and the tunnel.
+   the server and the tunnel. While the tunnel runs, `debug\mcp\tunnel-url.txt` holds the public MCP
+   URL (it is deleted when the script stops). The script reads or creates `debug\mcp\token.txt` itself,
+   so it does not depend on the elevated window's working folder.
 
 Script options: `-Port 8765`, `-NoTunnel` (local only), `-Record` (start the recorder at launch),
 `-GameDir "D:\Games\Petit Planet"` (repeatable; extra folder to scan for game logs), `-ShowToken`
@@ -278,8 +281,23 @@ OCR pass (about 0.25 s).
 
 ### Datamine
 
-Uses `data\CozyGameData` (or `--data`) when present; NPC lookups fall back to MaaPetit's shipped
-`resource\data\neighbor_names.json`.
+Optional. Release packages of MaaPetit do not include the CozyGameData dump, so on a fresh install
+`game_status().datamine.available` is `false` and the result lists the folders searched plus a hint.
+Without it only `lookup_quest` and the `quest` match in `read_quest_tracker` / `get_state` are off;
+`lookup_npc` and Auto Quest use the shipped `resource\data\neighbor_names.json`.
+
+The server takes the first of these that contains `TextMap\TextMapEN.json`:
+
+1. `--data <folder>`
+2. the `MAAPETIT_DATAMINE` environment variable
+3. `<MaaPetit>\data\CozyGameData` (for example `D:\Apps\MaaPetit-test\data\CozyGameData`)
+4. `<MaaPetit>\CozyGameData`
+5. `tools\maapetit-mcp\data\CozyGameData`
+
+To enable it, copy this repository's `data\CozyGameData` folder to one of them. The whole folder is
+about 800 MB; the server only reads `TextMap\TextMapEN.json`, `TextMap\TextMapCHS.json`,
+`BinOutput\Json\Task\`, `ExcelBinOutput\BThemeSeasonStoryTaskCfg.json`, `ExcelBinOutput\BStoryCfg.json`
+and `version.json` (about 65 MB), so copying just those keeps the same layout and is enough.
 
 | Tool | What it does |
 | --- | --- |
@@ -338,3 +356,4 @@ and an HTTP end-to-end run with uvicorn and the MCP client in both JSON and SSE 
   installs.
 - **Port in use:** `-Port 8766`.
 - **Rotate the token:** delete `debug\mcp\token.txt` and restart.
+- **`datamine.available` is false:** see [Datamine](#datamine) for where to put `CozyGameData`.

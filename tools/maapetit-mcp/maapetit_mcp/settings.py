@@ -10,6 +10,8 @@ import secrets
 from . import DEFAULT_ROOT
 
 TOKEN_ENV = "MAAPETIT_MCP_TOKEN"
+DATAMINE_ENV = "MAAPETIT_DATAMINE"
+TOOL_DIR = Path(__file__).resolve().parents[1]
 MIN_TOKEN_LENGTH = 16
 LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "::1")
 
@@ -56,8 +58,36 @@ class Paths:
         return self.root / "config"
 
     @property
+    def datamine_candidates(self) -> list[Path]:
+        return datamine_candidates(self.root, self.data_override)
+
+    @property
     def datamine(self) -> Path:
-        return self.data_override or (self.root / "data" / "CozyGameData")
+        return find_datamine(self.datamine_candidates)
+
+
+def datamine_candidates(root: Path, override: Path | None = None, environ: dict[str, str] | None = None) -> list[Path]:
+    """Where the CozyGameData folder is looked for, in order. Release packages do not ship it."""
+    env = os.environ if environ is None else environ
+    found: list[Path] = []
+    for path in (
+        override,
+        Path(env[DATAMINE_ENV]) if env.get(DATAMINE_ENV) else None,
+        root / "data" / "CozyGameData",
+        root / "CozyGameData",
+        TOOL_DIR / "data" / "CozyGameData",
+    ):
+        if path is not None and path not in found:
+            found.append(path)
+    return found
+
+
+def find_datamine(candidates: list[Path]) -> Path:
+    """The first folder holding ``TextMap/TextMapEN.json``; otherwise the first candidate."""
+    for path in candidates:
+        if (path / "TextMap" / "TextMapEN.json").is_file():
+            return path
+    return candidates[0]
 
 
 @dataclass
@@ -102,7 +132,7 @@ def load_or_create_token(token_file: Path, environ: dict[str, str] | None = None
             raise ValueError(f"{TOKEN_ENV} must be at least {MIN_TOKEN_LENGTH} characters.")
         return value, "env"
     if token_file.is_file():
-        stored = token_file.read_text(encoding="utf-8").strip()
+        stored = token_file.read_text(encoding="utf-8-sig").strip()
         if len(stored) >= MIN_TOKEN_LENGTH:
             return stored, "file"
     token = secrets.token_urlsafe(32)

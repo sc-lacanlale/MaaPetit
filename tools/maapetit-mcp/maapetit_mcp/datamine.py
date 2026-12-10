@@ -45,9 +45,19 @@ def _l10n(obj, key: str) -> str:
     return ""
 
 
+NEEDED_FILES = (
+    "TextMap/TextMapEN.json",
+    "TextMap/TextMapCHS.json",
+    "BinOutput/Json/Task/",
+    "ExcelBinOutput/BThemeSeasonStoryTaskCfg.json",
+    "ExcelBinOutput/BStoryCfg.json",
+)
+
+
 class Datamine:
-    def __init__(self, data_dir: Path, neighbor_table: Path) -> None:
+    def __init__(self, data_dir: Path, neighbor_table: Path, searched: list[Path] | None = None) -> None:
         self.data_dir = data_dir
+        self.searched = list(searched or [data_dir])
         self.neighbor_table = neighbor_table
         self._lock = threading.Lock()
         self._en: dict[str, str] | None = None
@@ -65,7 +75,7 @@ class Datamine:
             version = _read(self.data_dir / "version.json")
         except (OSError, ValueError):
             pass
-        return {
+        info = {
             "data_dir": str(self.data_dir),
             "available": self.available,
             "build": version.get("build"),
@@ -73,6 +83,15 @@ class Datamine:
             "neighbor_table": str(self.neighbor_table),
             "neighbor_table_present": self.neighbor_table.is_file(),
         }
+        if not self.available:
+            info["searched"] = [str(path) for path in self.searched]
+            info["hint"] = (
+                "Optional. Without it, lookup_quest and the quest match in read_quest_tracker/get_state are off; "
+                "lookup_npc and Auto Quest use the shipped neighbor table. To enable, copy the repository's "
+                "data\\CozyGameData folder (at least " + ", ".join(NEEDED_FILES) + ") to the first searched "
+                "folder, set MAAPETIT_DATAMINE, or pass --data."
+            )
+        return info
 
     # Text -------------------------------------------------------------------
 
@@ -202,7 +221,8 @@ class Datamine:
     def lookup_quest(self, text: str, limit: int = 3) -> dict:
         query = (text or "").strip()
         if not self.available:
-            return {"query": query, "matches": [], "error": f"Datamine not found at {self.data_dir}; pass --data."}
+            return {"query": query, "matches": [], "error": f"Datamine not found (looked in {', '.join(str(path) for path in self.searched)}); "
+                    "see game_status.datamine.hint."}
         index = self._quest_index()
         scored: list[tuple[float, int, int | None, str]] = []
         for task_id, task in index["tasks"].items():

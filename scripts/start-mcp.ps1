@@ -94,6 +94,9 @@ $PyCacheArgs = @("-X", ("pycache_prefix=" + (Join-Path $ToolDir ".pycache")))
 $BundledPython = Join-Path $Root "python\python.exe"
 $McpDebug = Join-Path $Root "debug\mcp"
 $TokenFile = Join-Path $McpDebug "token.txt"
+$TunnelUrlFile = Join-Path $McpDebug "tunnel-url.txt"
+$TokenEnv = "MAAPETIT_MCP_TOKEN"
+$MinTokenLength = 16
 
 if (-not (Test-Path (Join-Path $Root "interface.json"))) { throw "No interface.json in $Root. Pass -Root <MaaPetit folder>." }
 foreach ($file in @($Requirements, $ServerRequirements, $Launcher)) {
@@ -261,6 +264,25 @@ function Initialize-Runner {
     return New-Object PSObject -Property @{ Exe = $VenvPython; Args = @("-m", "maapetit_mcp"); Mode = "venv" }
 }
 
+function Initialize-Token {
+    # Same rules as maapetit_mcp.settings.load_or_create_token: the environment variable wins,
+    # then the file; otherwise a new 32-byte URL-safe token is written. Done here rather than by
+    # running Python, so it does not depend on the working directory of an elevated shell.
+    $fromEnv = [Environment]::GetEnvironmentVariable($TokenEnv)
+    if ($fromEnv -and $fromEnv.Trim().Length -ge $MinTokenLength) { return "env" }
+    if ($fromEnv) { throw ($TokenEnv + " must be at least " + $MinTokenLength + " characters.") }
+    if (Test-Path $TokenFile) {
+        $stored = [IO.File]::ReadAllText($TokenFile).Trim([char]0xFEFF, " ", "`t", "`r", "`n")
+        if ($stored.Length -ge $MinTokenLength) { return "file" }
+    }
+    $bytes = New-Object byte[] 32
+    $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+    try { $rng.GetBytes($bytes) } finally { $rng.Dispose() }
+    $token = [Convert]::ToBase64String($bytes).TrimEnd("=").Replace("+", "-").Replace("/", "_")
+    [IO.File]::WriteAllText($TokenFile, $token + "`n", (New-Object Text.ASCIIEncoding))
+    return "created"
+}
+
 function Find-Cloudflared {
     $command = Get-Command cloudflared -ErrorAction SilentlyContinue
     if ($command) { return $command.Source }
@@ -311,7 +333,10 @@ foreach ($dir in $GameDir) { $serverOptions += @("--game-dir", $dir) }
 if ($Record) { $serverOptions += "--record" }
 $serverOptions += $ServerArgs
 
-Invoke-Checked $runner.Exe (@($runner.Args) + @("--root", $Root, "--print-token")) -Silent
+$tokenSource = Initialize-Token
+if ($tokenSource -eq "created") { Write-Step ("Created a new bearer token in " + $TokenFile) }
+if (Test-Path $TunnelUrlFile) { Remove-Item -Force $TunnelUrlFile }
+Set-Location $ToolDir
 
 $commandLine = (@($runner.Args) + $serverOptions | ForEach-Object { Quote-Arg ([string]$_) }) -join " "
 Write-Step ("Starting the MCP server on http://127.0.0.1:" + $Port + "/mcp (logs: " + $serverErr + ")")
@@ -337,6 +362,7 @@ try {
             if (Test-Path $tunnelLog) { Get-Content $tunnelLog -Tail 30 | Write-Host }
             throw "cloudflared did not report a trycloudflare.com URL. See $tunnelLog."
         }
+        [IO.File]::WriteAllText($TunnelUrlFile, $publicUrl + "/mcp`r`n", (New-Object Text.ASCIIEncoding))
     }
 
     Write-Host ""
@@ -345,10 +371,16 @@ try {
     if ($publicUrl) {
         Write-Host ("  Public URL: " + $publicUrl + "/mcp") -ForegroundColor Green
         Write-Host "              (a new URL every time the tunnel starts)"
+        Write-Host ("  URL file  : " + $TunnelUrlFile)
     }
-    Write-Host ("  Token file: " + $TokenFile)
-    Write-Host  "  Header    : Authorization: Bearer <contents of the token file>"
-    if ($ShowToken) { Write-Host ("  Token     : " + (Get-Content $TokenFile -Raw).Trim()) }
+    if ($tokenSource -eq "env") {
+        Write-Host ("  Token     : from the " + $TokenEnv + " environment variable")
+        if ($ShowToken) { Write-Host ("  Token     : " + [Environment]::GetEnvironmentVariable($TokenEnv).Trim()) }
+    } else {
+        Write-Host ("  Token file: " + $TokenFile)
+        if ($ShowToken) { Write-Host ("  Token     : " + (Get-Content $TokenFile -Raw).Trim()) }
+    }
+    Write-Host  "  Header    : Authorization: Bearer <token>"
     Write-Host ("  Server log: " + $serverErr)
     Write-Host ""
     Write-Host "Press Ctrl+C to stop the server and the tunnel."
@@ -371,5 +403,6 @@ try {
             Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
         }
     }
+    if (Test-Path $TunnelUrlFile) { Remove-Item -Force $TunnelUrlFile -ErrorAction SilentlyContinue }
     Write-Step "Stopped."
 }

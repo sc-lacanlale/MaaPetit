@@ -18,7 +18,15 @@ from maapetit_mcp.__main__ import parse_args
 from maapetit_mcp.auth import BearerAuthMiddleware, host_allowed, host_name
 from maapetit_mcp.backend import BackendError, BackendManager, InputLog, ReplayBackend, controller_spec, load_interface, window_matches
 from maapetit_mcp.logs import FileFollower, filter_lines, parse_maafw_event, safe_child, tail_lines
-from maapetit_mcp.settings import TOKEN_ENV, is_loopback, load_or_create_token
+from maapetit_mcp.datamine import Datamine
+from maapetit_mcp.settings import (
+    DATAMINE_ENV,
+    TOKEN_ENV,
+    datamine_candidates,
+    find_datamine,
+    is_loopback,
+    load_or_create_token,
+)
 
 TOKEN = "t" * 32
 
@@ -127,6 +135,36 @@ class SettingsTests(unittest.TestCase):
         self.assertFalse(path.exists())
         with self.assertRaises(ValueError):
             load_or_create_token(path, environ={TOKEN_ENV: "short"})
+
+    def test_token_file_with_bom_is_read(self) -> None:
+        path = self.dir / "token.txt"
+        path.write_bytes(b"\xef\xbb\xbf" + b"a" * 20 + b"\r\n")
+        self.assertEqual(load_or_create_token(path, environ={}), ("a" * 20, "file"))
+
+    def test_datamine_is_found_in_any_known_place(self) -> None:
+        root = self.dir / "MaaPetit"
+        candidates = datamine_candidates(root, None, environ={})
+        self.assertEqual(candidates[0], root / "data" / "CozyGameData")
+        self.assertIn(root / "CozyGameData", candidates)
+        self.assertEqual(find_datamine(candidates), root / "data" / "CozyGameData")
+        elsewhere = self.dir / "dump"
+        (elsewhere / "TextMap").mkdir(parents=True)
+        (elsewhere / "TextMap" / "TextMapEN.json").write_text("{}", encoding="utf-8")
+        candidates = datamine_candidates(root, None, environ={DATAMINE_ENV: str(elsewhere)})
+        self.assertEqual(find_datamine(candidates), elsewhere)
+        override = self.dir / "override"
+        self.assertEqual(datamine_candidates(root, override, environ={})[0], override)
+
+    def test_missing_datamine_explains_itself(self) -> None:
+        root = self.dir / "MaaPetit"
+        candidates = datamine_candidates(root, None, environ={})
+        mine = Datamine(find_datamine(candidates), root / "resource" / "data" / "neighbor_names.json", candidates)
+        info = mine.info()
+        self.assertFalse(info["available"])
+        self.assertEqual(info["searched"][0], str(root / "data" / "CozyGameData"))
+        self.assertIn("TextMap/TextMapEN.json", info["hint"])
+        self.assertIn(DATAMINE_ENV, info["hint"])
+        self.assertIn("looked in", mine.lookup_quest("Talk to Mobai")["error"])
 
     def test_loopback_only(self) -> None:
         self.assertTrue(is_loopback("127.0.0.1"))
