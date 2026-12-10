@@ -18,11 +18,25 @@ from daily.exploration import DialogueDetector
 from daily.runtime import RESOURCE, Runtime
 from game_keys import GameKeys
 from log_i18n import say
-from navigation.beacon_nav import follow_active_quest_beacon, navigate_to_named_neighbor
+from navigation.beacon_nav import (
+    BEACON_BEHIND_Y,
+    BeaconNavigator,
+    _is_dialogue_open,
+    follow_active_quest_beacon,
+    navigate_to_named_neighbor,
+)
 from navigation.controller import relative_camera
-from quest.follow import SEARCH_STEPS, MarkerTrack, PromptWatch, StuckWatch, decide_follow, sweep_index
-from quest.npc_names import format_candidates, match_neighbor_lines, name_source, neighbor_names, rank_neighbors
-from quest.objective import TRACKER_ROI, TrackerText, tracker_from_hits
+from quest.approach import ApproachIO, TalkAttempt, approach_and_talk, prompt_names_target
+from quest.follow import SEARCH_STEPS, MarkerTrack, ObjectiveLedger, PromptWatch, StuckWatch, decide_follow, sweep_index
+from quest.npc_names import (
+    format_candidates,
+    match_neighbor,
+    match_neighbor_lines,
+    name_source,
+    neighbor_names,
+    rank_neighbors,
+)
+from quest.objective import TRACKER_ROI, TrackerText, objective_key, tracker_from_hits
 from quest.marker_vision import (
     analyze_quest_marker,
     format_marker_log,
@@ -39,6 +53,16 @@ _PROMPT_TEXT_DX = 32
 _PROMPT_TEXT_W = 250
 _PROMPT_TEXT_H = 48
 _LETTERS_RE = re.compile(r"[A-Za-z\u3040-\u30ff\u4e00-\u9fff]{2,}")
+# Dark [F] capsule column and the dialogue name plate (upstream PR #33, 1280x720).
+_PILL_X_RANGE = (840, 930)
+_PILL_Y_RANGE = (330, 530)
+_SPEAKER_ROI = (330, 488, 250, 52)
+# World view for a neighbor's name label: below the tracker, above the hotbar.
+_WORLD_ROI = (0, 90, 1280, 520)
+_SCREEN_CENTER_X = 640
+_BEHIND_BEARING_PX = 900
+# Seconds for the tracker to show the next step after a conversation ends.
+_TRACKER_SETTLE_S = 1.2
 
 
 def _release(runtime: Runtime, code: int, held: bool) -> None:
@@ -50,41 +74,159 @@ def _read_tracker(runtime: Runtime, frame) -> TrackerText:
     return tracker_from_hits(runtime.ocr(roi=TRACKER_ROI, frame=frame))
 
 
-def interact_prompt_visible(runtime: Runtime, frame) -> bool:
-    """``[F]`` key cap plus a readable name beside it. The key cap alone is not enough."""
+def _ocr_text(runtime: Runtime, roi, frame) -> str:
+    hits = runtime.ocr(roi=roi, frame=frame)
+    return " ".join((hit.text or "").strip() for hit in hits if (hit.text or "").strip())
+
+
+def _dark_prompt_pill_text(runtime: Runtime, dialogue: DialogueDetector | None, frame) -> str | None:
+    """OCR the dark ``[F] <name>`` capsule when the key-cap template misses (shade, custom key).
+
+    From upstream MaaPetit PR #33 (``_match_nearby_interact``): only outside a
+    dialogue, only in the interact column, only capsule-sized boxes.
+    """
+    if dialogue is None or not hasattr(dialogue, "_find_choice_pills"):
+        return None
+    if dialogue._has_cream_bubble_body(frame):
+        return None
+    for raw in dialogue._find_choice_pills(frame):
+        px, py, pw, ph = (int(v) for v in raw[:4])
+        if not (_PILL_X_RANGE[0] <= px <= _PILL_X_RANGE[1] and _PILL_Y_RANGE[0] <= py <= _PILL_Y_RANGE[1]):
+            continue
+        if pw < 85 or not 28 <= ph <= 72:
+            continue
+        roi = (max(0, px - 6), max(0, py - 4), pw + 12, ph + 8)
+        text = _ocr_text(runtime, roi, frame)
+        if text:
+            return text
+    return None
+
+
+def read_interact_prompt(runtime: Runtime, frame, dialogue: DialogueDetector | None = None) -> str | None:
+    """Text beside the ``[F]`` key cap; ``None`` when there is no prompt, ``""`` when OCR read nothing."""
     icon = RESOURCE / "image" / "exploration" / "interact_f.png"
-    if not icon.is_file():
-        return False
-    box = runtime.find_template("exploration/interact_f.png", roi=_INTERACT_ROI, threshold=0.84, frame=frame)
+    box = None
+    if icon.is_file():
+        box = runtime.find_template("exploration/interact_f.png", roi=_INTERACT_ROI, threshold=0.84, frame=frame)
     if box is None:
-        return False
+        return _dark_prompt_pill_text(runtime, dialogue, frame)
     x, y, w, h = box
     top = max(0, y + h // 2 - _PROMPT_TEXT_H // 2)
-    hits = runtime.ocr(roi=(x + _PROMPT_TEXT_DX, top, _PROMPT_TEXT_W, _PROMPT_TEXT_H), frame=frame)
-    return any(_LETTERS_RE.search(hit.text or "") for hit in hits)
+    return _ocr_text(runtime, (x + _PROMPT_TEXT_DX, top, _PROMPT_TEXT_W, _PROMPT_TEXT_H), frame)
 
 
-def _talk_after_arrival(runtime: Runtime, dialogue: DialogueDetector, interact_code: int, deadline: float) -> str:
-    """Press F to talk, keep advancing lines, and stop when a choice appears."""
-    runtime.controller.post_click_key(interact_code).wait()
-    runtime.sleep(0.45)
+def interact_prompt_visible(runtime: Runtime, frame, dialogue: DialogueDetector | None = None) -> bool:
+    """``[F]`` key cap plus a readable name beside it. The key cap alone is not enough."""
+    text = read_interact_prompt(runtime, frame, dialogue)
+    return bool(text and _LETTERS_RE.search(text))
+
+
+def dialogue_speaker(runtime: Runtime, frame, target: str) -> tuple[str, str]:
+    """``match``, ``other`` or ``unknown`` for the speaker plate of an open dialogue.
+
+    ``other`` only when the plate clearly names a different neighbor, as in
+    upstream PR #33; an empty or unreadable plate is ``unknown``.
+    """
+    if not target:
+        return ("unknown", "")
+    text = _ocr_text(runtime, _SPEAKER_ROI, frame)
+    if not text:
+        return ("unknown", "")
+    if prompt_names_target(text, target) == "target":
+        return ("match", text)
+    other = match_neighbor(text, navigable_only=False)
+    if other is not None and prompt_names_target(other.name, target) != "target":
+        return ("other", other.name)
+    return ("unknown", text)
+
+
+def _dialogue_kind(dialogue: DialogueDetector, frame) -> str:
+    if frame is None:
+        return ""
+    if dialogue.ready:
+        hit = dialogue.detect(frame, include_waiting=True)
+        return hit.kind if hit is not None else ""
+    return "bubble" if _is_dialogue_open(frame) else ""
+
+
+def _in_prompt_pill(x: float, y: float) -> bool:
+    px, py, _pw, ph = _INTERACT_ROI
+    return x >= px and py - _PROMPT_TEXT_H <= y <= py + ph + _PROMPT_TEXT_H
+
+
+def _target_bearing(runtime: Runtime, nav: BeaconNavigator, frame, target: str) -> int | None:
+    """Screen x offset of the cyan beacon, else of the target's name label, else ``None``."""
+    beacon = nav.detect_beacon(frame)
+    if beacon is not None:
+        bx, by, _score = beacon
+        if by > BEACON_BEHIND_Y:
+            return _BEHIND_BEARING_PX if bx >= _SCREEN_CENTER_X else -_BEHIND_BEARING_PX
+        return int(bx - _SCREEN_CENTER_X)
+    if not target:
+        return None
+    for hit in runtime.ocr(roi=_WORLD_ROI, frame=frame):
+        box = getattr(hit, "box", None)
+        if not box or len(box) < 4 or prompt_names_target(hit.text, target) != "target":
+            continue
+        cx = box[0] + box[2] / 2.0
+        cy = box[1] + box[3] / 2.0
+        if _in_prompt_pill(cx, cy):
+            continue
+        return int(cx - _SCREEN_CENTER_X)
+    return None
+
+
+def _approach_io(runtime: Runtime, dialogue: DialogueDetector, keys: GameKeys, interact_code: int, target: str) -> ApproachIO:
+    nav = BeaconNavigator(runtime)
+    codes = {name: keys.get(action) for name, action in (
+        ("forward", "forward"), ("back", "backward"), ("left", "left"), ("right", "right"),
+    )}
+
+    def tap(key: str, seconds: float) -> None:
+        binding = codes[key]
+        if binding.kind != "key":
+            return
+        runtime.controller.post_key_down(binding.code).wait()
+        try:
+            runtime.sleep(seconds)
+        finally:
+            runtime.controller.post_key_up(binding.code).wait()
+
+    def main_hud(frame) -> bool:
+        ui = getattr(runtime, "ui", None)
+        return bool(ui is not None and hasattr(ui, "is_main_hud") and ui.is_main_hud(frame=frame))
+
+    return ApproachIO(
+        read_prompt=lambda frame: read_interact_prompt(runtime, frame, dialogue),
+        dialogue_kind=lambda frame: _dialogue_kind(dialogue, frame),
+        bearing=lambda frame: _target_bearing(runtime, nav, frame, target),
+        turn=lambda dx: relative_camera(runtime.controller, int(dx), 0),
+        tap=tap,
+        press_interact=lambda: runtime.controller.post_click_key(interact_code).wait(),
+        speaker=lambda frame: dialogue_speaker(runtime, frame, target),
+        main_hud=main_hud,
+    )
+
+
+def _advance_dialogue(runtime: Runtime, dialogue: DialogueDetector, interact_code: int, deadline: float) -> str:
+    """Keep advancing an open conversation; stop when a choice appears or it ends."""
     quiet_since = None
     while wall_time.monotonic() < deadline and not runtime.stopped:
         frame = runtime.capture()
         if frame is None:
             runtime.sleep(0.2)
             continue
-        kind = ""
-        if dialogue.ready:
-            hit = dialogue.detect(frame)
-            if hit is not None:
-                kind = hit.kind
+        kind = _dialogue_kind(dialogue, frame)
         if kind == "choice":
             return "choice"
-        if kind in {"teardrop", "typing", "waiting"}:
+        if kind in {"teardrop", "typing", "bubble"}:
             quiet_since = None
             runtime.controller.post_click_key(interact_code).wait()
             runtime.sleep(0.35)
+            continue
+        if kind == "waiting":
+            quiet_since = None
+            runtime.sleep(0.2)
             continue
         now = wall_time.monotonic()
         if quiet_since is None:
@@ -126,6 +268,15 @@ def _log_name_match(runtime: Runtime, tracker: TrackerText, objective: str) -> N
     )
 
 
+def _log_failed_talk(runtime: Runtime, label: str, result: TalkAttempt) -> None:
+    say(
+        runtime,
+        f"已到达但没能和「{label}」开始对话（{result.status}，调整 {result.moves} 次，按交互 {result.presses} 次）。",
+        f"Arrived but could not start a conversation with {label} ({result.status}; "
+        f"{result.moves} move(s), {result.presses} interact press(es)).",
+    )
+
+
 @agent_action("maapetit.follow_quest_marker")
 class FollowQuestMarkerAction(CustomAction):
     def run(self, context, argv) -> bool:
@@ -133,6 +284,7 @@ class FollowQuestMarkerAction(CustomAction):
         timeout = max(20.0, min(600.0, float(options.get("timeout", 180))))
         stop_meters = max(0.5, min(8.0, float(options.get("stop_meters", 2.0))))
         max_objectives = max(1, min(12, int(options.get("max_objectives", 6))))
+        max_attempts = max(1, min(8, int(options.get("max_attempts_per_objective", 4))))
         debug_frames = _debug_enabled(options)
         runtime = Runtime(context, allow_background=False)
         keys = GameKeys(context)
@@ -148,6 +300,7 @@ class FollowQuestMarkerAction(CustomAction):
         stuck = StuckWatch()
         track = MarkerTrack()
         prompt = PromptWatch()
+        ledger = ObjectiveLedger(max_attempts=max_attempts)
         holding = False
         sidestep_code = 0
         deadline = wall_time.monotonic() + timeout
@@ -156,15 +309,14 @@ class FollowQuestMarkerAction(CustomAction):
         search_steps = 0
         stuck_attempts = 0
         objectives = 0
-        logged_objective = ""
+        current_objective = ""
+        logged_key = ""
+        logged_tracking = ""
+        ring_key = None
         found_once = False
         last_frame = None
         last_mask = None
         saved_debug = False
-        last_nav_objective = ""
-        arrived_objective = ""
-        last_marker_objective = ""
-        last_quest_map = ""
 
         def save_debug(reason: str) -> None:
             nonlocal saved_debug
@@ -174,6 +326,37 @@ class FollowQuestMarkerAction(CustomAction):
             saved_debug = True
             if note:
                 say(runtime, f"已保存任务标记调试图：{note}", f"Saved quest-marker debug frames: {note}")
+
+        def talk(target: str, key: str) -> str:
+            """Face ``target``, open the conversation, and read it through. ``choice``, ``talked`` or ``failed``."""
+            nonlocal objectives
+            label = target or "the quest target"
+            io = _approach_io(runtime, dialogue, keys, interact.code, target)
+            result = approach_and_talk(runtime, target, io, deadline=deadline)
+            if result.status == "stopped":
+                return "stopped"
+            if result.status == "wrong_dialogue":
+                say(
+                    runtime,
+                    f"自动任务停止：打开的是「{result.speaker}」的对话，不是「{label}」。",
+                    f"Auto Quest stopped: the dialogue that opened is with {result.speaker}, not {label}.",
+                )
+                return "wrong"
+            if not result.talked:
+                _log_failed_talk(runtime, label, result)
+                return "failed"
+            ledger.get(key).talks += 1
+            if result.status == "choice" or _advance_dialogue(runtime, dialogue, interact.code, deadline) == "choice":
+                say(runtime, "自动任务停止：出现对话选项。", "Auto Quest stopped: a dialogue choice is on screen.")
+                return "choice"
+            objectives += 1
+            say(
+                runtime,
+                f"已和「{label}」对话（对话框已打开；第 {objectives} 个目标）。",
+                f"Talked to {label} (dialogue opened; {objectives} objective(s)).",
+            )
+            runtime.sleep(_TRACKER_SETTLE_S)
+            return "talked"
 
         try:
             say(
@@ -186,114 +369,135 @@ class FollowQuestMarkerAction(CustomAction):
                 if frame is None:
                     runtime.sleep(0.3)
                     continue
-                tracker = _read_tracker(runtime, frame)
-                objective = tracker.objective
-                if objective and objective != logged_objective:
-                    logged_objective = objective
-                    say(runtime, f"任务目标：{objective}", f"Quest objective: {objective}")
-                    _log_name_match(runtime, tracker, objective)
-                neighbor = match_neighbor_lines([objective, *tracker.lines])
-                if neighbor is not None and objective != last_nav_objective:
+                open_kind = _dialogue_kind(dialogue, frame)
+                if open_kind == "choice":
+                    say(runtime, "自动任务停止：出现对话选项。", "Auto Quest stopped: a dialogue choice is on screen.")
+                    return True
+                if open_kind and open_kind != "waiting":
                     _release(runtime, forward.code, holding)
                     holding = False
-                    last_nav_objective = objective
-                    say(
-                        runtime,
-                        f"目标写的是「{neighbor.name}」，走地图寻路（青色信标，和「寻路找指定友邻」同一条路径）。黄色圆环是另一套标记，这里不用它。",
-                        f"Objective names {neighbor.name}. Using map navigation (cyan beacon), the same path as Navigate to a custom neighbor. The yellow quest ring is a different marker and is not used for this step.",
-                    )
-                    remaining = max(15.0, deadline - wall_time.monotonic())
-                    status = navigate_to_named_neighbor(
-                        runtime, neighbor.name, timeout_s=min(70.0, remaining),
-                    )
-                    if runtime.stopped:
-                        break
-                    if status == "reached":
-                        arrived_objective = objective
-                        talked = _talk_after_arrival(runtime, dialogue, interact.code, deadline)
-                        if talked == "choice":
-                            say(
-                                runtime,
-                                "自动任务停止：出现对话选项。",
-                                "Auto Quest stopped: a dialogue choice is on screen.",
-                            )
-                            return True
-                        objectives += 1
-                        say(
-                            runtime,
-                            f"已和「{neighbor.name}」对话（第 {objectives} 个目标）。",
-                            f"Talked to {neighbor.name} ({objectives} objective(s)).",
-                        )
-                        continue
-                    say(
-                        runtime,
-                        f"地图寻路没有到达「{neighbor.name}」（{status}）。改跟随黄色圆环。",
-                        f"Map navigation did not reach {neighbor.name} ({status}). Falling back to the yellow quest ring.",
-                    )
-                elif objective and objective == arrived_objective:
-                    kind = ""
-                    if dialogue.ready:
-                        hit = dialogue.detect(frame)
-                        if hit is not None:
-                            kind = hit.kind
-                    if kind == "choice":
-                        say(
-                            runtime,
-                            "自动任务停止：出现对话选项。",
-                            "Auto Quest stopped: a dialogue choice is on screen.",
-                        )
-                        return True
-                    if kind in {"teardrop", "typing", "waiting"} and interact.kind == "key":
-                        runtime.controller.post_click_key(interact.code).wait()
-                        runtime.sleep(0.35)
-                    else:
-                        runtime.sleep(0.4)
+                    runtime.controller.post_click_key(interact.code).wait()
+                    runtime.sleep(0.35)
                     continue
-                elif neighbor is None and objective and objective != last_marker_objective:
-                    if objective != last_quest_map:
+                tracker = _read_tracker(runtime, frame)
+                if tracker.tracking and tracker.tracking != logged_tracking:
+                    logged_tracking = tracker.tracking
+                    say(
+                        runtime,
+                        f"追踪栏显示地图追踪「正在寻找 {tracker.tracking}」，这不是任务目标。",
+                        f"The tracker shows the map-tracking banner \"Searching for {tracker.tracking}\"; it is not a quest step.",
+                    )
+                objective = tracker.objective
+                if tracker.tracking and not tracker.steps and current_objective:
+                    objective = current_objective
+                if objective:
+                    current_objective = objective
+                key = objective_key(objective)
+                if key and key != logged_key:
+                    logged_key = key
+                    say(runtime, f"任务目标：{objective}", f"Quest objective: {objective}")
+                    _log_name_match(runtime, tracker, objective)
+                neighbor = match_neighbor_lines([objective, *tracker.lines]) if objective else None
+                if key and key != ring_key:
+                    route = ledger.route(key, names_neighbor=neighbor is not None)
+                    if route.reason:
+                        say(
+                            runtime,
+                            f"目标没有变化（{route.reason}）；下一步：{route.kind}。",
+                            f"Objective unchanged ({route.reason}); next: {route.kind}.",
+                        )
+                    if route.kind == "give_up":
                         _release(runtime, forward.code, holding)
                         holding = False
-                        last_quest_map = objective
                         say(
                             runtime,
-                            "目标里没有对上的友邻名字。先打开地图，找任务标记并追踪，再跟随青色信标。",
-                            "No neighbor name matched the objective. Opening the map to track the active quest, then following the cyan beacon.",
+                            f"自动任务停止：目标「{objective}」已达重试上限（{route.reason}）。",
+                            f"Auto Quest stopped: objective \"{objective}\" hit its retry limit ({route.reason}).",
+                        )
+                        return False
+                    if route.kind == "neighbor":
+                        _release(runtime, forward.code, holding)
+                        holding = False
+                        ledger.get(key).neighbor_navs += 1
+                        nearby = read_interact_prompt(runtime, frame, dialogue)
+                        if nearby and prompt_names_target(nearby, neighbor.name) == "target":
+                            say(
+                                runtime,
+                                f"「{neighbor.name}」就在面前（提示「{nearby}」），不开地图。",
+                                f"{neighbor.name} is right here (prompt \"{nearby}\"); skipping the map.",
+                            )
+                            outcome = talk(neighbor.name, key)
+                            if outcome in {"choice", "wrong"}:
+                                return outcome == "choice"
+                            if outcome == "stopped":
+                                break
+                            continue
+                        say(
+                            runtime,
+                            f"目标写的是「{neighbor.name}」，走地图寻路（青色信标，和「寻路找指定友邻」同一条路径）。黄色圆环是另一套标记，这里不用它。",
+                            f"Objective names {neighbor.name}. Using map navigation (cyan beacon), the same path as Navigate to a custom neighbor. The yellow quest ring is a different marker and is not used for this step.",
+                        )
+                        remaining = max(15.0, deadline - wall_time.monotonic())
+                        status = navigate_to_named_neighbor(runtime, neighbor.name, timeout_s=min(70.0, remaining))
+                        if runtime.stopped:
+                            break
+                        if status != "reached":
+                            say(
+                                runtime,
+                                f"地图寻路没有到达「{neighbor.name}」（{status}）。",
+                                f"Map navigation did not reach {neighbor.name} ({status}).",
+                            )
+                            continue
+                        outcome = talk(neighbor.name, key)
+                        if outcome in {"choice", "wrong"}:
+                            return outcome == "choice"
+                        if outcome == "stopped":
+                            break
+                        continue
+                    if route.kind == "quest_pin":
+                        _release(runtime, forward.code, holding)
+                        holding = False
+                        ledger.get(key).quest_pin += 1
+                        say(
+                            runtime,
+                            "打开地图，点黄色任务标记并追踪，再跟随青色信标。",
+                            "Opening the map to click the yellow quest pin, track it, and follow the cyan beacon.",
                         )
                         remaining = max(15.0, deadline - wall_time.monotonic())
 
                         def _arrived(shot) -> bool:
-                            if dialogue.ready and dialogue.detect(shot) is not None:
-                                return True
-                            return interact_prompt_visible(runtime, shot)
+                            return bool(_dialogue_kind(dialogue, shot)) or interact_prompt_visible(runtime, shot, dialogue)
 
                         status = follow_active_quest_beacon(
                             runtime, timeout_s=min(70.0, remaining), arrival_check_fn=_arrived,
                         )
                         if runtime.stopped:
                             break
-                        if status == "reached":
-                            arrived_objective = objective
-                            talked = _talk_after_arrival(runtime, dialogue, interact.code, deadline)
-                            if talked == "choice":
-                                say(
-                                    runtime,
-                                    "自动任务停止：出现对话选项。",
-                                    "Auto Quest stopped: a dialogue choice is on screen.",
-                                )
-                                return True
-                            objectives += 1
+                        if status != "reached":
                             say(
                                 runtime,
-                                f"已沿任务信标到达（第 {objectives} 个目标）。",
-                                f"Reached the quest beacon ({objectives} objective(s)).",
+                                f"地图上的任务追踪没有走到（{status}）。",
+                                f"The map's quest track did not get there ({status}).",
                             )
                             continue
-                        say(
-                            runtime,
-                            "地图上没有可追踪的任务标记。改跟随黄色圆环。",
-                            "The map had no quest track. Following the yellow quest ring.",
-                        )
-                    last_marker_objective = objective
+                        outcome = talk(neighbor.name if neighbor is not None else "", key)
+                        if outcome in {"choice", "wrong"}:
+                            return outcome == "choice"
+                        if outcome == "stopped":
+                            break
+                        continue
+                    ledger.get(key).ring += 1
+                    ring_key = key
+                    track.reset()
+                    stuck.reset()
+                    prompt.reset()
+                    search_steps = 0
+                    stuck_attempts = 0
+                    say(
+                        runtime,
+                        "跟随黄色任务圆环，找不到就转动视角环顾四周。",
+                        "Following the yellow quest ring, looking around when it is out of view.",
+                    )
                 seen, mask = analyze_quest_marker(frame)
                 marker = track.update(seen, camera_dx=last_camera_dx)
                 pending = marker is None and track.hits > 0
@@ -321,12 +525,10 @@ class FollowQuestMarkerAction(CustomAction):
                             distance = parse_distance_meters(hit.text)
                             if distance is not None:
                                 break
-                interact_ready = prompt.update(interact_prompt_visible(runtime, frame))
-                kind = ""
-                if dialogue.ready:
-                    hit = dialogue.detect(frame)
-                    if hit is not None:
-                        kind = hit.kind
+                interact_ready = prompt.update(interact_prompt_visible(runtime, frame, dialogue))
+                kind = _dialogue_kind(dialogue, frame)
+                if kind == "waiting":
+                    kind = ""
                 now = wall_time.monotonic()
                 is_stuck = stuck.stuck(now, distance) if marker is not None and kind == "" else False
                 decision = decide_follow(
@@ -385,17 +587,14 @@ class FollowQuestMarkerAction(CustomAction):
                 if decision.interact and interact.kind == "key":
                     _release(runtime, forward.code, holding)
                     holding = False
-                    runtime.controller.post_click_key(interact.code).wait()
-                    runtime.sleep(0.45)
                     stuck.reset()
                     prompt.reset()
                     track.reset()
-                    objectives += 1
-                    say(
-                        runtime,
-                        f"已按下交互（第 {objectives} 个目标）。",
-                        f"Pressed interact ({objectives} objective(s)).",
-                    )
+                    outcome = talk("", key)
+                    if outcome in {"choice", "wrong"}:
+                        return outcome == "choice"
+                    if outcome == "stopped":
+                        break
                     continue
                 if decision.advance_dialogue and interact.kind == "key":
                     _release(runtime, forward.code, holding)
@@ -404,6 +603,8 @@ class FollowQuestMarkerAction(CustomAction):
                     runtime.sleep(0.35)
                     continue
                 runtime.sleep(0.12)
+            if runtime.stopped:
+                raise TaskStopped()
             if not found_once:
                 save_debug("not-found")
             say(
