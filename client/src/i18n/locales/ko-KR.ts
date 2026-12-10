@@ -956,7 +956,7 @@ export default {
     downloadComplete: '다운로드 완료',
     downloadFailed: '다운로드 실패',
     viewDetails: '상세 보기',
-    noDownloadUrl: '다운로드 URL이 없습니다. CDK를 입력하거나 네트워크 환경을 확인하세요',
+    noDownloadUrl: '다운로드 URL이 없습니다. 네트워크 환경을 확인하세요',
     githubToken: 'GitHub Token(선택)',
     githubTokenPlaceholder: 'ghp_... 또는 github_pat_...',
     githubTokenHint:
@@ -1340,6 +1340,11 @@ export default {
         label: '자동 점프',
         shortLabel: '점프',
         hint: '오른쪽에 노란색 점프 안내가 나타나면 자동으로 Space를 눌러 장애물을 넘습니다',
+      },
+      AssistAutoSprint: {
+        label: '자동 질주',
+        shortLabel: '질주',
+        hint: '게임이 활성화된 상태에서 이동 중 오른쪽 아래 달리기 아이콘을 확인하고 Shift를 눌러 질주. 지도 자동 이동과 퀘스트 따라가기도 먼 거리에서는 질주',
       },
       AssistAutoCatch: {
         label: '자동 갯벌 채집',

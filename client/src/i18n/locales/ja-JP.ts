@@ -966,8 +966,7 @@ export default {
     downloadComplete: 'ダウンロード完了',
     downloadFailed: 'ダウンロードに失敗しました',
     viewDetails: '詳細を表示',
-    noDownloadUrl:
-      'ダウンロード URL がありません。CDK を入力するか、ネットワーク環境を確認してください',
+    noDownloadUrl: 'ダウンロード URL がありません。ネットワーク環境を確認してください',
     githubToken: 'GitHub Token（任意）',
     githubTokenPlaceholder: 'ghp_... または github_pat_...',
     githubTokenHint:
@@ -1354,6 +1353,11 @@ export default {
         label: '自動ジャンプ',
         shortLabel: 'ジャンプ',
         hint: '右側に黄色のジャンプ表示が出ると自動で Space を押して障害物を越えます',
+      },
+      AssistAutoSprint: {
+        label: '自動ダッシュ',
+        shortLabel: 'ダッシュ',
+        hint: 'ゲームが前面にあり、移動中に右下の走行アイコンを確認して Shift でダッシュ。マップ自動移動とクエスト追従も長距離ではダッシュ',
       },
       AssistAutoCatch: {
         label: '自動潮干狩り',

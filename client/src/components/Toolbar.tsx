@@ -1318,6 +1318,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
                 currentControllerName,
                 currentResourceName,
                 useAppStore.getState().globalOptionValues,
+                useAppStore.getState().explorationSettings,
               ),
               selected_task_id: selectedTask.id,
               task_name: taskDef.name,

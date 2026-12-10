@@ -109,7 +109,6 @@ export async function checkForSilentUpdate(force = false): Promise<void> {
     || isDebugVersion(project?.version)
     || !project?.version
     || (!force && state.mirrorChyanSettings.autoUpdate === false)
-    || !(project.github || project.mirrorchyan_rid)
     || state.updateCheckLoading
     || ['downloading', 'completed'].includes(state.downloadStatus)
     || ['installing', 'completed'].includes(state.installStatus)
@@ -123,13 +122,9 @@ export async function checkForSilentUpdate(force = false): Promise<void> {
   state.setUpdateCheckLoading(true);
   try {
     const result = await checkAndPrepareDownload({
-      resourceId: project.mirrorchyan_rid || '',
       currentVersion: project.version,
       channel: state.mirrorChyanSettings.channel,
-      userAgent: 'MaaPetit',
-      githubUrl: project.github,
       proxyUrl: state.proxySettings?.url,
-      projectName: project.name,
     });
     const current = useAppStore.getState();
     if (

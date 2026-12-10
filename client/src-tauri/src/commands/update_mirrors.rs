@@ -128,6 +128,36 @@ pub fn metadata_mirrors(api_url: &str, custom_mirrors: Option<&[String]>) -> Vec
     urls
 }
 
+/// Update metadata and packages come only from this repository's releases.
+pub fn is_update_repository(owner: &str, repo: &str) -> bool {
+    format!("{owner}/{repo}") == CONFIG.repository
+}
+
+/// A GitHub release download that belongs to any other repository.
+pub fn is_foreign_release_asset(url: &str) -> bool {
+    let Ok(parsed) = reqwest::Url::parse(url) else {
+        return false;
+    };
+    if !parsed
+        .host_str()
+        .is_some_and(|host| host.eq_ignore_ascii_case("github.com"))
+    {
+        return false;
+    }
+    let mut segments = parsed.path_segments().into_iter().flatten();
+    match (
+        segments.next(),
+        segments.next(),
+        segments.next(),
+        segments.next(),
+    ) {
+        (Some(owner), Some(repo), Some("releases"), Some("download")) => {
+            !is_update_repository(owner, repo)
+        }
+        _ => false,
+    }
+}
+
 /// Only published assets of this repository may be sent to public mirrors.
 pub fn release_asset(url: &str) -> Option<(String, String)> {
     let parsed = reqwest::Url::parse(url).ok()?;
@@ -265,7 +295,7 @@ b45533e931f80f633a7b4e07b6b6cec1407781bf854df9098782414f63a68224  MaaPetit-v0.1.
 badhash  MaaPetit-v0.1.16-bad.zip
 4ff7eb6150637a2c3b73986f9d5159cb99800bca5b5efd03a18ad1d15e1f1f0a  ../evil.zip
 ";
-        let release = parse_sha256sums_release("architect9331", "MaaPetit", "v0.1.16", sample)
+        let release = parse_sha256sums_release("sc-lacanlale", "MaaPetit", "v0.1.16", sample)
             .expect("should parse valid entries");
         assert_eq!(release.tag_name, "v0.1.16");
         assert!(!release.prerelease);
@@ -276,7 +306,7 @@ badhash  MaaPetit-v0.1.16-bad.zip
         );
         assert_eq!(
             release.assets[1].browser_download_url,
-            "https://github.com/architect9331/MaaPetit/releases/download/v0.1.16/MaaPetit-v0.1.16-win-x86_64.zip"
+            "https://github.com/sc-lacanlale/MaaPetit/releases/download/v0.1.16/MaaPetit-v0.1.16-win-x86_64.zip"
         );
         assert_eq!(
             release.assets[1].digest.as_deref(),
@@ -288,8 +318,29 @@ badhash  MaaPetit-v0.1.16-bad.zip
     fn marks_beta_tag_as_prerelease() {
         let sample = "4ff7eb6150637a2c3b73986f9d5159cb99800bca5b5efd03a18ad1d15e1f1f0a  MaaPetit-v0.1.17-beta.1-win-x86_64.zip\n";
         let release =
-            parse_sha256sums_release("architect9331", "MaaPetit", "v0.1.17-beta.1", sample)
+            parse_sha256sums_release("sc-lacanlale", "MaaPetit", "v0.1.17-beta.1", sample)
                 .expect("should parse beta tag");
         assert!(release.prerelease);
+    }
+
+    #[test]
+    fn updates_come_only_from_the_fork() {
+        assert_eq!(CONFIG.repository, "sc-lacanlale/MaaPetit");
+        assert!(is_update_repository("sc-lacanlale", "MaaPetit"));
+        assert!(!is_update_repository("architect9331", "MaaPetit"));
+
+        let fork = "https://github.com/sc-lacanlale/MaaPetit/releases/download/v0.2.4/MaaPetit-v0.2.4-win-x86_64.zip";
+        let upstream = "https://github.com/architect9331/MaaPetit/releases/download/v0.2.4/MaaPetit-v0.2.4-win-x86_64.zip";
+        assert!(!is_foreign_release_asset(fork));
+        assert!(is_foreign_release_asset(upstream));
+        assert!(is_foreign_release_asset(
+            "https://GitHub.com/architect9331/MaaPetit/releases/download/v0.2.4/x.zip"
+        ));
+        assert!(!is_foreign_release_asset(
+            "https://aka.ms/vs/17/release/vc_redist.x64.exe"
+        ));
+        assert!(release_asset(fork).is_some());
+        assert!(release_asset(upstream).is_none());
+        assert!(download_mirrors(upstream, None).is_empty());
     }
 }

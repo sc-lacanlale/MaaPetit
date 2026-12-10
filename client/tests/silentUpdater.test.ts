@@ -196,12 +196,7 @@ describe('FQ-89-01 consistent update attention across surfaces', () => {
     vi.stubEnv('DEV', false);
     fixture.state.downloadStatus = 'idle';
     fixture.state.updateInfo = info;
-    fixture.state.projectInterface = {
-      name: 'MaaPetit',
-      version: '0.2.1',
-      mirrorchyan_rid: 'fixture-project',
-      github: 'https://github.com/example/fixture',
-    };
+    fixture.state.projectInterface = { name: 'MaaPetit', version: '0.2.1' };
     fixture.state.language = 'zh-CN';
     fixture.state.interfaceTranslations = { 'zh-CN': {} };
 
@@ -516,7 +511,6 @@ describe('persistent installation recovery state', () => {
     };
     fixture.check.mockResolvedValue(result);
     fixture.state.mirrorChyanSettings = { autoUpdate: false, channel: 'stable' };
-    fixture.state.projectInterface.github = 'architect9331/MaaPetit';
     fixture.state.downloadStatus = 'idle';
 
     await checkForUpdateNow();
@@ -524,6 +518,26 @@ describe('persistent installation recovery state', () => {
     expect(fixture.check).toHaveBeenCalledOnce();
     expect(fixture.state.updateInfo).toEqual(result);
     expect(fixture.download).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ['names upstream and MirrorChyan', { github: 'https://github.com/architect9331/MaaPetit', mirrorchyan_rid: 'MaaPetit' }],
+    ['names no update source', {}],
+  ])('checks the compiled-in source when interface.json %s', async (_name, source) => {
+    vi.stubEnv('DEV', false);
+    fixture.check.mockResolvedValue(null);
+    fixture.state.projectInterface = { name: 'MaaPetit', version: '0.2.1', ...source };
+    fixture.state.proxySettings = { url: 'http://127.0.0.1:7890' };
+    fixture.state.downloadStatus = 'idle';
+
+    await checkForUpdateNow();
+
+    expect(fixture.check).toHaveBeenCalledOnce();
+    expect(fixture.check).toHaveBeenCalledWith({
+      currentVersion: '0.2.1',
+      channel: 'stable',
+      proxyUrl: 'http://127.0.0.1:7890',
+    });
   });
 });
 

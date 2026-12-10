@@ -170,10 +170,6 @@ export function UpdatePanel({
                 void applyUpdateAndRestart();
               }}
               onRetryClick={retryDownload}
-              onSlowDownloadHintClick={() => {
-                openUpdateSettings();
-                onClose();
-              }}
             />
           )}
 

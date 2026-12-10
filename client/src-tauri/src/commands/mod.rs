@@ -34,7 +34,6 @@ pub mod maa_core;
 pub mod maa_library;
 pub mod minimap;
 mod minimap_logic;
-pub mod mirrorchyan;
 pub mod notification;
 pub mod pearpal;
 pub mod project_patch;

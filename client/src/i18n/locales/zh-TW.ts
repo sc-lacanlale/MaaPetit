@@ -939,7 +939,7 @@ export default {
     downloadComplete: '下載完成',
     downloadFailed: '下載失敗',
     viewDetails: '查看詳情',
-    noDownloadUrl: '無可用下載連結，請填寫 CDK 或檢查網路環境',
+    noDownloadUrl: '無可用下載連結，請檢查網路環境',
     githubToken: 'GitHub Token（選填）',
     githubTokenPlaceholder: 'ghp_... 或 github_pat_...',
     githubTokenHint:
@@ -1317,6 +1317,11 @@ export default {
         label: '自動跳躍',
         shortLabel: '跳躍',
         hint: '遇到右側黃色跳躍提示自動按空白鍵翻越障礙',
+      },
+      AssistAutoSprint: {
+        label: '自動疾跑',
+        shortLabel: '疾跑',
+        hint: '遊戲在前景時，移動中辨識右下角跑步圖示，自動按 Shift 疾跑；地圖尋路和「跟隨任務」在長距離時也會疾跑',
       },
       AssistAutoCatch: {
         label: '自動趕海',

@@ -125,7 +125,7 @@ async function run(status: Status, label: string, entry: string, params: Record<
     const taskName = `route_${status}`;
     const task: SelectedTask = { id: INSTANCE_ID, taskName, enabled: true, expanded: false, optionValues: {} };
     const definition = { ...pi, task: [...pi.task, { name: taskName, label, entry }] };
-    const override = JSON.parse(generateTaskPipelineOverride(task, definition, controller.name, resource.name, state.globalOptionValues) || '[]');
+    const override = JSON.parse(generateTaskPipelineOverride(task, definition, controller.name, resource.name, state.globalOptionValues, state.explorationSettings) || '[]');
     const envs = buildPiEnvVars({ projectInterface: pi, controllerName: controller.name, resourceName: resource.name,
       language: state.language, maaVersion: state.maaVersion,
       translations: state.interfaceTranslations[getInterfaceLangKey(state.language)] });

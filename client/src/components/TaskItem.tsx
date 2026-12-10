@@ -581,6 +581,7 @@ export function TaskItem({ instanceId, task }: TaskItemProps) {
       currentControllerName,
       currentResourceName,
       useAppStore.getState().globalOptionValues,
+      useAppStore.getState().explorationSettings,
     );
     maaService.overridePipeline(instanceId, maaTaskId, pipelineOverride).catch((err) => {
       loggers.task.error('Failed to override pipeline:', err);

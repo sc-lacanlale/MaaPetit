@@ -962,7 +962,7 @@ export default {
     downloadComplete: 'Download Complete',
     downloadFailed: 'Download Failed',
     viewDetails: 'View Details',
-    noDownloadUrl: 'No download URL available. Please fill in CDK or check network environment',
+    noDownloadUrl: 'No download URL available. Please check your network environment',
     githubToken: 'GitHub Token (optional)',
     githubTokenPlaceholder: 'ghp_... or github_pat_...',
     githubTokenHint:
@@ -1353,6 +1353,11 @@ export default {
         label: 'Auto-Jump',
         shortLabel: 'Jump',
         hint: 'Presses Space automatically when the yellow jump prompt appears on the right',
+      },
+      AssistAutoSprint: {
+        label: 'Auto-Sprint',
+        shortLabel: 'Sprint',
+        hint: 'While moving in the foreground, checks the bottom-right running icon and presses Shift to sprint. Map navigation and Follow quest also sprint on long runs',
       },
       AssistAutoCatch: {
         label: 'Auto-Clamming',
