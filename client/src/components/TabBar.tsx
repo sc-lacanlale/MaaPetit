@@ -389,8 +389,26 @@ export function TabBar() {
     }
   }, [dragState.isDragging, handleMouseMove, handleMouseUp]);
 
+  const resolvedThemeMode = resolveThemeMode(theme);
+  const iconButtonClass =
+    'p-1.5 sm:p-2 rounded-lg hover:bg-bg-hover transition-colors text-text-secondary';
+  const utilityButtons = [
+    {
+      key: 'theme',
+      onClick: toggleTheme,
+      title: resolvedThemeMode === 'light' ? t('settings.themeDark') : t('settings.themeLight'),
+      Icon: resolvedThemeMode === 'light' ? Moon : Sun,
+    },
+    {
+      key: 'settings',
+      onClick: () => setCurrentPage('settings'),
+      title: t('titleBar.settings'),
+      Icon: Settings,
+    },
+  ];
+
   return (
-    <div className="flex shrink-0 items-center h-12 bg-bg-secondary border-b border-border select-none">
+    <div className="flex shrink-0 items-center h-10 sm:h-12 bg-bg-secondary border-b border-border select-none">
       {/* 标签页区域 */}
       <div id="tab-bar-area" className="min-w-0 flex-1 flex items-center h-full overflow-x-auto">
         {instances.map((instance, index) => {
@@ -414,7 +432,7 @@ export function TabBar() {
                 }
               }}
               className={clsx(
-                'group flex items-center gap-1 h-full px-2 cursor-pointer border-r border-border min-w-[120px] max-w-[200px]',
+                'group flex items-center gap-1 h-full px-1.5 sm:px-2 cursor-pointer border-r border-border min-w-[84px] max-w-[144px] sm:min-w-[120px] sm:max-w-[200px]',
                 instance.id === activeInstanceId && currentPage === 'main'
                   ? 'bg-bg-primary text-accent border-b-2 border-b-accent'
                   : 'bg-bg-tertiary text-text-secondary hover:bg-bg-hover border-b-2 border-b-transparent',
@@ -429,11 +447,11 @@ export function TabBar() {
                 !isAnimatingIn && !isClosing && 'transition-all',
               )}
             >
-              {/* 拖拽手柄 - 单标签时禁用 */}
+              {/* 拖拽手柄 - 单标签时禁用，窄屏隐藏以释放标题空间 */}
               {editingId !== instance.id && (
                 <div
                   className={clsx(
-                    'drag-handle p-0.5 transition-opacity',
+                    'drag-handle hidden sm:block p-0.5 transition-opacity',
                     instances.length > 1
                       ? 'cursor-grab opacity-0 group-hover:opacity-60 hover:!opacity-100'
                       : 'cursor-not-allowed opacity-30',
@@ -457,7 +475,7 @@ export function TabBar() {
                     onBlur={handleSaveEdit}
                     autoFocus
                     className={clsx(
-                      'flex-1 w-full px-1 py-0.5 text-sm rounded-lg border border-accent',
+                      'flex-1 w-full px-1 py-0.5 text-xs sm:text-sm rounded-lg border border-accent',
                       'bg-bg-primary text-text-primary',
                       'focus:outline-none',
                     )}
@@ -488,7 +506,10 @@ export function TabBar() {
                   {instance.isRunning && (
                     <span className="w-2 h-2 rounded-full bg-accent task-running-indicator flex-shrink-0" />
                   )}
-                  <span className="flex-1 truncate text-[15px]" title={t('titleBar.renameInstance')}>
+                  <span
+                    className="flex-1 truncate text-xs sm:text-[15px]"
+                    title={t('titleBar.renameInstance')}
+                  >
                     {instance.name}
                   </span>
                   {!isClosing && (
@@ -515,29 +536,39 @@ export function TabBar() {
         {/* 新建标签按钮 */}
         <button
           onClick={handleNewTab}
-          className="flex shrink-0 items-center justify-center w-10 h-full hover:bg-bg-hover transition-colors"
+          className="flex shrink-0 items-center justify-center w-8 sm:w-10 h-full hover:bg-bg-hover transition-colors"
           title={t('titleBar.newTab')}
         >
-          <Plus className="w-5 h-5 text-text-secondary" />
+          <Plus className="w-4 h-4 sm:w-5 sm:h-5 text-text-secondary" />
         </button>
       </div>
 
-      <button type="button" onClick={() => setCurrentPage('aggregator')} aria-pressed={currentPage === 'aggregator'}
-        className={clsx('shrink-0 h-full flex items-center gap-2 px-3 border-x border-border border-b-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-3px]', currentPage === 'aggregator' ? 'bg-bg-primary text-accent border-b-accent' : 'bg-bg-tertiary text-text-secondary border-b-transparent hover:bg-bg-hover')}>
-        <Store className="w-4 h-4" aria-hidden="true" />{t('aggregator.tabTitle')}
+      <button
+        type="button"
+        onClick={() => setCurrentPage('aggregator')}
+        aria-pressed={currentPage === 'aggregator'}
+        className={clsx(
+          'shrink-0 h-full flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 border-x border-border border-b-2 text-xs sm:text-sm whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-3px]',
+          currentPage === 'aggregator'
+            ? 'bg-bg-primary text-accent border-b-accent'
+            : 'bg-bg-tertiary text-text-secondary border-b-transparent hover:bg-bg-hover',
+        )}
+      >
+        <Store className="w-4 h-4 shrink-0" aria-hidden="true" />
+        <span>{t('aggregator.tabTitle')}</span>
       </button>
       {/* 工具按钮 */}
-      <div className="flex shrink-0 items-center gap-1.5 px-3">
+      <div className="flex shrink-0 items-center gap-0.5 sm:gap-1.5 px-1.5 sm:px-3">
         {/* 功能入口平时在右侧面板；面板收起时显示为图标 */}
         {rightPanelCollapsed && !isMobile && <AccountStatusActions compact />}
         {/* 运行统计与渔获日报入口（右上角主题/设置图标左侧） */}
         <button
           onClick={() => setCurrentPage('statistics')}
-          className="p-2 rounded-lg hover:bg-bg-hover transition-colors text-text-secondary"
+          className={iconButtonClass}
           title={t('titleBar.statistics')}
           aria-label={t('titleBar.statistics')}
         >
-          <BarChart3 className="w-5 h-5" />
+          <BarChart3 className="w-4 h-4 sm:w-5 sm:h-5" />
         </button>
         <TopBarUpdateIndicator placement="tabbar" />
         {/* 最近关闭按钮 - 仅在有记录时显示 */}
@@ -546,36 +577,27 @@ export function TabBar() {
             ref={recentlyClosedButtonRef}
             onClick={() => setShowRecentlyClosedPanel(!showRecentlyClosedPanel)}
             className={clsx(
-              'p-2 rounded-lg transition-colors',
+              'p-1.5 sm:p-2 rounded-lg transition-colors',
               showRecentlyClosedPanel
                 ? 'bg-accent/10 text-accent'
                 : 'hover:bg-bg-hover text-text-secondary',
             )}
             title={t('recentlyClosed.title')}
           >
-            <History className="w-5 h-5" />
+            <History className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
         )}
-        <button
-          onClick={toggleTheme}
-          className="p-2 rounded-lg hover:bg-bg-hover transition-colors"
-          title={
-            resolveThemeMode(theme) === 'light' ? t('settings.themeDark') : t('settings.themeLight')
-          }
-        >
-          {resolveThemeMode(theme) === 'light' ? (
-            <Moon className="w-5 h-5 text-text-secondary" />
-          ) : (
-            <Sun className="w-5 h-5 text-text-secondary" />
-          )}
-        </button>
-        <button
-          onClick={() => setCurrentPage('settings')}
-          className="p-2 rounded-lg hover:bg-bg-hover transition-colors"
-          title={t('titleBar.settings')}
-        >
-          <Settings className="w-5 h-5 text-text-secondary" />
-        </button>
+        {utilityButtons.map(({ key, onClick, title, Icon }) => (
+          <button
+            key={key}
+            onClick={onClick}
+            className={iconButtonClass}
+            title={title}
+            aria-label={title}
+          >
+            <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
+          </button>
+        ))}
       </div>
 
       {/* 右键菜单 */}

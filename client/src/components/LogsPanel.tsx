@@ -229,8 +229,7 @@ export function LogsPanel({ instanceId }: { instanceId?: string } = {}) {
       id="logs-panel"
       className={clsx(
         'flex flex-col bg-bg-secondary rounded-lg ring-1 ring-inset ring-border overflow-hidden',
-        // 3rem = TabBar h-12；若 TabBar 高度变更需同步更新
-        instanceId ? 'h-full min-h-0' : isMobile ? 'h-[calc(100dvh-3rem)]' : 'flex-1 min-h-50',
+        instanceId ? 'h-full min-h-0' : isMobile ? 'flex-1 min-h-0' : 'flex-1 min-h-50',
       )}
     >
       {/* 标题栏（桌面端可点击展开/折叠上方面板，移动端仅显示标题） */}

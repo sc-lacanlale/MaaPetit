@@ -3,11 +3,13 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
@@ -412,6 +414,46 @@ class FishingStatsLedgerTests(unittest.TestCase):
             self.assertEqual(doc["totals"]["fish"]["东星斑"]["radiant_count"], 1)
             self.assertEqual(doc["totals"]["by_mode"]["spot"]["radiant_catches"], 3)
             self.assertEqual(doc["totals"]["by_mode"]["coastal"]["radiant_catches"], 1)
+
+
+class FishingStatsHourlyTests(unittest.TestCase):
+    def test_hourly_buckets_and_last_catch_aggregation(self) -> None:
+        tz = timezone(timedelta(hours=8))
+        mono = [100.0]
+        current_dt = [datetime(2026, 12, 10, 10, 50, 0, tzinfo=tz)]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with patch.object(fs_mod.time, "monotonic", lambda: mono[0]), \
+                    patch.object(fs_mod.FishingSessionTracker, "_now_dt", lambda _self: current_dt[0]):
+                tracker = fs_mod.FishingSessionTracker("coastal", root=root, min_flush_interval_s=0.0)
+                # 10 minutes active in the 10:00 hour (10:50..11:00), then 5 minutes in 11:00 (..11:05)
+                mono[0] = 700.0
+                current_dt[0] = datetime(2026, 12, 10, 11, 0, 0, tzinfo=tz)
+                tracker.record_catch("黄脚立", casts=10)
+
+                mono[0] = 1000.0
+                current_dt[0] = datetime(2026, 12, 10, 11, 5, 0, tzinfo=tz)
+                tracker.note_last_catch("彩虹仙女龙鱼", rarity="gold", is_radiant=True, cast_no=11)
+                tracker.sync(casts=11, catches=2, fish={"黄脚立": 1, "彩虹仙女龙鱼": 1})
+                tracker.flush(force=True)
+
+            doc = json.loads(fs_mod.stats_path(root).read_text(encoding="utf-8"))
+            day_doc = doc["days"]["2026-12-10"]
+            self.assertEqual(day_doc["hourly"]["10"]["active_secs"], 600)
+            self.assertEqual(day_doc["hourly"]["11"]["catches"], 2)
+            self.assertEqual(day_doc["hourly"]["11"]["active_secs"], 300)
+            self.assertEqual(day_doc["last_catch"]["name"], "彩虹仙女龙鱼")
+            self.assertEqual(day_doc["last_catch"]["rarity"], "gold")
+            self.assertTrue(day_doc["last_catch"]["radiant"])
+            self.assertEqual(day_doc["last_catch"]["cast_no"], 11)
+
+    def test_started_at_uses_server_clock(self) -> None:
+        local = datetime(2026, 12, 10, 1, 30, 0, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.object(fs_mod.FishingSessionTracker, "_now_dt", lambda _self: local):
+            tracker = fs_mod.FishingSessionTracker("spot", root=Path(tmp))
+        self.assertEqual(tracker.started_at, "2026-12-10T09:30:00+08:00")
 
 
 if __name__ == "__main__":
