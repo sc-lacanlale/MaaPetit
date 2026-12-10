@@ -79,6 +79,65 @@ class FollowDecision:
     note: str = ""
 
 
+class MarkerTrack:
+    """Act on a ring only once it has held its place for a few frames.
+
+    A single-frame hit elsewhere on screen starts a new candidate instead of
+    pulling the camera across. Expected motion grows with the last camera turn:
+    one mouse pixel moves the scene about 2.5 screen pixels.
+    """
+
+    def __init__(self, confirm_frames: int = 2, base_jump_px: float = 80.0, px_per_mouse_px: float = 2.5) -> None:
+        self.confirm_frames = max(1, int(confirm_frames))
+        self.base_jump_px = float(base_jump_px)
+        self.px_per_mouse_px = float(px_per_mouse_px)
+        self._anchor: QuestMarker | None = None
+        self._hits = 0
+        self._misses = 0
+
+    def reset(self) -> None:
+        self._anchor = None
+        self._hits = 0
+        self._misses = 0
+
+    @property
+    def hits(self) -> int:
+        return self._hits
+
+    def update(self, marker: QuestMarker | None, camera_dx: int = 0) -> QuestMarker | None:
+        """Return the marker when it is confirmed, else ``None``."""
+        if marker is None:
+            self._misses += 1
+            if self._misses >= 2:
+                self.reset()
+            return None
+        self._misses = 0
+        limit = self.base_jump_px + self.px_per_mouse_px * abs(int(camera_dx))
+        anchor = self._anchor
+        if anchor is None or (marker.x - anchor.x) ** 2 + (marker.y - anchor.y) ** 2 > limit * limit:
+            self._anchor = marker
+            self._hits = 1
+        else:
+            self._anchor = marker
+            self._hits += 1
+        return marker if self._hits >= self.confirm_frames else None
+
+
+class PromptWatch:
+    """The interact prompt must be seen on consecutive frames before F is pressed."""
+
+    def __init__(self, confirm_frames: int = 2) -> None:
+        self.confirm_frames = max(1, int(confirm_frames))
+        self._seen = 0
+
+    def reset(self) -> None:
+        self._seen = 0
+
+    def update(self, visible: bool) -> bool:
+        self._seen = self._seen + 1 if visible else 0
+        return self._seen >= self.confirm_frames
+
+
 class StuckWatch:
     """True when the distance label has not fallen over a time window."""
 
@@ -115,15 +174,21 @@ def decide_follow(
     stuck_attempts: int,
     max_stuck_attempts: int,
     stop_meters: float,
+    pending: bool = False,
 ) -> FollowDecision:
-    """Pure decision for one captured frame. The action applies the keys."""
-    if dialogue_kind == "choice":
-        return FollowDecision(stop="choice", note="dialogue choice is on screen")
-    if dialogue_kind in {"teardrop", "typing", "waiting"}:
+    """Pure decision for one captured frame. The action applies the keys.
+
+    Interact is pressed only for a confirmed ``[F]`` prompt. A short distance
+    label alone keeps walking toward the ring: a misread label under a wrong
+    ring once pressed F in the middle of nowhere.
+    """
+    if dialogue_kind in {"choice", "teardrop", "typing", "waiting"}:
         return FollowDecision(advance_dialogue=True, note=dialogue_kind)
-    if interact_ready or (distance_m is not None and distance_m <= stop_meters):
-        return FollowDecision(interact=True, note="close enough to interact")
+    if interact_ready:
+        return FollowDecision(interact=True, note="interact prompt is on screen")
     if marker is None:
+        if pending:
+            return FollowDecision(note="confirming")
         if search_steps >= max_search_steps:
             return FollowDecision(stop="no_marker", note="marker never entered view")
         return FollowDecision(camera_dx=SEARCH_YAW_PX, note="searching")
@@ -140,6 +205,13 @@ def decide_follow(
             return FollowDecision(stop="stuck", note="distance stopped falling")
         side = "left" if stuck_attempts % 2 == 0 else "right"
         return FollowDecision(sidestep=side, jump=stuck_attempts >= 1, note="unstick")
+    if distance_m is not None and distance_m <= stop_meters:
+        return FollowDecision(
+            camera_dx=nudge if abs(nudge) > 10 else 0,
+            camera_dy=pitch,
+            hold_forward=True,
+            note="close; waiting for the interact prompt",
+        )
     walking = hold_forward(nudge, previous_nudge) or marker_is_aimed(nudge, marker.y, frame_height)
     # Once the crosshair has crossed the marker, stop turning and walk.
     # A fresh large error still turns before walking.
@@ -151,6 +223,60 @@ def decide_follow(
         hold_forward=walking,
         note="track",
     )
+
+
+@dataclass
+class ObjectiveAttempts:
+    neighbor_navs: int = 0
+    talks: int = 0
+    quest_pin: int = 0
+    ring: int = 0
+
+    @property
+    def total(self) -> int:
+        return self.neighbor_navs + self.quest_pin + self.ring
+
+
+@dataclass(frozen=True)
+class Route:
+    kind: str  # "neighbor" | "quest_pin" | "ring" | "give_up"
+    reason: str = ""
+
+
+class ObjectiveLedger:
+    """Which way to try an objective next, keyed by ``objective_key``.
+
+    A neighbor named in the objective gets map navigation, at most
+    ``max_neighbor_navs`` times and never again once a real talk left the
+    objective unchanged. After that the quest pin on the map is tracked once,
+    then the yellow ring is followed. ``max_attempts`` caps all of it.
+    """
+
+    def __init__(self, max_neighbor_navs: int = 2, max_attempts: int = 4) -> None:
+        self.max_neighbor_navs = max(1, int(max_neighbor_navs))
+        self.max_attempts = max(1, int(max_attempts))
+        self._attempts: dict[str, ObjectiveAttempts] = {}
+
+    def get(self, key: str) -> ObjectiveAttempts:
+        return self._attempts.setdefault(key, ObjectiveAttempts())
+
+    def route(self, key: str, *, names_neighbor: bool) -> Route:
+        tries = self.get(key)
+        if tries.total >= self.max_attempts:
+            return Route("give_up", f"{tries.total} attempts on this objective without progress")
+        reason = ""
+        if names_neighbor:
+            if tries.talks == 0 and tries.neighbor_navs < self.max_neighbor_navs:
+                return Route("neighbor")
+            if tries.talks:
+                reason = "talked to the neighbor but the objective did not change"
+            else:
+                reason = f"map navigation reached no conversation in {tries.neighbor_navs} tries"
+        if tries.quest_pin == 0:
+            return Route("quest_pin", reason)
+        if tries.ring == 0:
+            return Route("ring", reason or "the quest pin did not lead to a conversation")
+        return Route("give_up", reason or "the yellow ring did not lead to a conversation")
 
 
 def read_distance_label(text: str) -> float | None:

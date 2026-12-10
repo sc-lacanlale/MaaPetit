@@ -46,9 +46,12 @@ Not ported, on purpose:
 
 - `AutoTrackPathTask.cs` minimap matching and teleport-to-nearest-waypoint. Petit Planet has no
   equivalent position feed in this dump, and Genshin's map templates do not apply.
-- `AutoSkipTrigger.cs`. Genshin skips by clicking a skip widget. Petit Planet advances with F,
-  and MaaPetit already refuses dialogue choices in Resident Assist. The new task uses that
-  detector: a choice stops the task instead of clicking a line.
+- `AutoSkipTrigger.cs`. Genshin skips by clicking a skip widget. Petit Planet advances with the
+  skip key (F by default). Auto Quest reuses the Resident Assist dialogue detector and reads every
+  conversation through (`agent/quest/dialogue.py`): it advances plain lines and always answers
+  choices, whatever the assist settings say. A choice counts only after three reads over about
+  half a second with no `[F]` interact pill on screen. Story answers go before neighbor or shop
+  menu items, and a menu that is still there after two picks gets the next option.
 
 ## Prototype: Auto Quest (experimental)
 
@@ -63,10 +66,17 @@ Each objective:
    Japanese, with a fuzzy English match), call `navigate_to_named_neighbor` — the
    same map-tracking path as Nav_CustomNpc. That follower tracks the cyan map
    bullseye (`nav/beacon_bullseye.png`), not the yellow quest ring.
-2. On arrival, press F and advance dialogue until a choice or the line ends, then
-   read the tracker again.
+   A new objective is used only when two reads in a row agree. Scraps (one CJK
+   character, fewer than three Latin letters, `Task complete!`) are read again, and
+   while the HUD is hidden (cutscene) the task waits. The map is skipped when the
+   prompt already names the neighbor, the beacon label reads 3 m or less, or the
+   same neighbor was just talked to. Map navigation counts two beacon labels of
+   2 m or less as arrival, and a timeout next to the neighbor still goes to the talk.
+2. On arrival, press F once the prompt names the target, read the conversation through
+   (advance lines, answer choices), then read the tracker again.
 3. If no neighbor matches, open the map, press Track on the active quest (or click
-   a yellow quest pin), close the map, and follow that same cyan beacon.
+   the quest pin: the roundest gold ring with a hollow middle, not the largest yellow
+   area), close the map, and follow that same cyan beacon.
 4. If the map has no quest track, color-find the yellow ring
    (`agent/quest/marker_vision.py`): light center, pale arrow, hue about 20–32.
    The tracker panel and the corner HUD icons are masked out.
@@ -76,11 +86,12 @@ Each objective:
    the arrow when it is not pointing ahead, and use the BetterGI nudge once it is.
 7. Hold W once the aim has settled. OCR the label under the ring when it is present.
    Press F at about 2 m or when the `[F]` keycap template matches.
-8. If a dialogue line is showing and it is not a choice, press F again. A choice ends the task
-   so the user can pick.
+8. If a dialogue is showing, read it through: advance lines with the skip key and answer
+   choices. Auto Quest never stops on a choice.
 9. Re-read the top-left tracker and log it.
 10. If the distance does not drop by 0.4 m over 4 seconds, sidestep, then jump, then stop after
-    three tries. The whole task stops at 180 seconds or 6 interacts.
+    three tries. The whole task stops at 600 seconds (`timeout`) or 6 interacts. A talk
+    that has started may run up to 25 seconds past that.
 
 ## What still needs a capture from the English client
 
