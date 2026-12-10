@@ -79,6 +79,65 @@ class FollowDecision:
     note: str = ""
 
 
+class MarkerTrack:
+    """Act on a ring only once it has held its place for a few frames.
+
+    A single-frame hit elsewhere on screen starts a new candidate instead of
+    pulling the camera across. Expected motion grows with the last camera turn:
+    one mouse pixel moves the scene about 2.5 screen pixels.
+    """
+
+    def __init__(self, confirm_frames: int = 2, base_jump_px: float = 80.0, px_per_mouse_px: float = 2.5) -> None:
+        self.confirm_frames = max(1, int(confirm_frames))
+        self.base_jump_px = float(base_jump_px)
+        self.px_per_mouse_px = float(px_per_mouse_px)
+        self._anchor: QuestMarker | None = None
+        self._hits = 0
+        self._misses = 0
+
+    def reset(self) -> None:
+        self._anchor = None
+        self._hits = 0
+        self._misses = 0
+
+    @property
+    def hits(self) -> int:
+        return self._hits
+
+    def update(self, marker: QuestMarker | None, camera_dx: int = 0) -> QuestMarker | None:
+        """Return the marker when it is confirmed, else ``None``."""
+        if marker is None:
+            self._misses += 1
+            if self._misses >= 2:
+                self.reset()
+            return None
+        self._misses = 0
+        limit = self.base_jump_px + self.px_per_mouse_px * abs(int(camera_dx))
+        anchor = self._anchor
+        if anchor is None or (marker.x - anchor.x) ** 2 + (marker.y - anchor.y) ** 2 > limit * limit:
+            self._anchor = marker
+            self._hits = 1
+        else:
+            self._anchor = marker
+            self._hits += 1
+        return marker if self._hits >= self.confirm_frames else None
+
+
+class PromptWatch:
+    """The interact prompt must be seen on consecutive frames before F is pressed."""
+
+    def __init__(self, confirm_frames: int = 2) -> None:
+        self.confirm_frames = max(1, int(confirm_frames))
+        self._seen = 0
+
+    def reset(self) -> None:
+        self._seen = 0
+
+    def update(self, visible: bool) -> bool:
+        self._seen = self._seen + 1 if visible else 0
+        return self._seen >= self.confirm_frames
+
+
 class StuckWatch:
     """True when the distance label has not fallen over a time window."""
 
@@ -115,15 +174,23 @@ def decide_follow(
     stuck_attempts: int,
     max_stuck_attempts: int,
     stop_meters: float,
+    pending: bool = False,
 ) -> FollowDecision:
-    """Pure decision for one captured frame. The action applies the keys."""
+    """Pure decision for one captured frame. The action applies the keys.
+
+    Interact is pressed only for a confirmed ``[F]`` prompt. A short distance
+    label alone keeps walking toward the ring: a misread label under a wrong
+    ring once pressed F in the middle of nowhere.
+    """
     if dialogue_kind == "choice":
         return FollowDecision(stop="choice", note="dialogue choice is on screen")
     if dialogue_kind in {"teardrop", "typing", "waiting"}:
         return FollowDecision(advance_dialogue=True, note=dialogue_kind)
-    if interact_ready or (distance_m is not None and distance_m <= stop_meters):
-        return FollowDecision(interact=True, note="close enough to interact")
+    if interact_ready:
+        return FollowDecision(interact=True, note="interact prompt is on screen")
     if marker is None:
+        if pending:
+            return FollowDecision(note="confirming")
         if search_steps >= max_search_steps:
             return FollowDecision(stop="no_marker", note="marker never entered view")
         return FollowDecision(camera_dx=SEARCH_YAW_PX, note="searching")
@@ -140,6 +207,13 @@ def decide_follow(
             return FollowDecision(stop="stuck", note="distance stopped falling")
         side = "left" if stuck_attempts % 2 == 0 else "right"
         return FollowDecision(sidestep=side, jump=stuck_attempts >= 1, note="unstick")
+    if distance_m is not None and distance_m <= stop_meters:
+        return FollowDecision(
+            camera_dx=nudge if abs(nudge) > 10 else 0,
+            camera_dy=pitch,
+            hold_forward=True,
+            note="close; waiting for the interact prompt",
+        )
     walking = hold_forward(nudge, previous_nudge) or marker_is_aimed(nudge, marker.y, frame_height)
     # Once the crosshair has crossed the marker, stop turning and walk.
     # A fresh large error still turns before walking.
