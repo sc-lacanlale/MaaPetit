@@ -916,7 +916,7 @@ export default {
     downloadComplete: '下载完成',
     downloadFailed: '下载失败',
     viewDetails: '查看详情',
-    noDownloadUrl: '无可用下载链接，请填写 CDK 或检查网络环境',
+    noDownloadUrl: '无可用下载链接，请检查网络环境',
     githubToken: 'GitHub Token（可选）',
     githubTokenPlaceholder: 'ghp_... 或 github_pat_...',
     githubTokenHint:

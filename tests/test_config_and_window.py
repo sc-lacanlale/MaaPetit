@@ -158,6 +158,15 @@ class TestConfigAndWindowConsistency(unittest.TestCase):
         self.assertIn("ScreenDC", fallbacks)
         self.assertIn("PrintWindow", fallbacks)
 
+    def test_updates_come_only_from_the_fork(self) -> None:
+        interface = json.loads((ROOT / "interface.json").read_text(encoding="utf-8"))
+        mirrors = json.loads((ROOT / "build" / "update-mirrors.json").read_text(encoding="utf-8"))
+        update_source = (ROOT / "client" / "src" / "services" / "updateSource.ts").read_text(encoding="utf-8")
+        self.assertEqual(interface["github"], "https://github.com/sc-lacanlale/MaaPetit")
+        self.assertFalse([key for key in interface if key.startswith("mirrorchyan")])
+        self.assertEqual(mirrors["repository"], "sc-lacanlale/MaaPetit")
+        self.assertIn("owner: 'sc-lacanlale', repo: 'MaaPetit'", update_source)
+
     def test_changelog_sections_parseable(self) -> None:
         content = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8-sig")
         matches = list(publish_release.SECTION_RE.finditer(content))
@@ -168,7 +177,7 @@ class TestConfigAndWindowConsistency(unittest.TestCase):
         import os
 
         prev_repo = os.environ.get("GITHUB_REPOSITORY")
-        os.environ["GITHUB_REPOSITORY"] = "architect9331/MaaPetit"
+        os.environ["GITHUB_REPOSITORY"] = "sc-lacanlale/MaaPetit"
         try:
             notes = publish_release.release_notes("0.1.11", "v0.1.11", "deadbeef")
         finally:

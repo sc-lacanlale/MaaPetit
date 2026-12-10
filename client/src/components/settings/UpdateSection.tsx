@@ -1,9 +1,7 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Download,
-  Key,
-  ExternalLink,
   Eye,
   EyeOff,
   AlertCircle,
@@ -21,14 +19,10 @@ import clsx from 'clsx';
 import { useAppStore } from '@/stores/appStore';
 import {
   checkAndPrepareDownload,
-  openMirrorChyanWebsite,
-  cancelDownload,
   MIRRORCHYAN_ERROR_CODES,
   isDebugVersion,
 } from '@/services/updateService';
 import { createProxySettings } from '@/services/proxyService';
-import { resolveI18nText } from '@/services/contentResolver';
-import { getInterfaceLangKey } from '@/i18n';
 import { isTauri } from '@/utils/paths';
 import { InstallErrorAlert, ReleaseNotes, DownloadProgressBar } from '../UpdateInfoCard';
 import { startUpdateDownload, applyUpdateAndRestart, updateStatusTranslationKey } from '@/services/silentUpdater';
@@ -39,13 +33,9 @@ export function UpdateSection() {
   const { t } = useTranslation();
   const {
     projectInterface,
-    interfaceTranslations,
-    language,
     mirrorChyanSettings,
     credentialStatus,
     refreshCredentialStatus,
-    saveMirrorChyanCdk,
-    clearMirrorChyanCdk,
     saveMirrorChyanGithubPat,
     clearMirrorChyanGithubPat,
     setMirrorChyanChannel,
@@ -68,12 +58,8 @@ export function UpdateSection() {
     installFallbackDir,
   } = useAppStore();
 
-  const [showCdk, setShowCdk] = useState(false);
   const [showGithubPat, setShowGithubPat] = useState(false);
-  const cdkInputRef = useRef<HTMLInputElement>(null);
-  const [cdkInput, setCdkInput] = useState('');
   const [githubPatInput, setGithubPatInput] = useState('');
-  const [savingCdk, setSavingCdk] = useState(false);
   const [savingGithubPat, setSavingGithubPat] = useState(false);
   const [credentialError, setCredentialError] = useState<string | null>(null);
   const [proxyInput, setProxyInput] = useState(proxySettings?.url || '');
@@ -89,15 +75,7 @@ export function UpdateSection() {
     setDebugLog((prev) => [...prev, `[${new Date().toLocaleTimeString()}] ${msg}`]);
   }, []);
 
-  const langKey = getInterfaceLangKey(language);
-  const translations = interfaceTranslations[langKey];
-
-  const projectName =
-    resolveI18nText(projectInterface?.label, translations) || projectInterface?.name || 'MXU';
-  const hasMirrorChyan = !!projectInterface?.mirrorchyan_rid;
   const isDesktop = isTauri();
-  const cdkConfigured = credentialStatus?.cdkConfigured ?? mirrorChyanSettings.cdkConfigured ?? false;
-  const cdkLast4 = credentialStatus?.cdkLast4 ?? mirrorChyanSettings.cdkLast4;
   const githubPatConfigured =
     credentialStatus?.githubPatConfigured ?? mirrorChyanSettings.githubPatConfigured ?? false;
   const githubPatLast4 = credentialStatus?.githubPatLast4 ?? mirrorChyanSettings.githubPatLast4;
@@ -197,133 +175,9 @@ export function UpdateSection() {
   // 开始下载
   const startDownload = useCallback((info = useAppStore.getState().updateInfo) => startUpdateDownload(info), []);
 
-  // CDK 首次写入系统凭据库后，沿用原有逻辑尝试切换到 Mirror酱下载。
-  const tryMirrorChyanAfterCdkSaved = useCallback(async () => {
-    const isDownloadingFromGitHub =
-      downloadStatus === 'downloading' && updateInfo?.downloadSource === 'github';
-    const isDownloadFailed = downloadStatus === 'failed';
-    const hasUpdateButNoUrl = updateInfo?.hasUpdate && !updateInfo?.downloadUrl;
-    const isPendingGitHubDownload =
-      downloadStatus === 'idle' &&
-      updateInfo?.hasUpdate &&
-      updateInfo?.downloadUrl &&
-      updateInfo?.downloadSource === 'github';
-    const noUpdateInfoYet = !updateInfo && downloadStatus === 'idle';
-
-    const shouldTryMirrorChyan =
-      projectInterface?.mirrorchyan_rid &&
-      (isDownloadingFromGitHub ||
-        isDownloadFailed ||
-        hasUpdateButNoUrl ||
-        isPendingGitHubDownload ||
-        noUpdateInfoYet);
-
-    if (!shouldTryMirrorChyan) return;
-
-    if (isDownloadingFromGitHub) {
-      addDebugLog('New CDK saved. Stopping the GitHub download and switching to MirrorChyan...');
-      await cancelDownload();
-    } else if (isDownloadFailed) {
-      addDebugLog('New CDK saved. Previous download failed, retrying with MirrorChyan...');
-    } else if (isPendingGitHubDownload) {
-      addDebugLog('New CDK saved. GitHub download is waiting, switching to MirrorChyan...');
-    } else if (noUpdateInfoYet) {
-      addDebugLog('New CDK saved. No update info yet, checking with MirrorChyan...');
-    } else {
-      addDebugLog('New CDK saved. Requesting a MirrorChyan download URL...');
-    }
-
-    resetDownloadState();
-
-    setUpdateCheckLoading(true);
-    try {
-      const result = await checkAndPrepareDownload({
-        resourceId: projectInterface!.mirrorchyan_rid!,
-        currentVersion: projectInterface!.version || '',
-        channel: mirrorChyanSettings.channel,
-        userAgent: 'MaaPetit',
-        githubUrl: projectInterface!.github,
-        proxyUrl: proxySettings?.url,
-        projectName: projectInterface!.name,
-      });
-
-      if (result) {
-        setUpdateInfo(result);
-        if (result.hasUpdate && result.downloadUrl && result.downloadSource === 'mirrorchyan') {
-          addDebugLog(`Switched to MirrorChyan download: ${result.versionName}`);
-          await startDownload(result);
-        } else if (result.hasUpdate && result.downloadUrl) {
-          addDebugLog(`CDK invalid or mismatched, continuing with ${result.downloadSource}`);
-          await startDownload(result);
-        } else {
-          addDebugLog('No MirrorChyan download URL. Check the CDK');
-        }
-      }
-    } catch (err) {
-      addDebugLog(`Failed to switch download source: ${err}`);
-    } finally {
-      setUpdateCheckLoading(false);
-    }
-  }, [
-    downloadStatus,
-    updateInfo,
-    projectInterface,
-    proxySettings,
-    mirrorChyanSettings.channel,
-    resetDownloadState,
-    setUpdateCheckLoading,
-    setUpdateInfo,
-    startDownload,
-    addDebugLog,
-  ]);
-
   const credentialErrorMessage = useCallback((error: unknown) => {
     return error instanceof Error ? error.message : String(error);
   }, []);
-
-  // 保存新 CDK：完整值只发送给 Rust，由操作系统凭据库接管。
-  const handleSaveCdk = useCallback(async () => {
-    const value = cdkInput.trim();
-    if (!value) return;
-
-    const wasConfigured =
-      credentialStatus?.cdkConfigured ?? mirrorChyanSettings.cdkConfigured ?? false;
-
-    setSavingCdk(true);
-    setCredentialError(null);
-    try {
-      await saveMirrorChyanCdk(value);
-      setCdkInput('');
-      if (!wasConfigured) {
-        await tryMirrorChyanAfterCdkSaved();
-      }
-    } catch (error) {
-      setCredentialError(t('mirrorChyan.credentialSaveFailed', { error: credentialErrorMessage(error) }));
-    } finally {
-      setSavingCdk(false);
-    }
-  }, [
-    cdkInput,
-    credentialStatus?.cdkConfigured,
-    mirrorChyanSettings.cdkConfigured,
-    saveMirrorChyanCdk,
-    tryMirrorChyanAfterCdkSaved,
-    t,
-    credentialErrorMessage,
-  ]);
-
-  const handleClearCdk = useCallback(async () => {
-    setSavingCdk(true);
-    setCredentialError(null);
-    try {
-      await clearMirrorChyanCdk();
-      setCdkInput('');
-    } catch (error) {
-      setCredentialError(t('mirrorChyan.credentialSaveFailed', { error: credentialErrorMessage(error) }));
-    } finally {
-      setSavingCdk(false);
-    }
-  }, [clearMirrorChyanCdk, t, credentialErrorMessage]);
 
   const handleSaveGithubPat = useCallback(async () => {
     const value = githubPatInput.trim();
@@ -355,11 +209,6 @@ export function UpdateSection() {
   }, [clearMirrorChyanGithubPat, t, credentialErrorMessage]);
 
   const handleInstallNow = () => { void applyUpdateAndRestart(); };
-
-  // 慢速下载引导：本身已在更新分区内，把 CDK 输入框滚进视野即可，不抢焦点
-  const handleScrollToCdkInput = useCallback(() => {
-    cdkInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }, []);
 
   // 获取错误码对应的翻译文本
   const errorText = useMemo(() => {
@@ -403,8 +252,8 @@ export function UpdateSection() {
 
   // 检查更新
   const handleCheckUpdate = async () => {
-    if (!(projectInterface?.mirrorchyan_rid || projectInterface?.github) || !projectInterface?.version) {
-      addDebugLog('No update source or version, cannot check for updates');
+    if (!projectInterface?.version) {
+      addDebugLog('No version, cannot check for updates');
       return;
     }
 
@@ -419,13 +268,9 @@ export function UpdateSection() {
 
     try {
       const result = await checkAndPrepareDownload({
-        resourceId: projectInterface.mirrorchyan_rid || '',
         currentVersion: projectInterface.version,
         channel: mirrorChyanSettings.channel,
-        userAgent: 'MaaPetit',
-        githubUrl: projectInterface.github,
         proxyUrl: proxySettings?.url,
-        projectName: projectInterface.name,
       });
 
       if (result) {
@@ -433,9 +278,6 @@ export function UpdateSection() {
         if (result.hasUpdate) {
           addDebugLog(`New version: ${result.versionName}`);
           if (result.downloadUrl) {
-            addDebugLog(
-              `Download source: ${result.downloadSource === 'github' ? 'GitHub' : 'MirrorChyan CDN'}`,
-            );
             startDownload(result);
           } else {
             addDebugLog('No download URL');
@@ -459,10 +301,6 @@ export function UpdateSection() {
       setUpdateCheckLoading(false);
     }
   };
-
-  if (!(projectInterface?.mirrorchyan_rid || projectInterface?.github)) {
-    return null;
-  }
 
   return (
     <section id="section-update" className="space-y-4 scroll-mt-4">
@@ -538,122 +376,36 @@ export function UpdateSection() {
         ) : (
           <>
             {/* 更新频道 */}
-            {hasMirrorChyan && (
-              <>
-                <div>
-                  <div className="flex items-center gap-3 mb-3">
-                    <Download className="w-5 h-5 text-accent" />
-                    <span className="font-medium text-text-primary">{t('mirrorChyan.channel')}</span>
-                  </div>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => setMirrorChyanChannel('stable')}
-                      className={clsx(
-                        'flex-1 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors',
-                        mirrorChyanSettings.channel === 'stable'
-                          ? 'bg-accent text-on-accent'
-                          : 'bg-bg-tertiary text-text-secondary hover:bg-bg-hover',
-                      )}
-                    >
-                      {t('mirrorChyan.channelStable')}
-                    </button>
-                    <button
-                      onClick={() => setMirrorChyanChannel('beta')}
-                      className={clsx(
-                        'flex-1 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors',
-                        mirrorChyanSettings.channel === 'beta'
-                          ? 'bg-accent text-on-accent'
-                          : 'bg-bg-tertiary text-text-secondary hover:bg-bg-hover',
-                      )}
-                    >
-                      {t('mirrorChyan.channelBeta')}
-                    </button>
-                  </div>
-                </div>
-
-                {/* CDK 输入 */}
-                <div className="pt-4 border-t border-border">
-                  <div className="flex items-center gap-3 mb-3">
-                    <Key className="w-5 h-5 text-accent" />
-                    <span className="font-medium text-text-primary">{t('mirrorChyan.cdk')}</span>
-                    <button
-                      onClick={() => openMirrorChyanWebsite('maapetit_settings')}
-                      className="ml-auto text-xs text-accent hover:underline flex items-center gap-1"
-                    >
-                      {t('mirrorChyan.getCdk')}
-                      <ExternalLink className="w-3 h-3" />
-                    </button>
-                  </div>
-                  {isDesktop ? (
-                    <>
-                      <div className="relative">
-                        <input
-                          ref={cdkInputRef}
-                          type={showCdk ? 'text' : 'password'}
-                          value={cdkInput}
-                          onChange={(e) => setCdkInput(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') void handleSaveCdk();
-                          }}
-                          placeholder={t('mirrorChyan.cdkPlaceholder')}
-                          autoComplete="off"
-                          spellCheck={false}
-                          className="w-full px-3 py-2.5 pr-10 rounded-lg bg-bg-tertiary border border-border text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-accent/50"
-                        />
-                        <button
-                          onClick={() => setShowCdk(!showCdk)}
-                          className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-text-muted hover:text-text-secondary transition-colors"
-                        >
-                          {showCdk ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                        </button>
-                      </div>
-                      <div className="mt-2 flex items-center gap-2">
-                        <button
-                          onClick={() => void handleSaveCdk()}
-                          disabled={!cdkInput.trim() || savingCdk}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-accent text-on-accent disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                          {savingCdk && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                          {t('common.save')}
-                        </button>
-                        {cdkConfigured && (
-                          <button
-                            onClick={() => void handleClearCdk()}
-                            disabled={savingCdk}
-                            className="px-3 py-1.5 rounded-lg text-xs font-medium bg-bg-tertiary text-text-secondary hover:bg-bg-hover disabled:opacity-50"
-                          >
-                            {t('common.delete')}
-                          </button>
-                        )}
-                        <span className="ml-auto text-xs text-text-muted">
-                          {cdkConfigured
-                            ? cdkLast4
-                              ? t('mirrorChyan.cdkSaved', { last4: cdkLast4 })
-                              : t('mirrorChyan.credentialConfigured')
-                            : t('mirrorChyan.credentialNotConfigured')}
-                        </span>
-                      </div>
-                    </>
-                  ) : (
-                    <p className="text-xs text-text-muted">
-                      {t('mirrorChyan.credentialDesktopOnly')}
-                    </p>
+            <div>
+              <div className="flex items-center gap-3 mb-3">
+                <Download className="w-5 h-5 text-accent" />
+                <span className="font-medium text-text-primary">{t('mirrorChyan.channel')}</span>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setMirrorChyanChannel('stable')}
+                  className={clsx(
+                    'flex-1 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors',
+                    mirrorChyanSettings.channel === 'stable'
+                      ? 'bg-accent text-on-accent'
+                      : 'bg-bg-tertiary text-text-secondary hover:bg-bg-hover',
                   )}
-                  <div className="mt-3 text-xs text-text-muted leading-relaxed">
-                    <p>
-                      <button
-                        onClick={() => openMirrorChyanWebsite('maapetit_settings_hint')}
-                        className="text-accent hover:underline"
-                      >
-                        {t('mirrorChyan.serviceName')}
-                      </button>
-                      {t('mirrorChyan.cdkHintAfterLink', { projectName })}
-                    </p>
-                  </div>
-                </div>
-
-              </>
-            )}
+                >
+                  {t('mirrorChyan.channelStable')}
+                </button>
+                <button
+                  onClick={() => setMirrorChyanChannel('beta')}
+                  className={clsx(
+                    'flex-1 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors',
+                    mirrorChyanSettings.channel === 'beta'
+                      ? 'bg-accent text-on-accent'
+                      : 'bg-bg-tertiary text-text-secondary hover:bg-bg-hover',
+                  )}
+                >
+                  {t('mirrorChyan.channelBeta')}
+                </button>
+              </div>
+            </div>
 
             {/* GitHub Token 输入（GitHub 免费线路限流时可提升配额） */}
             <div className="pt-4 border-t border-border">
@@ -958,7 +710,6 @@ export function UpdateSection() {
                         startDownload();
                       }}
                       progressBgClass="bg-bg-secondary"
-                      onSlowDownloadHintClick={handleScrollToCdkInput}
                     />
                   )}
 

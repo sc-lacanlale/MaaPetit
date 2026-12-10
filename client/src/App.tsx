@@ -48,6 +48,7 @@ import {
   isDebugVersion,
 } from '@/services/updateService';
 import { checkForSilentUpdate, scheduleAutoUpdateChecks } from '@/services/silentUpdater';
+import { UPDATE_RELEASES_URL } from '@/services/updateSource';
 import { initTelemetry, isTelemetryBlockedByBuild } from '@/services/telemetryService';
 import { useTranslation } from 'react-i18next';
 import { invoke } from '@tauri-apps/api/core';
@@ -819,7 +820,7 @@ function App() {
                     label: t('badPath.downloadFull'),
                     onClick: () => {
                       void import('@tauri-apps/plugin-opener')
-                        .then(({ openUrl }) => openUrl('https://github.com/architect9331/MaaPetit/releases'))
+                        .then(({ openUrl }) => openUrl(UPDATE_RELEASES_URL))
                         .catch((error) => log.warn('Failed to open download page:', error));
                     },
                   }

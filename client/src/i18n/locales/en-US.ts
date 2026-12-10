@@ -940,7 +940,7 @@ export default {
     downloadComplete: 'Download Complete',
     downloadFailed: 'Download Failed',
     viewDetails: 'View Details',
-    noDownloadUrl: 'No download URL available. Please fill in CDK or check network environment',
+    noDownloadUrl: 'No download URL available. Please check your network environment',
     githubToken: 'GitHub Token (optional)',
     githubTokenPlaceholder: 'ghp_... or github_pat_...',
     githubTokenHint:

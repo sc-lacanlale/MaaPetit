@@ -944,8 +944,7 @@ export default {
     downloadComplete: 'ダウンロード完了',
     downloadFailed: 'ダウンロードに失敗しました',
     viewDetails: '詳細を表示',
-    noDownloadUrl:
-      'ダウンロード URL がありません。CDK を入力するか、ネットワーク環境を確認してください',
+    noDownloadUrl: 'ダウンロード URL がありません。ネットワーク環境を確認してください',
     githubToken: 'GitHub Token（任意）',
     githubTokenPlaceholder: 'ghp_... または github_pat_...',
     githubTokenHint:
