@@ -3,11 +3,18 @@
 The tracker draws a ping (``134ms``), then the quest title, then the step
 under a yellow dot (``Talk to Mobai to start the dinner party``). The step
 is what Auto Quest should read.
+
+While map navigation is tracking someone, the game also draws a banner in
+the same area (正在寻找 / ``Searching for Mobai``). That banner is not a quest
+step; it is kept apart in ``TrackerText.tracking``.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from functools import lru_cache
 import re
+
+import game_text
 
 
 # Title sits under the ping. The yellow-dot step line is the next row, so the
@@ -25,6 +32,21 @@ _STEP_RE = re.compile(
 )
 
 
+# The yellow step dot and the tracking icon are read as a stray "O", "o", "0" or bullet.
+_ICON_PREFIX_RE = re.compile(r"^(?:[Oo0•·◎●○]\s+)+")
+_TRAILING_LETTER_RE = re.compile(r"(?:\s+[A-Za-z•·◎●○])+$")
+# "for-Mobai": OCR reads the gap before a capitalized name as a hyphen.
+_LOWER_HYPHEN_UPPER_RE = re.compile(r"(?<![A-Za-z])([a-z]+)\s*-\s*(?=[A-Z])")
+_KEY_DROP_RE = re.compile(r"[^\w\u3040-\u30ff\u3400-\u9fff]+")
+
+
+@lru_cache(maxsize=1)
+def _tracking_re() -> re.Pattern[str]:
+    phrases = sorted(set(game_text.variants("正在寻找")) | {"Searching for"}, key=len, reverse=True)
+    words = "|".join(r"\s*".join(re.escape(part) for part in phrase.split()) for phrase in phrases)
+    return re.compile(rf"^\s*(?:{words})(?:[\s\-:：]+|(?=[^\x00-\x7f]))(?P<name>.+)$", re.IGNORECASE)
+
+
 @dataclass(frozen=True)
 class TrackerText:
     """The tracker as read top to bottom, ping and HUD words removed."""
@@ -32,22 +54,40 @@ class TrackerText:
     title: str
     steps: tuple[str, ...]
     lines: tuple[str, ...]
+    tracking: str = field(default="")
 
     @property
     def objective(self) -> str:
         return objective_from_lines(list(self.lines))
 
 
+def tracking_target(text: str) -> str:
+    """The name in a map-tracking banner (``Searching for Mobai`` -> ``Mobai``), else ``""``."""
+    match = _tracking_re().match(clean_tracker_line(text) if text else "")
+    return match.group("name").strip(" -:：") if match else ""
+
+
 def clean_tracker_line(text: str) -> str:
-    """Drop ping and HUD words. Leave the title or the step."""
+    """Drop ping and HUD words and OCR icon noise. Leave the title or the step."""
     if not text:
         return ""
     cleaned = _PING_RE.sub(" ", text)
     cleaned = _HUD_RE.sub(" ", cleaned)
     cleaned = re.sub(r"\s+", " ", cleaned).strip(" -|·")
+    cleaned = _LOWER_HYPHEN_UPPER_RE.sub(r"\1 ", cleaned)
+    cleaned = _ICON_PREFIX_RE.sub("", cleaned)
+    if len(cleaned.split()) > 2:
+        cleaned = _TRAILING_LETTER_RE.sub("", cleaned)
+    cleaned = cleaned.strip(" -|·")
     if re.fullmatch(r"[A-Za-z]", cleaned):
         return ""
     return cleaned
+
+
+def objective_key(text: str) -> str:
+    """Compare objectives across OCR reads: case, punctuation, hyphens and icon noise ignored."""
+    cleaned = clean_tracker_line(text)
+    return " ".join(_KEY_DROP_RE.sub(" ", cleaned.replace("_", " ")).casefold().split())
 
 
 def is_step_line(text: str) -> bool:
@@ -55,9 +95,12 @@ def is_step_line(text: str) -> bool:
 
 
 def objective_from_lines(lines: list[str]) -> str:
-    """Prefer a step line (Talk to / Find / Give / Visit). Otherwise the line under the title."""
+    """Prefer a step line (Talk to / Find / Give / Visit). Otherwise the line under the title.
+
+    A tracking banner is never the objective.
+    """
     cleaned = [clean_tracker_line(line) for line in lines]
-    cleaned = [line for line in cleaned if line]
+    cleaned = [line for line in cleaned if line and not tracking_target(line)]
     for line in cleaned:
         if _STEP_RE.search(line):
             return line
@@ -67,15 +110,29 @@ def objective_from_lines(lines: list[str]) -> str:
 
 
 def tracker_from_lines(lines: list[str]) -> TrackerText:
-    """Title is the first line that is not a step; every later line is a step."""
-    cleaned = tuple(line for line in (clean_tracker_line(raw) for raw in lines) if line)
+    """Title is the first line that is not a step; every later line is a step.
+
+    A tracking banner goes to ``tracking`` and is left out of the other fields.
+    """
+    tracking = ""
+    kept: list[str] = []
+    for raw in lines:
+        line = clean_tracker_line(raw)
+        if not line:
+            continue
+        name = tracking_target(line)
+        if name:
+            tracking = tracking or name
+            continue
+        kept.append(line)
+    cleaned = tuple(kept)
     if not cleaned:
-        return TrackerText("", (), ())
+        return TrackerText("", (), (), tracking)
     first_step = next((index for index, line in enumerate(cleaned) if _STEP_RE.search(line)), None)
     if first_step is None:
-        return TrackerText(cleaned[0], cleaned[1:], cleaned)
+        return TrackerText(cleaned[0], cleaned[1:], cleaned, tracking)
     title = cleaned[first_step - 1] if first_step > 0 else ""
-    return TrackerText(title, cleaned[first_step:], cleaned)
+    return TrackerText(title, cleaned[first_step:], cleaned, tracking)
 
 
 def lines_from_hits(hits) -> list[str]:

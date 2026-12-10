@@ -227,5 +227,59 @@ def decide_follow(
     )
 
 
+@dataclass
+class ObjectiveAttempts:
+    neighbor_navs: int = 0
+    talks: int = 0
+    quest_pin: int = 0
+    ring: int = 0
+
+    @property
+    def total(self) -> int:
+        return self.neighbor_navs + self.quest_pin + self.ring
+
+
+@dataclass(frozen=True)
+class Route:
+    kind: str  # "neighbor" | "quest_pin" | "ring" | "give_up"
+    reason: str = ""
+
+
+class ObjectiveLedger:
+    """Which way to try an objective next, keyed by ``objective_key``.
+
+    A neighbor named in the objective gets map navigation, at most
+    ``max_neighbor_navs`` times and never again once a real talk left the
+    objective unchanged. After that the quest pin on the map is tracked once,
+    then the yellow ring is followed. ``max_attempts`` caps all of it.
+    """
+
+    def __init__(self, max_neighbor_navs: int = 2, max_attempts: int = 4) -> None:
+        self.max_neighbor_navs = max(1, int(max_neighbor_navs))
+        self.max_attempts = max(1, int(max_attempts))
+        self._attempts: dict[str, ObjectiveAttempts] = {}
+
+    def get(self, key: str) -> ObjectiveAttempts:
+        return self._attempts.setdefault(key, ObjectiveAttempts())
+
+    def route(self, key: str, *, names_neighbor: bool) -> Route:
+        tries = self.get(key)
+        if tries.total >= self.max_attempts:
+            return Route("give_up", f"{tries.total} attempts on this objective without progress")
+        reason = ""
+        if names_neighbor:
+            if tries.talks == 0 and tries.neighbor_navs < self.max_neighbor_navs:
+                return Route("neighbor")
+            if tries.talks:
+                reason = "talked to the neighbor but the objective did not change"
+            else:
+                reason = f"map navigation reached no conversation in {tries.neighbor_navs} tries"
+        if tries.quest_pin == 0:
+            return Route("quest_pin", reason)
+        if tries.ring == 0:
+            return Route("ring", reason or "the quest pin did not lead to a conversation")
+        return Route("give_up", reason or "the yellow ring did not lead to a conversation")
+
+
 def read_distance_label(text: str) -> float | None:
     return parse_distance_meters(text)

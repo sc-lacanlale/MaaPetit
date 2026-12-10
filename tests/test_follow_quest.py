@@ -88,7 +88,7 @@ class NeighborNameTests(unittest.TestCase):
         ])
         self.assertEqual(step, "Talk to Mobai to start the dinner party")
         self.assertEqual(objective_from_lines(["133ms First-Day Dinner"]), "First-Day Dinner")
-        self.assertEqual(objective_from_lines(["302ms First-Day Dinner O"]), "First-Day Dinner O")
+        self.assertEqual(objective_from_lines(["302ms First-Day Dinner O"]), "First-Day Dinner")
         self.assertIsNone(match_neighbor("133ms First-Day Dinner"))
         self.assertIsNone(match_neighbor("302ms First-Day Dinner O"))
         self.assertIsNone(match_neighbor("134ms First-Day Dinner HOME L"))
