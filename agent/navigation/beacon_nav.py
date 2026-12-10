@@ -155,21 +155,82 @@ def _slot_has_portrait(frame: np.ndarray, cx: int, cy: int = MAP_PORTRAIT_Y) -> 
     return float(np.mean(diff > 30.0)) >= 0.25
 
 
+MAP_OPEN_WAIT_S = 2.4
+MAP_OPEN_POLL_S = 0.3
+
+
+def _map_key_code(runtime: Runtime) -> int:
+    """The configured Map key (MaaPetit_Key_Map), or M when it is unset or a mouse button."""
+    keys = getattr(runtime, "game_keys", None)
+    if keys is not None:
+        try:
+            binding = keys.get("map")
+        except (ValueError, KeyError):
+            binding = None
+        if binding is not None and getattr(binding, "kind", "") == "key":
+            return int(binding.code)
+    return VK_M
+
+
+def _pause(runtime: Runtime, seconds: float) -> None:
+    sleep = getattr(runtime, "sleep", None)
+    if callable(sleep):
+        sleep(seconds)
+    else:
+        wall_time.sleep(seconds)
+
+
+def _wait_for_map(runtime: Runtime, timeout_s: float | None = None) -> bool:
+    wait = MAP_OPEN_WAIT_S if timeout_s is None else timeout_s
+    deadline = wall_time.monotonic() + max(0.0, wait)
+    while not runtime.stopped:
+        frame = runtime.capture()
+        if frame is not None and _is_map_open(runtime, frame):
+            return True
+        if wall_time.monotonic() >= deadline:
+            return False
+        _pause(runtime, MAP_OPEN_POLL_S)
+    return False
+
+
+def _log_map_miss(runtime: Runtime) -> None:
+    """Record what OCR read where the map header and tabs should be."""
+    ocr = getattr(runtime, "ocr", None)
+    log = getattr(runtime, "log", None)
+    if not callable(ocr) or not callable(log):
+        return
+    frame = runtime.capture()
+    if frame is None:
+        return
+    header = " | ".join(hit.text for hit in ocr(roi=MAP_HEADER_ROI, frame=frame)) or "-"
+    tabs = " | ".join(hit.text for hit in ocr(roi=MAP_TABS_ROI, frame=frame)) or "-"
+    log(f"地图未识别：标题区读到「{header}」，标签区读到「{tabs}」。", detail=True)
+
+
 def open_map(runtime: Runtime) -> bool:
-    """Ensure the planet Map overlay is open."""
-    for attempt in range(4):
+    """Ensure the planet Map overlay is open.
+
+    Each press is followed by a wait for the map before anything else is
+    pressed: a second press while the map is still opening closes it again.
+    """
+    frame = runtime.capture()
+    if frame is not None and _is_map_open(runtime, frame):
+        return True
+    key = _map_key_code(runtime)
+    for attempt in range(3):
         if runtime.stopped:
             return False
-        frame = runtime.capture()
-        if _is_map_open(runtime, frame):
-            return True
         if attempt < 2:
-            runtime.press_key(VK_M, post_delay=0.9)
+            runtime.press_key(key, post_delay=0.3)
         else:
             runtime.press_key(27, post_delay=0.8)
-            if runtime.click_text("地图", roi=(90, 140, 410, 440), post_delay=0.9) is None:
-                runtime.press_key(VK_M, post_delay=0.9)
-    return _is_map_open(runtime, runtime.capture())
+            if runtime.click_text("地图", roi=(90, 140, 410, 440), post_delay=0.6) is None:
+                runtime.press_key(key, post_delay=0.3)
+        if _wait_for_map(runtime):
+            return True
+    if not runtime.stopped:
+        _log_map_miss(runtime)
+    return False
 
 
 def _is_already_tracking_on_hud(runtime: Runtime, frame: np.ndarray, target_name: str) -> bool:
@@ -198,7 +259,7 @@ def _close_map_safe(runtime: Runtime, *, max_attempts: int = 3) -> bool:
         frame = runtime.capture()
         if frame is None or not _is_map_open(runtime, frame):
             return True
-        runtime.press_key(VK_M, post_delay=0.45)
+        runtime.press_key(_map_key_code(runtime), post_delay=0.45)
         if getattr(runtime, "stopped", False):
             return False
         after_m = runtime.capture()
@@ -277,6 +338,20 @@ def _click_cancel_track_btn(runtime: Runtime, frame: np.ndarray | None) -> bool:
     return True
 
 
+def _enter_map_for_tracking(runtime: Runtime, target_name: str, *, map_already_open: bool = False) -> str:
+    """Navigate's map entry, shared with Auto Quest.
+
+    Returns ``tracking`` when the HUD already tracks ``target_name``, ``open``
+    when the map is up, and ``failed`` when it could not be opened.
+    """
+    cur = runtime.capture()
+    if map_already_open and cur is not None and _is_map_open(runtime, cur):
+        return "open"
+    if cur is not None and target_name and _is_already_tracking_on_hud(runtime, cur, target_name):
+        return "tracking"
+    return "open" if open_map(runtime) else "failed"
+
+
 def start_map_tracking(
     runtime: Runtime,
     target_name: str,
@@ -285,21 +360,12 @@ def start_map_tracking(
     map_already_open: bool = False,
 ) -> bool:
     """Open Map (or reuse open Map when `map_already_open=True`), select `target_name`, and start tracking."""
-    if map_already_open:
-        cur = runtime.capture()
-        if cur is None or not _is_map_open(runtime, cur):
-            if cur is not None and _is_already_tracking_on_hud(runtime, cur, target_name):
-                return True
-            if not open_map(runtime):
-                runtime.log("未能打开地图界面，无法启动自动寻路。")
-                return False
-    else:
-        initial = runtime.capture()
-        if _is_already_tracking_on_hud(runtime, initial, target_name):
-            return True
-        if not open_map(runtime):
-            runtime.log("未能打开地图界面，无法启动自动寻路。")
-            return False
+    entry = _enter_map_for_tracking(runtime, target_name, map_already_open=map_already_open)
+    if entry == "tracking":
+        return True
+    if entry == "failed":
+        runtime.log("未能打开地图界面，无法启动自动寻路。")
+        return False
 
     if not _select_map_target(runtime, target_name, category=category):
         runtime.log(f"未在地图「{category}」列表中找到「{target_name}」。")
@@ -1011,7 +1077,7 @@ def start_active_quest_tracking(runtime: Runtime) -> bool:
     the target is the quest pin or an already-offered Track button, not a
     neighbor portrait. Does not click Cancel if tracking is already on.
     """
-    if not open_map(runtime):
+    if _enter_map_for_tracking(runtime, "") == "failed":
         runtime.log("未能打开地图界面，无法追踪当前任务。")
         return False
     frame = runtime.capture()
