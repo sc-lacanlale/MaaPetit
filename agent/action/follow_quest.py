@@ -17,10 +17,11 @@ from daily.exploration import DialogueDetector
 from daily.runtime import RESOURCE, Runtime
 from game_keys import GameKeys
 from log_i18n import say
-from navigation.beacon_nav import navigate_to_named_neighbor
+from navigation.beacon_nav import follow_active_quest_beacon, navigate_to_named_neighbor
 from navigation.controller import relative_camera
-from quest.follow import SEARCH_STEPS, StuckWatch, decide_follow
+from quest.follow import SEARCH_STEPS, StuckWatch, decide_follow, sweep_index
 from quest.npc_names import match_neighbor
+from quest.objective import objective_from_hits
 from quest.marker_vision import (
     analyze_quest_marker,
     format_marker_log,
@@ -31,7 +32,9 @@ from registration import agent_action
 from task_control import TaskStopped
 
 
-_TRACKER_ROI = (16, 36, 460, 150)
+# Title sits under the ping. The yellow-dot step line is the next row, so the
+# box has to reach past the title or OCR only returns "134ms First-Day Dinner".
+_TRACKER_ROI = (12, 24, 560, 250)
 _INTERACT_ROI = (830, 340, 50, 180)
 
 
@@ -42,7 +45,7 @@ def _release(runtime: Runtime, code: int, held: bool) -> None:
 
 def _tracker_text(runtime: Runtime, frame) -> str:
     hits = runtime.ocr(roi=_TRACKER_ROI, frame=frame)
-    return " ".join(hit.text.strip() for hit in hits if hit.text and hit.text.strip())
+    return objective_from_hits(hits)
 
 
 def _talk_after_arrival(runtime: Runtime, dialogue: DialogueDetector, interact_code: int, deadline: float) -> str:
@@ -122,6 +125,7 @@ class FollowQuestMarkerAction(CustomAction):
         last_nav_objective = ""
         arrived_objective = ""
         last_marker_objective = ""
+        last_quest_map = ""
 
         def save_debug(reason: str) -> None:
             nonlocal saved_debug
@@ -182,7 +186,7 @@ class FollowQuestMarkerAction(CustomAction):
                         f"地图寻路没有到达「{neighbor.name}」（{status}）。改跟随黄色圆环。",
                         f"Map navigation did not reach {neighbor.name} ({status}). Falling back to the yellow quest ring.",
                     )
-                elif neighbor is not None and objective == arrived_objective:
+                elif objective and objective == arrived_objective:
                     kind = ""
                     if dialogue.ready:
                         hit = dialogue.detect(frame)
@@ -202,18 +206,61 @@ class FollowQuestMarkerAction(CustomAction):
                         runtime.sleep(0.4)
                     continue
                 elif neighbor is None and objective and objective != last_marker_objective:
+                    if objective != last_quest_map:
+                        _release(runtime, forward.code, holding)
+                        holding = False
+                        last_quest_map = objective
+                        say(
+                            runtime,
+                            "目标里没有对上的友邻名字。先打开地图，找任务标记并追踪，再跟随青色信标。",
+                            "No neighbor name matched the objective. Opening the map to track the active quest, then following the cyan beacon.",
+                        )
+                        remaining = max(15.0, deadline - wall_time.monotonic())
+
+                        def _arrived(shot) -> bool:
+                            if dialogue.ready and dialogue.detect(shot) is not None:
+                                return True
+                            icon = RESOURCE / "image" / "exploration" / "interact_f.png"
+                            if not icon.is_file():
+                                return False
+                            return runtime.find_template(
+                                "exploration/interact_f.png", roi=_INTERACT_ROI, threshold=0.82, frame=shot,
+                            ) is not None
+
+                        status = follow_active_quest_beacon(
+                            runtime, timeout_s=min(70.0, remaining), arrival_check_fn=_arrived,
+                        )
+                        if runtime.stopped:
+                            break
+                        if status == "reached":
+                            arrived_objective = objective
+                            talked = _talk_after_arrival(runtime, dialogue, interact.code, deadline)
+                            if talked == "choice":
+                                say(
+                                    runtime,
+                                    "自动任务停止：出现对话选项。",
+                                    "Auto Quest stopped: a dialogue choice is on screen.",
+                                )
+                                return True
+                            objectives += 1
+                            say(
+                                runtime,
+                                f"已沿任务信标到达（第 {objectives} 个目标）。",
+                                f"Reached the quest beacon ({objectives} objective(s)).",
+                            )
+                            continue
+                        say(
+                            runtime,
+                            "地图上没有可追踪的任务标记。改跟随黄色圆环。",
+                            "The map had no quest track. Following the yellow quest ring.",
+                        )
                     last_marker_objective = objective
-                    say(
-                        runtime,
-                        "目标里没有对上的友邻名字，改跟随黄色圆环。",
-                        "No neighbor name matched the objective. Following the yellow quest ring.",
-                    )
                 marker, mask = analyze_quest_marker(frame)
                 last_frame = frame
                 last_mask = mask
                 if marker is not None:
                     found_once = True
-                sweep = search_steps + 1
+                sweep = sweep_index(search_steps, SEARCH_STEPS)
                 say(runtime, *format_marker_log(marker, sweep=sweep, sweeps=SEARCH_STEPS))
                 distance = None
                 if marker is not None:

@@ -1497,8 +1497,7 @@ class Exploration(Runtime):
                     if len(choice_custom_blacklist) > 3:
                         preview += "…"
                     choice_notes.append(f"自定义排除：{preview}")
-            list_sep = ", " if english_logs() else "，"
-            enabled_desc.append(f"自动对话（推进键 {key_hint}，{list_sep.join(choice_notes)}）")
+            enabled_desc.append(f"自动对话（推进键 {key_hint}，{'，'.join(choice_notes)}）")
         if pickup_on:
             filter_notes: list[str] = []
             if self._pickup.exact_labels:
@@ -1515,8 +1514,7 @@ class Exploration(Runtime):
                 if len(self._pickup.extra_whitelist) > 3:
                     preview += "…"
                 filter_notes.append(f"补充：{preview}")
-            list_sep = ", " if english_logs() else "，"
-            enabled_desc.append(f"自动拾取（{list_sep.join(filter_notes)}）")
+            enabled_desc.append(f"自动拾取（{'，'.join(filter_notes)}）")
         if fishing_on:
             bg_note = "，支持后台收线" if not adapter.capture_requires_foreground else ""
             enabled_desc.append(f"自动提竿（咬钩自动收线 + 红线点按防断线{bg_note}）")

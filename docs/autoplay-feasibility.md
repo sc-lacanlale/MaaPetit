@@ -57,26 +57,30 @@ Task `follow_quest`, unchecked by default, group "Fishing & Cooking". Action
 
 Each objective:
 
-1. OCR the top-left tracker. If the line names a neighbor from `BNpcCfg` / TextMap
-   (English, Simplified Chinese, Traditional Chinese, or Japanese), call
-   `navigate_to_named_neighbor` — the same map-tracking path as Nav_CustomNpc.
-   That follower tracks the cyan map bullseye (`nav/beacon_bullseye.png`), not the
-   yellow quest ring, so the two detectors stay separate.
+1. OCR the top-left tracker and keep the step under the title (`Talk to Mobai…`),
+   dropping the ping (`134ms`) and the quest title. If that step names a neighbor
+   from `BNpcCfg` / TextMap (English, Simplified Chinese, Traditional Chinese, or
+   Japanese, with a fuzzy English match), call `navigate_to_named_neighbor` — the
+   same map-tracking path as Nav_CustomNpc. That follower tracks the cyan map
+   bullseye (`nav/beacon_bullseye.png`), not the yellow quest ring.
 2. On arrival, press F and advance dialogue until a choice or the line ends, then
    read the tracker again.
-3. If no neighbor matches, or map navigation does not arrive, color-find the yellow
-   ring (`agent/quest/marker_vision.py`): light center, pale arrow, hue about 20–32.
-4. If the ring is missing, yaw 45° (360 px), 8 times, then stop. Each tick logs
-   found/center/radius/score/arrow.
-5. If the ring is clamped to a screen edge, yaw toward that edge. Otherwise follow
+3. If no neighbor matches, open the map, press Track on the active quest (or click
+   a yellow quest pin), close the map, and follow that same cyan beacon.
+4. If the map has no quest track, color-find the yellow ring
+   (`agent/quest/marker_vision.py`): light center, pale arrow, hue about 20–32.
+   The tracker panel and the corner HUD icons are masked out.
+5. If the ring is missing, yaw 45° (360 px), 8 times, then stop. The sweep log
+   stops at 8/8. Each tick logs found/center/radius/score/arrow.
+6. If the ring is clamped to a screen edge, yaw toward that edge. Otherwise follow
    the arrow when it is not pointing ahead, and use the BetterGI nudge once it is.
-6. Hold W once the aim has settled. OCR the label under the ring when it is present.
+7. Hold W once the aim has settled. OCR the label under the ring when it is present.
    Press F at about 2 m or when the `[F]` keycap template matches.
-7. If a dialogue line is showing and it is not a choice, press F again. A choice ends the task
+8. If a dialogue line is showing and it is not a choice, press F again. A choice ends the task
    so the user can pick.
-8. Re-read the top-left tracker and log it.
-9. If the distance does not drop by 0.4 m over 4 seconds, sidestep, then jump, then stop after
-   three tries. The whole task stops at 180 seconds or 6 interacts.
+9. Re-read the top-left tracker and log it.
+10. If the distance does not drop by 0.4 m over 4 seconds, sidestep, then jump, then stop after
+    three tries. The whole task stops at 180 seconds or 6 interacts.
 
 ## What still needs a capture from the English client
 

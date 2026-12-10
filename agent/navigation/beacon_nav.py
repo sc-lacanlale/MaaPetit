@@ -967,6 +967,95 @@ class BeaconNavigator:
         return False
 
 
+_QUEST_TRACK_KEYWORDS = ("追踪", "Track", "追蹤", "追跡")
+# Map view above the neighbor portraits and below the header.
+_MAP_PIN_ROI = (100, 80, 1080, 400)
+
+
+def _click_yellow_map_pin(runtime: Runtime) -> bool:
+    """Click a yellow quest pin on the open map, if one is visible."""
+    frame = runtime.capture()
+    if frame is None or getattr(frame, "ndim", 0) != 3:
+        return False
+    x0, y0, width, height = _MAP_PIN_ROI
+    y1 = min(frame.shape[0], y0 + height)
+    x1 = min(frame.shape[1], x0 + width)
+    crop = frame[y0:y1, x0:x1]
+    if crop.size == 0:
+        return False
+    hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV)
+    yellow = cv2.inRange(hsv, (18, 110, 170), (36, 255, 255))
+    contours, _ = cv2.findContours(yellow, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    best = None
+    best_area = 0.0
+    for contour in contours:
+        area = float(cv2.contourArea(contour))
+        if area < 40 or area > 2500:
+            continue
+        bx, by, bw, bh = cv2.boundingRect(contour)
+        if bw < 6 or bh < 6 or bw > 70 or bh > 70:
+            continue
+        if area > best_area:
+            best_area = area
+            best = (x0 + bx + bw // 2, y0 + by + bh // 2)
+    if best is None:
+        return False
+    runtime.click(best[0], best[1], post_delay=0.45)
+    return True
+
+
+def start_active_quest_tracking(runtime: Runtime) -> bool:
+    """Open the map and turn on tracking for the current quest, then close it.
+
+    Same steps as Nav_CustomNpc (open map, select a target, press Track) except
+    the target is the quest pin or an already-offered Track button, not a
+    neighbor portrait. Does not click Cancel if tracking is already on.
+    """
+    if not open_map(runtime):
+        runtime.log("未能打开地图界面，无法追踪当前任务。")
+        return False
+    frame = runtime.capture()
+    if runtime.find_text(_TRACK_CANCEL_KEYWORDS, roi=MAP_TRACK_BTN_ROI, frame=frame) is not None:
+        runtime.log("地图上的任务追踪已经开着，直接跟随青色信标。")
+        return _close_map_safe(runtime)
+    _click_yellow_map_pin(runtime)
+    frame = runtime.capture()
+    clicked = None
+    if callable(getattr(runtime, "click_text", None)):
+        clicked = runtime.click_text(
+            _QUEST_TRACK_KEYWORDS, roi=MAP_TRACK_BTN_ROI, post_delay=0.7, frame=frame,
+        )
+    if clicked is None and runtime.find_text(_QUEST_TRACK_KEYWORDS, roi=MAP_TRACK_BTN_ROI, frame=frame) is None:
+        runtime.log("地图上没有找到任务追踪按钮或任务图标。")
+        _close_map_safe(runtime)
+        return False
+    if clicked is None:
+        runtime.click(MAP_TRACK_BTN_FALLBACK[0], MAP_TRACK_BTN_FALLBACK[1], post_delay=0.7)
+    runtime.log("已打开地图并开始追踪当前任务。")
+    return _close_map_safe(runtime)
+
+
+def follow_active_quest_beacon(
+    runtime: Runtime,
+    *,
+    timeout_s: float = 70.0,
+    arrival_check_fn: Callable[[np.ndarray], bool] | None = None,
+) -> str:
+    """Track the active quest from the map, then walk the cyan beacon.
+
+    Returns ``reached``, ``map_track_failed``, or ``timeout``.
+    """
+    if not start_active_quest_tracking(runtime):
+        return "map_track_failed"
+    if BeaconNavigator(runtime).navigate_to(
+        "", timeout_s=timeout_s, arrival_check_fn=arrival_check_fn,
+    ):
+        runtime.log("已跟随任务信标到达。")
+        return "reached"
+    runtime.log("跟随任务信标超时。")
+    return "timeout"
+
+
 def navigate_to_named_neighbor(
     runtime: Runtime,
     target_name: str,
