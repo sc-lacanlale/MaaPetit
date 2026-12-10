@@ -93,6 +93,13 @@ export type ExplorationFeature = typeof explorationFeatures[number]['key'];
 export type ExplorationSettings = Record<ExplorationFeature, boolean>;
 export const EXPLORATION_INSTANCE_ID = 'maapetit-exploration';
 
+/** Auto-Sprint goes out with every task, so map navigation and Auto Quest follow the resident switch. */
+export function residentSprintOverride(settings: Partial<ExplorationSettings>): Record<string, unknown> {
+  return {
+    MaaPetit_Assist_AutoSprint: { custom_action_param: { value: settings.AssistAutoSprint === true } },
+  };
+}
+
 export function normalizeExplorationSettings(
   saved?: Partial<ExplorationSettings>,
   legacy?: Record<string, OptionValue>,

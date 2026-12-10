@@ -330,6 +330,7 @@ export function AddTaskPanel() {
           selectedControllerName,
           selectedResourceName,
           useAppStore.getState().globalOptionValues,
+          useAppStore.getState().explorationSettings,
         );
 
         log.info(`Appending special task while running ${specialTask.entry}, pipelineOverride:`, pipelineOverride);
@@ -394,6 +395,7 @@ export function AddTaskPanel() {
           selectedControllerName,
           selectedResourceName,
           useAppStore.getState().globalOptionValues,
+          useAppStore.getState().explorationSettings,
         );
 
         log.info('Appending task while running:', task.entry, ', pipelineOverride:', pipelineOverride);

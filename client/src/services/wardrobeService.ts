@@ -103,7 +103,7 @@ async function run(signal: AbortSignal) {
     state.registerEntryTaskName('MaaPetit_WardrobeRead', '衣柜读取');
     submitted = true;
     const ids = await maaService.startTasks(id, [{ entry: 'MaaPetit_WardrobeRead', task_name: 'wardrobe', selected_task_id: id,
-      pipeline_override: generateTaskPipelineOverride(task, definition, controller.name, resource.name, state.globalOptionValues) }],
+      pipeline_override: generateTaskPipelineOverride(task, definition, controller.name, resource.name, state.globalOptionValues, state.explorationSettings) }],
     normalizeAgentConfigs(pi.agent), state.basePath, state.tcpCompatMode, envs, { name: controller.name, type: controller.type });
     ids.forEach((value) => state.registerTaskIdName(value, '衣柜读取'));
     check();
