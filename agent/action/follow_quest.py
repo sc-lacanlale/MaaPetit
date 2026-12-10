@@ -22,7 +22,7 @@ from navigation.beacon_nav import follow_active_quest_beacon, navigate_to_named_
 from navigation.controller import relative_camera
 from quest.follow import SEARCH_STEPS, MarkerTrack, PromptWatch, StuckWatch, decide_follow, sweep_index
 from quest.npc_names import format_candidates, match_neighbor_lines, name_source, neighbor_names, rank_neighbors
-from quest.objective import TrackerText, tracker_from_hits
+from quest.objective import TRACKER_ROI, TrackerText, tracker_from_hits
 from quest.marker_vision import (
     analyze_quest_marker,
     format_marker_log,
@@ -33,9 +33,6 @@ from registration import agent_action
 from task_control import TaskStopped
 
 
-# Title sits under the ping. The yellow-dot step line is the next row, so the
-# box has to reach past the title or OCR only returns "134ms First-Day Dinner".
-_TRACKER_ROI = (12, 24, 560, 250)
 _INTERACT_ROI = (830, 340, 50, 180)
 # The prompt pill holds the target's name to the right of the [F] key cap.
 _PROMPT_TEXT_DX = 32
@@ -50,7 +47,7 @@ def _release(runtime: Runtime, code: int, held: bool) -> None:
 
 
 def _read_tracker(runtime: Runtime, frame) -> TrackerText:
-    return tracker_from_hits(runtime.ocr(roi=_TRACKER_ROI, frame=frame))
+    return tracker_from_hits(runtime.ocr(roi=TRACKER_ROI, frame=frame))
 
 
 def interact_prompt_visible(runtime: Runtime, frame) -> bool:

@@ -10,6 +10,10 @@ from dataclasses import dataclass
 import re
 
 
+# Title sits under the ping. The yellow-dot step line is the next row, so the
+# box has to reach past the title or OCR only returns "134ms First-Day Dinner".
+TRACKER_ROI = (12, 24, 560, 250)
+
 _PING_RE = re.compile(r"\d+\s*ms", re.IGNORECASE)
 _HUD_RE = re.compile(
     r"\b(?:esc|home|tab|alt|show\s+cursor|starcove|backpack|uid)\b",
