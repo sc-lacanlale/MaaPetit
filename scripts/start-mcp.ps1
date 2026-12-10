@@ -3,8 +3,13 @@
   Start the MaaPetit MCP server on 127.0.0.1 and (optionally) a Cloudflare quick tunnel.
 
 .DESCRIPTION
-  Creates tools\maapetit-mcp\.venv on first run (Python 3.12), installs its requirements,
-  starts `python -m maapetit_mcp`, waits for it, then starts
+  First run sets up Python for the server:
+  - a full Python 3.12 (py -3.12, %LOCALAPPDATA%\Programs\Python\Python312, PATH, or -Python)
+    gets tools\maapetit-mcp\.venv with requirements.txt;
+  - otherwise MaaPetit's embedded python\python.exe is used as is: pip is bootstrapped into
+    tools\maapetit-mcp\.pip and the MCP SDK installed into tools\maapetit-mcp\.deps, and
+    embedded.py adds those folders at run time. MaaPetit's own Python is not modified.
+  Then it starts the server, waits for it, then starts
   `cloudflared tunnel --url http://127.0.0.1:<port>` and prints the public MCP URL and
   where the bearer token is stored. Ctrl+C stops the server and the tunnel.
 
@@ -75,67 +80,185 @@ $Root = (Resolve-Path $Root).Path
 $ToolDir = Join-Path $Root "tools\maapetit-mcp"
 $Venv = Join-Path $ToolDir ".venv"
 $VenvPython = Join-Path $Venv "Scripts\python.exe"
+$VenvStamp = Join-Path $Venv ".requirements.sha256"
 $Requirements = Join-Path $ToolDir "requirements.txt"
+$ServerRequirements = Join-Path $ToolDir "requirements-server.txt"
+$Launcher = Join-Path $ToolDir "embedded.py"
+$DepsDir = Join-Path $ToolDir ".deps"
+$DepsStamp = Join-Path $DepsDir ".requirements.sha256"
+$PipDir = Join-Path $ToolDir ".pip"
+$Downloads = Join-Path $ToolDir ".downloads"
+# Bytecode caches go here rather than next to MaaPetit's own packages. -X works even when a ._pth
+# file puts the interpreter in isolated mode, where PYTHON* environment variables are ignored.
+$PyCacheArgs = @("-X", ("pycache_prefix=" + (Join-Path $ToolDir ".pycache")))
+$BundledPython = Join-Path $Root "python\python.exe"
 $McpDebug = Join-Path $Root "debug\mcp"
 $TokenFile = Join-Path $McpDebug "token.txt"
 
 if (-not (Test-Path (Join-Path $Root "interface.json"))) { throw "No interface.json in $Root. Pass -Root <MaaPetit folder>." }
-if (-not (Test-Path $Requirements)) { throw "Missing $Requirements. Copy tools\maapetit-mcp into $Root." }
+foreach ($file in @($Requirements, $ServerRequirements, $Launcher)) {
+    if (-not (Test-Path $file)) { throw "Missing $file. Copy the whole tools\maapetit-mcp folder into $Root." }
+}
 New-Item -ItemType Directory -Force -Path $McpDebug | Out-Null
 
-function Find-Python {
-    if ($Python) { return @($Python) }
-    # Windows PowerShell turns redirected native stderr into errors; probing must not stop the script.
-    $ErrorActionPreference = "Continue"
-    if (Get-Command py -ErrorAction SilentlyContinue) {
-        & py -3.12 -c "import sys" 2>$null | Out-Null
-        if ($LASTEXITCODE -eq 0) { return @("py", "-3.12") }
-    }
-    foreach ($name in @("python3.12", "python")) {
-        $command = Get-Command $name -ErrorAction SilentlyContinue
-        if ($command) {
-            $version = & $command.Source -c "import sys; print('%d.%d' % sys.version_info[:2])" 2>$null
-            if ("$version".Trim() -eq "3.12") { return @($command.Source) }
-        }
-    }
-    return @()
-}
-
-function Invoke-Checked([string]$Exe, [string[]]$Arguments) {
-    & $Exe @Arguments
+function Invoke-Checked([string]$Exe, [string[]]$Arguments, [switch]$Silent) {
+    # Native output must not leak into callers' return values.
+    if ($Silent) { & $Exe @Arguments | Out-Null } else { & $Exe @Arguments | Out-Host }
     if ($LASTEXITCODE -ne 0) { throw ("Command failed (" + $LASTEXITCODE + "): " + $Exe + " " + ($Arguments -join " ")) }
 }
 
-function Install-Environment {
-    $stamp = Join-Path $Venv ".requirements.sha256"
-    $hash = (Get-FileHash -Algorithm SHA256 $Requirements).Hash
-    if ($Reinstall -and (Test-Path $Venv)) {
-        Write-Step "Removing $Venv"
-        Remove-Item -Recurse -Force $Venv
+function Get-Download([string]$Url, [string]$OutFile) {
+    New-Item -ItemType Directory -Force -Path (Split-Path $OutFile) | Out-Null
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    Invoke-WebRequest -Uri $Url -OutFile $OutFile -UseBasicParsing
+}
+
+function Get-FilesHash([string[]]$Paths) {
+    return (($Paths | ForEach-Object { (Get-FileHash -Algorithm SHA256 $_).Hash }) -join "-")
+}
+
+function Get-PythonInfo([string]$Exe, [string[]]$PrefixArgs) {
+    # Windows PowerShell turns redirected native stderr into errors; probing must not stop the script.
+    $ErrorActionPreference = "Continue"
+    $probe = "import sys,importlib.util as u; print('%d.%d' % sys.version_info[:2]); " +
+        "print(int(bool(u.find_spec('venv') and u.find_spec('ensurepip')))); print(sys.executable)"
+    try {
+        $lines = @(& $Exe @PrefixArgs -c $probe 2>$null)
+    } catch {
+        return $null
     }
-    if ((Test-Path $VenvPython) -and (Test-Path $stamp) -and ((Get-Content $stamp -Raw).Trim() -eq $hash)) { return }
-    $uv = Get-Command uv -ErrorAction SilentlyContinue
-    if (-not (Test-Path $VenvPython)) {
-        $found = @(Find-Python)
-        if ($found.Count -gt 0) {
-            Write-Step ("Creating " + $Venv + " with " + ($found -join " "))
-            $venvArgs = @($found | Select-Object -Skip 1) + @("-m", "venv", $Venv)
-            Invoke-Checked $found[0] $venvArgs
-        } elseif ($uv) {
-            Write-Step "Creating $Venv with uv (downloads Python 3.12 if needed)"
-            Invoke-Checked $uv.Source @("venv", "--python", "3.12", $Venv)
-        } else {
-            throw "Python 3.12 not found. Install it (winget install Python.Python.3.12) or pass -Python C:\path\to\python.exe."
+    if ($LASTEXITCODE -ne 0 -or $lines.Count -lt 3) { return $null }
+    return New-Object PSObject -Property @{
+        Exe = $Exe; PrefixArgs = $PrefixArgs; Version = ([string]$lines[0]).Trim()
+        HasVenv = (([string]$lines[1]).Trim() -eq "1"); Executable = ([string]$lines[2]).Trim()
+    }
+}
+
+function Select-Python {
+    # Prefer a full Python 3.12 (venv); otherwise use a 3.12 without venv, such as MaaPetit's
+    # embedded python\python.exe, with private .pip/.deps folders.
+    $tries = @()
+    if ($Python) {
+        $tries += New-Object PSObject -Property @{ Exe = $Python; PrefixArgs = $PyCacheArgs }
+    } else {
+        if (Get-Command py -ErrorAction SilentlyContinue) {
+            $tries += New-Object PSObject -Property @{ Exe = "py"; PrefixArgs = @("-3.12") + $PyCacheArgs }
+        }
+        $paths = @()
+        if ($env:LOCALAPPDATA) { $paths += Join-Path $env:LOCALAPPDATA "Programs\Python\Python312\python.exe" }
+        if ($env:ProgramFiles) { $paths += Join-Path $env:ProgramFiles "Python312\python.exe" }
+        foreach ($name in @("python3.12", "python")) {
+            $command = Get-Command $name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($command) { $paths += $command.Source }
+        }
+        $paths += $BundledPython
+        foreach ($path in $paths) {
+            if (Test-Path $path) { $tries += New-Object PSObject -Property @{ Exe = $path; PrefixArgs = $PyCacheArgs } }
         }
     }
-    Write-Step "Installing requirements (first run downloads MaaFramework, OpenCV and the MCP SDK)"
-    if ($uv -and -not (Test-Path (Join-Path $Venv "Scripts\pip.exe"))) {
-        Invoke-Checked $uv.Source @("pip", "install", "--python", $VenvPython, "-r", $Requirements)
+    $fallback = $null
+    $seen = @()
+    foreach ($try in $tries) {
+        $info = Get-PythonInfo $try.Exe $try.PrefixArgs
+        if ($null -eq $info) { continue }
+        $seen += ($info.Executable + " (" + $info.Version + ")")
+        if ($info.Version -ne "3.12") { continue }
+        if ($info.HasVenv) { return New-Object PSObject -Property @{ Mode = "venv"; Info = $info } }
+        if ($null -eq $fallback) { $fallback = $info }
+    }
+    if ($null -ne $fallback) { return New-Object PSObject -Property @{ Mode = "embedded"; Info = $fallback } }
+    $uv = Get-Command uv -ErrorAction SilentlyContinue
+    if ($uv -and -not $Python) { return New-Object PSObject -Property @{ Mode = "uv"; Info = $uv } }
+    $found = "none"
+    if ($seen.Count -gt 0) { $found = $seen -join ", " }
+    throw ("No usable Python 3.12 found (looked at: " + $found + "). MaaPetit's python\python.exe is used " +
+        "automatically when present; otherwise install Python 3.12 or pass -Python C:\path\to\python.exe.")
+}
+
+function Install-Venv($Choice) {
+    if (Test-Path $Venv) { Remove-Item -Recurse -Force $Venv }
+    if ($Choice.Mode -eq "uv") {
+        Write-Step "Creating $Venv with uv (downloads Python 3.12 if needed)"
+        Invoke-Checked $Choice.Info.Source @("venv", "--python", "3.12", $Venv)
+        Write-Step "Installing requirements (first run downloads MaaFramework, OpenCV and the MCP SDK)"
+        Invoke-Checked $Choice.Info.Source @("pip", "install", "--python", $VenvPython, "-r", $Requirements)
     } else {
+        Write-Step ("Creating " + $Venv + " with " + $Choice.Info.Executable)
+        Invoke-Checked $Choice.Info.Exe (@($Choice.Info.PrefixArgs) + @("-m", "venv", $Venv))
+        Write-Step "Installing requirements (first run downloads MaaFramework, OpenCV and the MCP SDK)"
         Invoke-Checked $VenvPython @("-m", "pip", "install", "--disable-pip-version-check", "-q", "--upgrade", "pip")
         Invoke-Checked $VenvPython @("-m", "pip", "install", "--disable-pip-version-check", "-r", $Requirements)
     }
-    Set-Content -Path $stamp -Value $hash -Encoding ASCII
+    Set-Content -Path $VenvStamp -Value (Get-FilesHash @($Requirements, $ServerRequirements)) -Encoding ASCII
+}
+
+function Invoke-Launcher($Info, [string[]]$Arguments) {
+    & $Info.Exe @($Info.PrefixArgs) $Launcher @Arguments | Out-Host
+    return $LASTEXITCODE
+}
+
+function Install-DepsInto($Info, [string]$RequirementsFile) {
+    if (Test-Path $DepsDir) { Remove-Item -Recurse -Force $DepsDir }
+    $code = Invoke-Launcher $Info @("pip", "install", "--disable-pip-version-check", "--no-warn-script-location",
+        "--only-binary=:all:", "--target", $DepsDir, "-r", $RequirementsFile)
+    if ($code -ne 0) { throw "pip install into $DepsDir failed ($code)." }
+}
+
+function Test-Embedded($Info, [switch]$Quiet) {
+    $ErrorActionPreference = "Continue"
+    $report = @(& $Info.Exe @($Info.PrefixArgs) $Launcher check 2>&1 | ForEach-Object { [string]$_ })
+    $code = $LASTEXITCODE
+    if (-not $Quiet -or $code -ne 0) { $report | Write-Host }
+    return $code
+}
+
+function Install-Embedded($Info) {
+    # MaaPetit's embedded Python has no venv or pip and ignores PYTHONPATH (python312._pth).
+    # pip goes to .pip, the server's packages to .deps; embedded.py puts both on sys.path.
+    # MaaPetit's own python folder is never written to.
+    $hash = Get-FilesHash @($Requirements, $ServerRequirements)
+    if ($Reinstall) {
+        foreach ($dir in @($DepsDir, $PipDir)) { if (Test-Path $dir) { Remove-Item -Recurse -Force $dir } }
+    }
+    if ((Test-Path $DepsStamp) -and ((Get-Content $DepsStamp -Raw).Trim() -eq $hash)) {
+        if ((Test-Embedded $Info -Quiet) -eq 0) { return }
+    }
+    if (-not (Test-Path (Join-Path $PipDir "pip\__init__.py"))) {
+        $getPip = Join-Path $Downloads "get-pip.py"
+        Write-Step "Bootstrapping pip into $PipDir (MaaPetit's embedded Python has none)"
+        Get-Download "https://bootstrap.pypa.io/get-pip.py" $getPip
+        Invoke-Checked $Info.Exe (@($Info.PrefixArgs) + @($getPip, "--target", $PipDir, "--no-setuptools", "--no-wheel",
+            "--no-warn-script-location", "--disable-pip-version-check"))
+    }
+    Write-Step "Installing the MCP SDK and uvicorn into $DepsDir"
+    Install-DepsInto $Info $ServerRequirements
+    $code = Test-Embedded $Info -Quiet
+    if ($code -eq 3) {
+        Write-Step "MaaPetit's own maa/numpy/opencv are not importable here; installing the pinned versions into $DepsDir"
+        Install-DepsInto $Info $Requirements
+        $code = Test-Embedded $Info
+    }
+    if ($code -ne 0) { throw "The server's packages are still not importable (check exit code $code); see the report above." }
+    Set-Content -Path $DepsStamp -Value $hash -Encoding ASCII
+}
+
+function Initialize-Runner {
+    # Returns @{ Exe; Args } that starts the server when followed by server options.
+    $venvReady = (Test-Path $VenvPython) -and (Test-Path $VenvStamp) -and
+        ((Get-Content $VenvStamp -Raw).Trim() -eq (Get-FilesHash @($Requirements, $ServerRequirements)))
+    if ($venvReady -and -not $Reinstall -and -not $Python) {
+        return New-Object PSObject -Property @{ Exe = $VenvPython; Args = @("-m", "maapetit_mcp"); Mode = "venv" }
+    }
+    $choice = Select-Python
+    if ($choice.Mode -eq "embedded") {
+        Write-Step ("Using " + $choice.Info.Executable + " without a venv (private packages in " + $DepsDir + ")")
+        Install-Embedded $choice.Info
+        return New-Object PSObject -Property @{
+            Exe = $choice.Info.Exe; Args = @($choice.Info.PrefixArgs) + @($Launcher, "serve"); Mode = "embedded"
+        }
+    }
+    Install-Venv $choice
+    return New-Object PSObject -Property @{ Exe = $VenvPython; Args = @("-m", "maapetit_mcp"); Mode = "venv" }
 }
 
 function Find-Cloudflared {
@@ -144,10 +267,7 @@ function Find-Cloudflared {
     $local = Join-Path $ToolDir "bin\cloudflared.exe"
     if (Test-Path $local) { return $local }
     Write-Step "cloudflared not found; downloading the official Windows build to $local"
-    New-Item -ItemType Directory -Force -Path (Split-Path $local) | Out-Null
-    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-    $url = "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe"
-    Invoke-WebRequest -Uri $url -OutFile $local -UseBasicParsing
+    Get-Download "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe" $local
     return $local
 }
 
@@ -181,20 +301,21 @@ function Wait-TunnelUrl([System.Diagnostics.Process]$Process, [string]$LogFile, 
     return ""
 }
 
-Install-Environment
+$runner = Initialize-Runner
 
 $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $serverOut = Join-Path $McpDebug ("server-" + $stamp + ".log")
 $serverErr = Join-Path $McpDebug ("server-" + $stamp + ".err.log")
-$arguments = @("-m", "maapetit_mcp", "--root", (Quote-Arg $Root), "--port", [string]$Port)
-foreach ($dir in $GameDir) { $arguments += @("--game-dir", (Quote-Arg $dir)) }
-if ($Record) { $arguments += "--record" }
-$arguments += $ServerArgs
+$serverOptions = @("--root", $Root, "--port", [string]$Port)
+foreach ($dir in $GameDir) { $serverOptions += @("--game-dir", $dir) }
+if ($Record) { $serverOptions += "--record" }
+$serverOptions += $ServerArgs
 
-Invoke-Checked $VenvPython @("-m", "maapetit_mcp", "--root", $Root, "--print-token") | Out-Null
+Invoke-Checked $runner.Exe (@($runner.Args) + @("--root", $Root, "--print-token")) -Silent
 
+$commandLine = (@($runner.Args) + $serverOptions | ForEach-Object { Quote-Arg ([string]$_) }) -join " "
 Write-Step ("Starting the MCP server on http://127.0.0.1:" + $Port + "/mcp (logs: " + $serverErr + ")")
-$server = Start-Process -FilePath $VenvPython -ArgumentList ($arguments -join " ") -WorkingDirectory $ToolDir `
+$server = Start-Process -FilePath $runner.Exe -ArgumentList $commandLine -WorkingDirectory $ToolDir `
     -RedirectStandardOutput $serverOut -RedirectStandardError $serverErr -WindowStyle Hidden -PassThru
 $tunnel = $null
 try {
