@@ -10,7 +10,7 @@ import time
 from types import SimpleNamespace
 import unittest
 
-from _support import REPO, fixture_frame
+from _support import REPO, TOOL_DIR, fixture_frame
 
 from maa.define import MaaWin32InputMethodEnum, MaaWin32ScreencapMethodEnum
 
@@ -145,6 +145,15 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(settings.jpeg_every_s, 2.0)
         self.assertEqual(settings.paths.token_file, REPO / "debug" / "mcp" / "token.txt")
         self.assertFalse(args.print_token)
+
+
+class RequirementsTests(unittest.TestCase):
+    def test_runtime_pins_match_the_repository(self) -> None:
+        def pins(path: Path) -> set[str]:
+            lines = path.read_text(encoding="utf-8").splitlines()
+            return {line.strip() for line in lines if "==" in line and not line.lstrip().startswith("#")}
+
+        self.assertEqual(pins(TOOL_DIR / "requirements.txt"), pins(REPO / "requirements.txt"))
 
 
 class BackendTests(unittest.TestCase):
