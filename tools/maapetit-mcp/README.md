@@ -36,9 +36,10 @@ MaaPetit's configuration and never touches the game. The examples below register
 
 ## Quick start (on the gaming PC)
 
-Requirements: Windows 10/11 x64, Python 3.12 (`winget install Python.Python.3.12`, or have `uv`
-installed), MaaPetit with this folder at `<MaaPetit>\tools\maapetit-mcp` and
-`<MaaPetit>\scripts\start-mcp.ps1`.
+Requirements: Windows 10/11 x64, Windows PowerShell 5.1 or PowerShell 7, internet access on the first
+run, and MaaPetit with this folder at `<MaaPetit>\tools\maapetit-mcp` and
+`<MaaPetit>\scripts\start-mcp.ps1`. No separate Python install is needed: the script falls back to
+MaaPetit's own `python\python.exe` (see [Which Python is used](#which-python-is-used)).
 
 1. Start Petit Planet (and MaaPetit, if you want to watch its tasks).
 2. Open PowerShell in the MaaPetit folder and run:
@@ -50,7 +51,7 @@ installed), MaaPetit with this folder at `<MaaPetit>\tools\maapetit-mcp` and
    Accept the administrator prompt. The game runs elevated, and Windows drops input sent from a
    non-elevated process to an elevated window, so the server must be elevated too.
 
-   The first run creates `tools\maapetit-mcp\.venv` and installs the requirements (a few minutes).
+   The first run installs the server's packages (a minute or two; later starts reuse them).
    If `cloudflared` is not installed, the script downloads the official Windows build to
    `tools\maapetit-mcp\bin\cloudflared.exe`.
 3. The script prints something like:
@@ -69,8 +70,36 @@ installed), MaaPetit with this folder at `<MaaPetit>\tools\maapetit-mcp` and
 
 Script options: `-Port 8765`, `-NoTunnel` (local only), `-Record` (start the recorder at launch),
 `-GameDir "D:\Games\Petit Planet"` (repeatable; extra folder to scan for game logs), `-ShowToken`
-(print the token), `-Reinstall` (rebuild the venv), `-Python C:\path\python.exe`, `-NoElevate`,
+(print the token), `-Reinstall` (reinstall the server's packages), `-Python C:\path\python.exe`
+(use this interpreter instead of searching), `-NoElevate` (the window is already elevated),
 `-Root <MaaPetit folder>`, `-ServerArgs @("--sse")` (extra server flags).
+
+### Which Python is used
+
+The server needs Python 3.12, the version MaaPetit ships. Without `-Python`, the script tries, in order:
+`py -3.12`, `%LOCALAPPDATA%\Programs\Python\Python312\python.exe`,
+`%ProgramFiles%\Python312\python.exe`, `python3.12`/`python` on `PATH`, then MaaPetit's
+`python\python.exe`.
+
+- **A full Python 3.12 (has `venv`):** the script creates `tools\maapetit-mcp\.venv` and installs
+  `requirements.txt` there.
+- **MaaPetit's embedded Python** (or any 3.12 without `venv`): the embeddable CPython build has no
+  `venv` or pip, and its `python312._pth` file makes it ignore `PYTHONPATH`. MaaPetit's own
+  `python` folder is never written to. Instead:
+  - `get-pip.py` installs pip into `tools\maapetit-mcp\.pip`;
+  - `pip install --target` puts the MCP SDK and uvicorn (`requirements-server.txt`) into
+    `tools\maapetit-mcp\.deps`;
+  - `embedded.py` adds both folders to `sys.path` and starts the server;
+  - bytecode caches go to `tools\maapetit-mcp\.pycache` (`-X pycache_prefix`).
+
+  The server uses MaaPetit's installed `maa` binding, numpy, OpenCV and scipy, with MaaFramework's
+  DLLs from `<MaaPetit>\maafw` (the server sets `MAAFW_BINARY_PATH` the way `agent\main.py` does). If
+  those packages are not importable, the pinned versions from `requirements.txt` (`maafw==5.14.2`
+  and so on) are installed into `.deps` as well.
+- **None of these:** if `uv` is installed, it creates the venv and downloads Python 3.12.
+
+`-Reinstall` reinstalls the packages; deleting `.venv`, `.deps`, `.pip` and `.pycache` removes
+everything the script installed.
 
 ## Connecting a client
 
@@ -114,6 +143,11 @@ elevated for input to reach the game:
 }
 ```
 
+With MaaPetit's embedded Python (after `start-mcp.ps1` has installed `.deps` once), use
+`"command": "D:\\Apps\\MaaPetit-test\\python\\python.exe"` and
+`"args": ["D:\\Apps\\MaaPetit-test\\tools\\maapetit-mcp\\embedded.py", "serve", "--transport", "stdio", "--root", "D:\\Apps\\MaaPetit-test"]`
+with no `env`.
+
 **Why responses are JSON:** Cloudflare quick tunnels buffer Server-Sent Events, so the server answers
 every request with plain JSON and returns `405` for the optional `GET /mcp` event stream (both allowed
 by the streamable HTTP spec). Pass `--sse` for direct or named-tunnel use if you want streaming.
@@ -127,6 +161,22 @@ py -3.12 -m venv .venv
 .venv\Scripts\python -m maapetit_mcp --root D:\Apps\MaaPetit-test
 cloudflared tunnel --url http://127.0.0.1:8765
 ```
+
+With MaaPetit's embedded Python instead of a venv (download
+[get-pip.py](https://bootstrap.pypa.io/get-pip.py) into this folder first):
+
+```powershell
+cd D:\Apps\MaaPetit-test\tools\maapetit-mcp
+$py = "D:\Apps\MaaPetit-test\python\python.exe"
+& $py -X pycache_prefix=.pycache get-pip.py --target .pip --no-setuptools --no-wheel
+& $py embedded.py pip install --only-binary=:all: --target .deps -r requirements-server.txt
+& $py embedded.py check
+& $py embedded.py serve --root D:\Apps\MaaPetit-test
+```
+
+`embedded.py check` prints what it imported and from where. It exits with `3` when `maa`, numpy,
+OpenCV, scipy or StrEnum are missing; install them with `-r requirements.txt` instead. It exits
+with `4` when only the MCP SDK or uvicorn is missing.
 
 | Flag | Default | Meaning |
 | --- | --- | --- |
@@ -270,8 +320,8 @@ python -m unittest discover -s tests -v
 The tests use a replay backend instead of the game controller and preset OCR results, except one test
 that runs MaaPetit's real OCR model when it can load. They cover the auth middleware, token handling,
 the controller config, every tool group, the recorder, log parsing, the datamine (skipped without
-`data\CozyGameData`), read-only game log discovery, and an HTTP end-to-end run with uvicorn and the MCP
-client in both JSON and SSE modes.
+`data\CozyGameData`), read-only game log discovery, the embedded-Python launcher and `maafw` DLL lookup,
+and an HTTP end-to-end run with uvicorn and the MCP client in both JSON and SSE modes.
 
 ## Troubleshooting
 
@@ -281,5 +331,10 @@ client in both JSON and SSE modes.
 - **The public URL stopped working:** quick tunnel URLs change every start and have no uptime
   guarantee; restart the script and send the new URL. A `429` from cloudflared means Cloudflare is
   rate limiting quick tunnels from your IP; wait and retry.
+- **`No module named venv`:** that Python is an embeddable build. Update `scripts\start-mcp.ps1` and
+  this folder; the script now handles it (see [Which Python is used](#which-python-is-used)).
+- **`embedded.py check` failed:** the script prints its report. `maa: ...` lines usually mean
+  `<MaaPetit>\maafw` is missing or from another MaaFramework version; `-Reinstall` retries the
+  installs.
 - **Port in use:** `-Port 8766`.
 - **Rotate the token:** delete `debug\mcp\token.txt` and restart.
