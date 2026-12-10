@@ -21,6 +21,7 @@ import mouse_guard as mg
 from navigation import beacon_nav as bn_mod
 from quest import approach as approach_mod
 from quest.approach import TalkAttempt
+from quest.dialogue import DialogueResult
 from quest.objective import TrackerText
 from quest.sprint import SPRINT_FAR_M, SPRINT_NEAR_M, RingSprint, sprint_step
 
@@ -298,9 +299,11 @@ class FollowQuestSprintTests(unittest.TestCase):
                 ("auto_sprint_enabled", lambda _context: enabled),
                 ("sprint_button_state", lambda *_a, **_k: True),
                 ("approach_and_talk", approach),
+                ("read_through", lambda *_a, **_k: DialogueResult("closed", 0, 0)),
             ):
                 stack.enter_context(mock.patch.object(fq_mod, target, value))
-            ok = fq_mod.FollowQuestMarkerAction().run(object(), SimpleNamespace(custom_action_param={}, node_name="MaaPetit_FollowQuest"))
+            param = {"max_objectives": 1}
+            ok = fq_mod.FollowQuestMarkerAction().run(object(), SimpleNamespace(custom_action_param=param, node_name="MaaPetit_FollowQuest"))
         self.assertTrue(ok)
         self.assertEqual(len(seen_before_approach), 1)
         return runtime, seen_before_approach

@@ -17,6 +17,8 @@ import json
 import re
 from pathlib import Path
 
+from quest.objective import split_glued_words
+
 
 _ROOT = Path(__file__).resolve().parents[2]
 _TABLE = _ROOT / "resource" / "data" / "neighbor_names.json"
@@ -207,6 +209,7 @@ def match_neighbor(text: str, *, navigable_only: bool = True) -> NpcMatch | None
     """
     if not text or not text.strip():
         return None
+    text = split_glued_words(text)
     pool = neighbor_names(navigable_only=navigable_only)
     exact = _exact_neighbor(text, pool)
     if exact is not None:
@@ -230,6 +233,7 @@ def rank_neighbors(text: str, *, limit: int = 3, navigable_only: bool = True) ->
     """Best-scoring names for ``text``: exact hits score 1.0, others their closest token ratio."""
     if not text or not text.strip():
         return []
+    text = split_glued_words(text)
     tokens = _tokens(text)
     scored: list[NameScore] = []
     for npc in neighbor_names(navigable_only=navigable_only):
