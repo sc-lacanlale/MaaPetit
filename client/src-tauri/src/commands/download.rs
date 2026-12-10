@@ -509,22 +509,25 @@ pub(crate) async fn get_github_releases_with_pat(
     custom_mirrors: Option<Vec<String>>,
     custom_mirrors_only: Option<bool>,
 ) -> Result<Vec<GitHubRelease>, GitHubFetchError> {
+    if !update_mirrors::is_update_repository(&owner, &repo) {
+        return Err(GitHubFetchError::NotFound {
+            message: format!(
+                "更新只从 {} 的 Release 获取，已拒绝 {owner}/{repo}",
+                update_mirrors::CONFIG.repository
+            ),
+        });
+    }
     let url = format!(
         "https://api.github.com/repos/{}/{}/releases?per_page=20",
         owner, repo
     );
 
-    let official_repository = format!("{owner}/{repo}") == update_mirrors::CONFIG.repository;
-    let custom_only_sources = if official_repository && custom_mirrors_only.unwrap_or(false) {
+    let custom_only_sources = if custom_mirrors_only.unwrap_or(false) {
         update_mirrors::custom_metadata_mirrors(&url, custom_mirrors.as_deref())
     } else {
         Vec::new()
     };
-    let mirrors = if official_repository {
-        update_mirrors::metadata_mirrors(&url, custom_mirrors.as_deref())
-    } else {
-        Vec::new()
-    };
+    let mirrors = update_mirrors::metadata_mirrors(&url, custom_mirrors.as_deref());
     let routes = build_github_routes(
         &url,
         mirrors,
@@ -866,9 +869,7 @@ pub(crate) async fn get_github_release_by_version_with_pat(
         }
     };
 
-    if format!("{owner}/{repo}") == update_mirrors::CONFIG.repository
-        && !target_normalized.is_empty()
-    {
+    if update_mirrors::is_update_repository(&owner, &repo) && !target_normalized.is_empty() {
         let tag = format!("v{}", target_version.trim_start_matches(['v', 'V']));
         match fetch_release_from_sha256sums(
             &owner,
@@ -926,6 +927,12 @@ pub async fn download_file(
     custom_mirrors: Option<Vec<String>>,
     custom_mirrors_only: Option<bool>,
 ) -> Result<DownloadResult, String> {
+    if update_mirrors::is_foreign_release_asset(&url) {
+        return Err(format!(
+            "更新只从 {} 的 Release 下载",
+            update_mirrors::CONFIG.repository
+        ));
+    }
     let session_id = CURRENT_DOWNLOAD_SESSION.fetch_add(1, Ordering::SeqCst) + 1;
     DOWNLOAD_CANCELLED.store(false, Ordering::SeqCst);
     let official_asset = update_mirrors::release_asset(&url);

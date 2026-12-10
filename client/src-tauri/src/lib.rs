@@ -345,11 +345,10 @@ pub fn run() {
             commands::state::push_log,
             commands::state::get_all_logs,
             commands::state::clear_instance_logs,
-            // 凭据与 MirrorChyan 更新命令（secret 只存在系统凭据库）
+            // 凭据命令（secret 只存在系统凭据库）
             commands::credential::set_credential,
             commands::credential::delete_credential,
             commands::credential::credential_status,
-            commands::mirrorchyan::check_mirrorchyan_update,
             // 更新安装命令
             commands::update::extract_zip,
             commands::update::check_changes_json,
