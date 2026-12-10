@@ -15,6 +15,11 @@ from quest.track_steer import camera_nudge_px, hold_forward, marker_is_aimed, pi
 # 8 px of mouse yaw is about 1° on this game (90° ≈ 720 px). One search step is 45°.
 SEARCH_YAW_PX = 360
 SEARCH_STEPS = 8
+
+
+def sweep_index(search_steps: int, sweeps: int = SEARCH_STEPS) -> int:
+    """1-based sweep count that never reads past the last step (no 9/8)."""
+    return min(max(int(search_steps), 0) + 1, max(int(sweeps), 1))
 _EDGE_FRACTION = 0.10
 # Image-space "ahead" is up. 0° points right and positive angles point down.
 _AHEAD_DEG = -90.0

@@ -15,7 +15,8 @@ ensure_runtime_stubs()
 
 import cv2  # noqa: E402
 from log_i18n import english_logs, localize_log  # noqa: E402
-from quest.follow import SEARCH_STEPS, SEARCH_YAW_PX, StuckWatch, decide_follow  # noqa: E402
+from quest.follow import SEARCH_STEPS, SEARCH_YAW_PX, StuckWatch, decide_follow, sweep_index  # noqa: E402
+from quest.objective import objective_from_lines  # noqa: E402
 from quest.marker_vision import find_quest_marker, parse_distance_meters  # noqa: E402
 from quest.track_steer import camera_nudge_px, hold_forward  # noqa: E402
 
@@ -35,11 +36,29 @@ class NeighborNameTests(unittest.TestCase):
     def test_english_objective_names_mobai(self) -> None:
         from quest.npc_names import match_neighbor
 
-        hit = match_neighbor("Talk to Mobai to start the dinner party")
+        step = objective_from_lines([
+            "133ms",
+            "First-Day Dinner",
+            "Talk to Mobai to start the dinner party",
+        ])
+        self.assertEqual(step, "Talk to Mobai to start the dinner party")
+        self.assertEqual(objective_from_lines(["133ms First-Day Dinner"]), "First-Day Dinner")
+        self.assertEqual(objective_from_lines(["302ms First-Day Dinner O"]), "First-Day Dinner O")
+        self.assertIsNone(match_neighbor("133ms First-Day Dinner"))
+        self.assertIsNone(match_neighbor("302ms First-Day Dinner O"))
+        self.assertIsNone(match_neighbor("134ms First-Day Dinner HOME L"))
+        hit = match_neighbor(step)
         self.assertIsNotNone(hit)
         assert hit is not None
         self.assertEqual(hit.name, "Mobai")
         self.assertEqual(hit.zh_cn, "莫白")
+        slipped = match_neighbor("Talk to Mobal to start the dinner party")
+        self.assertIsNotNone(slipped)
+        assert slipped is not None
+        self.assertEqual(slipped.en, "Mobai")
+        self.assertEqual(match_neighbor("Find Yunguo").en, "Yunguo")
+        self.assertEqual(match_neighbor("Visit Rebella later").en, "Rebella")
+        self.assertEqual(match_neighbor("Give Glenn the soup").en, "Glenn")
 
     def test_chinese_and_unrelated_lines(self) -> None:
         from quest.npc_names import match_neighbor
@@ -92,6 +111,34 @@ class MarkerTests(unittest.TestCase):
         self.assertIsNotNone(marker.arrow_angle_deg)
         assert marker.arrow_angle_deg is not None
         self.assertLess(abs(marker.arrow_angle_deg), 20.0)
+        self.assertNotAlmostEqual(marker.score, 0.75, places=2)
+
+    def test_hud_icons_are_ignored_and_world_ring_is_found(self) -> None:
+        """The live miss: HUD yellow at the tracker and top-right, real ring near (219, 312)."""
+        frame = np.full((720, 1280, 3), (90, 170, 140), dtype=np.uint8)
+        for center in ((133, 173), (169, 175), (367, 179), (1225, 71)):
+            cv2.circle(frame, center, 8, (114, 233, 255), -1)
+        ring = (219, 312)
+        cv2.circle(frame, ring, 12, (114, 233, 255), 4)
+        cv2.circle(frame, ring, 5, (214, 231, 234), -1)
+        arrow = np.array([[200, 312], [188, 306], [190, 312], [188, 318]], dtype=np.int32)
+        cv2.fillPoly(frame, [arrow], (161, 241, 255))
+        marker = find_quest_marker(frame)
+        self.assertIsNotNone(marker)
+        assert marker is not None
+        self.assertLess(abs(marker.x - 219), 16)
+        self.assertLess(abs(marker.y - 312), 16)
+        self.assertGreater(marker.score, 0.3)
+        self.assertNotAlmostEqual(marker.score, 0.75, places=2)
+        self.assertIsNotNone(marker.arrow_angle_deg)
+        assert marker.arrow_angle_deg is not None
+        self.assertGreater(abs(marker.arrow_angle_deg), 90)
+
+    def test_sweep_index_stops_at_the_last_step(self) -> None:
+        self.assertEqual(sweep_index(0), 1)
+        self.assertEqual(sweep_index(7), 8)
+        self.assertEqual(sweep_index(8), 8)
+        self.assertEqual(SEARCH_STEPS, 8)
 
     def test_beige_floor_and_solid_yellow_disk_are_ignored(self) -> None:
         frame = self._measured_marker_frame()
@@ -219,3 +266,6 @@ class LogLanguageTests(unittest.TestCase):
             "900",
             localize_log("正在检测《星布谷地》启动与主页状态（超时上限 900 秒）……"),
         )
+        choice = localize_log("自动对话（推进键 F，选项：自动选第一项）")
+        self.assertNotRegex(choice, r"[\u4e00-\u9fff]")
+        self.assertIn("pick the first choice", choice)
