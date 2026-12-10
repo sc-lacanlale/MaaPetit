@@ -2,7 +2,7 @@
 
 Uses the game's built-in Map -> 寻找友邻 cyan bullseye beacon (`◎`):
 - Proportional closed-loop camera steering (`relative_camera`) keeps the beacon centered.
-- Auto-toggles sprint (`LShift`) by watching the bottom-right golden sprint glow.
+- With the Auto-Sprint option on, toggles sprint (`LShift`) by watching the bottom-right golden sprint glow.
 - Auto-jumps (`Space`) whenever the right-side yellow jump prompt `[␣]` pops up or on low ledges.
 - Recovers from trees, fences, and raised pier edges/ramps (e.g. 艾莎莎尼's beach pier) via
   environment optical-motion stall detection + ocean-avoidance flank arcs.
@@ -18,11 +18,13 @@ import time as wall_time
 import cv2
 import numpy as np
 
+from client_config import node_action_params
 from daily.runtime import RESOURCE, Runtime
 import game_text
 from game_keys import Binding
 from game_view import scale_bottom_anchored_roi
 from jump_vision import JUMP_PROMPT_ROI, has_jump_prompt as _has_jump_prompt
+from mouse_guard import task_movement
 from navigation.controller import ForegroundInput, relative_camera
 from quest.approach import prompt_names_target
 from quest.npc_names import match_neighbor
@@ -77,6 +79,17 @@ VK_F = ord("F")
 VK_M = ord("M")
 VK_SPACE = 32
 VK_LSHIFT = 160
+
+# Resident assist node for the Auto-Sprint switch. The client also sends it with
+# every task, so navigation and Auto Quest follow the same switch.
+AUTO_SPRINT_NODE = "MaaPetit_Assist_AutoSprint"
+
+
+def auto_sprint_enabled(context) -> bool:
+    if context is None:
+        return False
+    return bool(node_action_params(context, AUTO_SPRINT_NODE).get("value", False))
+
 
 _NPC_TEMPLATES: dict[str, str] = {
     "艾莎莎尼": "nav/npc_aisashani.png",
@@ -718,8 +731,9 @@ def dialogue_speaker_compatible(runtime: Runtime, frame: np.ndarray, target_name
 class BeaconNavigator:
     """Closed-loop 3D visual-servoing navigator tracking 《星布谷地》's cyan bullseye beacon."""
 
-    def __init__(self, runtime: Runtime):
+    def __init__(self, runtime: Runtime, *, sprint: bool | None = None):
         self.runtime = runtime
+        self.sprint = auto_sprint_enabled(getattr(runtime, "context", None)) if sprint is None else bool(sprint)
         self._beacon_tpl = _load_bgr("nav/beacon_bullseye.png")
         self._beacon_mask = (
             _circular_mask(*self._beacon_tpl.shape[:2]) if self._beacon_tpl is not None else None
@@ -875,7 +889,17 @@ class BeaconNavigator:
         timeout_s: float = 65.0,
         arrival_check_fn: Callable[[np.ndarray], bool] | None = None,
     ) -> bool:
-        """Steer and sprint toward the active cyan tracking beacon until `[F] <target_name>` appears."""
+        """Steer (and with Auto-Sprint, sprint) toward the active cyan tracking beacon until `[F] <target_name>` appears."""
+        with task_movement():
+            return self._navigate(target_name, timeout_s=timeout_s, arrival_check_fn=arrival_check_fn)
+
+    def _navigate(
+        self,
+        target_name: str,
+        *,
+        timeout_s: float,
+        arrival_check_fn: Callable[[np.ndarray], bool] | None,
+    ) -> bool:
         if self._beacon_tpl is None:
             self.runtime.log("缺少寻路信标模板（nav/beacon_bullseye.png），无法执行自动寻路。")
             return False
@@ -914,6 +938,7 @@ class BeaconNavigator:
             while not self.runtime.stopped and task_time.monotonic() < deadline:
                 self.runtime._foreground_guard(require_foreground=True)
                 frame = self.runtime.capture()
+                vertical_scale = self.runtime.capture_vertical_scale
 
                 # A conversation already open counts as arrival only with a compatible name plate.
                 if _is_dialogue_open(frame):
@@ -974,7 +999,7 @@ class BeaconNavigator:
                         nudged_after_loss = True
                         suppress_sprint_until = now + SUPPRESS_SPRINT_AFTER_NEAR_S
                         last_sprint_cancel_at = -1e9
-                        if _is_sprinting(frame):
+                        if _is_sprinting(frame, vertical_scale=vertical_scale):
                             self._tap_key(adapter, VK_LSHIFT, hold_s=0.04)
                             last_sprint_toggle = now
                             last_sprint_cancel_at = now
@@ -1083,7 +1108,7 @@ class BeaconNavigator:
                 last_err_x = err_x
 
                 # 6. Hold W to run toward the beacon. After a near miss, leave sprint first.
-                sprinting = _is_sprinting(frame)
+                sprinting = _is_sprinting(frame, vertical_scale=vertical_scale)
                 if now < suppress_sprint_until and sprinting and (now - last_sprint_cancel_at) >= 0.45:
                     self._tap_key(adapter, VK_LSHIFT, hold_s=0.04)
                     last_sprint_toggle = now
@@ -1098,9 +1123,10 @@ class BeaconNavigator:
                     free_motion_since = None
                     stall_ticks = 0
 
-                # 7. Auto-enable sprint via LShift (toggle) on open runs, staying controlled right after pier unsticking.
+                # 7. With Auto-Sprint on, enable sprint via LShift (toggle) on open runs, staying controlled right after pier unsticking.
                 if (
-                    not sprinting
+                    self.sprint
+                    and not sprinting
                     and (now - walk_started_at) >= SPRINT_MIN_WALK_S
                     and now >= suppress_sprint_until
                     and now - last_sprint_toggle >= 1.8
@@ -1157,7 +1183,7 @@ class BeaconNavigator:
                         else:
                             direction = 1
 
-                        speed_scale = 0.65 if _is_sprinting(frame) else 1.0
+                        speed_scale = 0.65 if _is_sprinting(frame, vertical_scale=vertical_scale) else 1.0
                         if in_pier_water:
                             back_s = (1.75, 2.25, 2.50, 2.75)[min(flank_attempts - 1, 3)] * speed_scale
                             max_back_s = (2.85, 3.35, 3.60, 3.90)[min(flank_attempts - 1, 3)] * speed_scale
